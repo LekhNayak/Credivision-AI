@@ -34,6 +34,7 @@ s3 = ["boto3"]
 
 [dependency-groups]
 dev = [
+    "httpx2>=2.18.2",
     "jsonschema",
     "mypy",
     "pytest",
