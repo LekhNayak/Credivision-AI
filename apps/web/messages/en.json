@@ -1,11 +1,654 @@
 {
   "common": {
     "demoNotice": "Demo: use fictional data only",
-    "skip": "Skip to content"
+    "skip": "Skip to content",
+    "loading": "Loading",
+    "retry": "Try again",
+    "continue": "Continue",
+    "cancel": "Cancel",
+    "close": "Close",
+    "problem": "That didn't work",
+    "simulated": "Simulated",
+    "language": "Language",
+    "demoLocation": "Demo: the location check is switched off",
+    "offlineTitle": "You are offline",
+    "offlineBody": "What you typed is still here. Keep this page open and carry on when the connection is back.",
+    "pages": "Your pages",
+    "myApplication": "My application",
+    "myConsents": "My consents",
+    "help": "Questions or complaints",
+    "reference": "Application number: {ref}",
+    "signedOutTitle": "Open your link again",
+    "signedOutBody": "We couldn't find your application on this device. Open the link you were given. If it no longer works, ask for a new one."
   },
   "home": {
     "title": "Apply by talking, not by filling forms",
     "body": "Open the secure link you were given to start or continue your education loan application.",
     "staff": "Staff sign-in"
+  },
+  "titles": {
+    "link": "Opening your application",
+    "consent": "Your consent",
+    "interview": "Interview",
+    "confirm": "Check your answers",
+    "documents": "Documents",
+    "status": "My application",
+    "kyc": "Video call with an officer",
+    "offer": "Your loan offer",
+    "co": "Co-applicant"
+  },
+  "link": {
+    "opening": "Opening your application",
+    "other": "We couldn't open your link",
+    "LINK_EXPIRED": {
+      "title": "This link has expired",
+      "body": "Links work for 7 days. Ask the person who sent it for a new one."
+    },
+    "LINK_USED": {
+      "title": "This link was already used",
+      "body": "For your safety, a link opens on one device only. Go back to the browser where you first opened it, or ask the person who sent it for a new one."
+    },
+    "NOT_FOUND": {
+      "title": "This link doesn't work",
+      "body": "Part of the link may be missing. Copy the whole link and open it again, or ask for a new one."
+    },
+    "RATE_LIMITED": {
+      "title": "Too many attempts",
+      "body": "Wait a minute, then try again. Your link is still safe to use."
+    }
+  },
+  "errors": {
+    "OFFLINE": "There is no internet connection. Nothing was lost. Try again when you are back online.",
+    "UNAUTHENTICATED": "Your session has ended. Open your link again.",
+    "FORBIDDEN": "You can't do this from this page. Open your link again.",
+    "CSRF_FAILED": "This page is out of date. Reload it and try again.",
+    "NOT_FOUND": "We couldn't find this. Reload the page.",
+    "RATE_LIMITED": "Too many attempts. Wait a minute and try again.",
+    "VALIDATION_ERROR": "Some details are missing or not right. Check the marked fields.",
+    "INVALID_TRANSITION": "This step has already changed. We loaded where you are now.",
+    "VERSION_CONFLICT": "This answer changed in the meantime. We loaded the newest one. Check it and try again.",
+    "PROVIDER_UNAVAILABLE": "This service isn't available right now. Try again soon, or use chat.",
+    "CONSENT_REQUIRED": "This needs your consent. You can change your answer under My consents.",
+    "CONSENT_TEXT_CHANGED": "The consent text has changed. Reload the page and read it again.",
+    "TURN_IN_PROGRESS": "Your last answer is still being read. Wait a few seconds and try again.",
+    "INTERVIEW_ENDED": "This interview has ended. Your answers are saved, and you can start again to continue.",
+    "FILE_TOO_LARGE": "This file is over 10 MB. Choose a smaller one.",
+    "CONTACT_REQUIRED": "Add your phone, email and PAN first.",
+    "DOCUMENTS_REQUIRED": "A document is still missing. Add it and try again.",
+    "OFFER_NOT_ACKNOWLEDGED": "Press \"I understand\" first.",
+    "OFFER_EXPIRED": "This offer has expired and can't be accepted any more.",
+    "COOLING_OFF_ENDED": "The cooling-off period has ended, so you can't leave the loan here any more.",
+    "ALREADY_PROCESSED": "This was already done. Reload the page to see the result.",
+    "IDEMPOTENCY_KEY_REUSED": "This request was already sent. Reload the page and try again.",
+    "NOT_IMPLEMENTED": "This step isn't ready yet. Try again later.",
+    "INTERNAL_ERROR": "Something went wrong on our side. Try again in a moment.",
+    "UNKNOWN": "Something went wrong. Try again. If it keeps happening, contact the grievance desk below."
+  },
+  "consent": {
+    "title": "Before we start",
+    "lead": "Choose what we may do with your data. Each choice is separate, and you can change it later.",
+    "language": "Choose your language",
+    "why": "Why we ask",
+    "data": "What we use",
+    "keep": "How long we keep it",
+    "refuse": "If you say no",
+    "agree": "Yes, I agree",
+    "disagree": "No",
+    "choose": "Choose yes or no.",
+    "neededTitle": "We can't continue without this one",
+    "neededBody": "Your application can't be processed without this consent, and nothing has been saved. Choose yes to go on, or close this page.",
+    "save": "Save my choices",
+    "later": "You can see or withdraw each consent at any time under My consents.",
+    "manageTitle": "My consents",
+    "manageLead": "What you agreed to, and what you didn't. If you withdraw one, we stop using your data for that purpose from then on.",
+    "allowed": "You agreed",
+    "refused": "You said no",
+    "withdrawn": "Withdrawn",
+    "allow": "Allow this",
+    "withdraw": "Withdraw consent",
+    "withdrawAll": "Withdraw and close the application",
+    "withdrawBody": "We stop using your data for this purpose from now on. What happened before stays on record.",
+    "withdrawAllBody": "We can't process an application without this consent. If you withdraw it, the whole application is closed. You can't undo this.",
+    "withdrawKept": "We stop processing your data for this purpose. Your simulated loan stays on record."
+  },
+  "purpose": {
+    "DATA_PROCESSING": {
+      "title": "Process my application",
+      "why": "To handle your education loan application, from the first question to the result.",
+      "data": "Your answers, phone, email, PAN and documents.",
+      "keep": "Documents for 30 days. Answers and contact details for 90 days. A proof without any personal data stays in the audit log.",
+      "refuse": "We can't process the application. Nothing is stored."
+    },
+    "AI_INTERVIEW": {
+      "title": "Interview with an AI assistant",
+      "why": "An AI assistant asks the questions and fills in the form for you. It never decides about your loan.",
+      "data": "What you type or say. An outside AI service reads it, and in a video call a speech service hears it. Neither gets your phone, email or PAN.",
+      "keep": "The written conversation for 90 days.",
+      "refuse": "You type your answers into a form yourself, and an officer handles your application."
+    },
+    "VIDEO_RECORDING": {
+      "title": "Record video calls",
+      "why": "So that your video interview and your call with the officer can be checked later.",
+      "data": "Your picture and voice during the calls, with date and time.",
+      "keep": "30 days.",
+      "refuse": "You can do the interview by chat. An officer handles your application and decides how to complete the identity check."
+    },
+    "LOCATION": {
+      "title": "Check my location",
+      "why": "The officer's video call must take place inside India.",
+      "data": "Your device's position and the country of your internet connection. We read them once for the interview and once for the officer's call. We never track you.",
+      "keep": "90 days.",
+      "refuse": "You can go on with the application, but the officer's video call can't start without a location. An officer handles your application."
+    },
+    "FACE_CHECK": {
+      "title": "Compare my face with my PAN card",
+      "why": "To help the officer see that the person in the selfie is the person on the PAN card. A computer result alone never approves or rejects you.",
+      "data": "Your selfie, a few extra camera pictures and the photo on your PAN card.",
+      "keep": "The selfie for 30 days. The extra pictures are deleted right after the check. We never store face measurements.",
+      "refuse": "No computer check runs. An officer compares the photos instead."
+    },
+    "BUREAU_CHECK": {
+      "title": "Look at my credit report",
+      "why": "To see how earlier loans were repaid. This demo uses a simulated credit report.",
+      "data": "Your name and PAN, and the score and monthly loan payments in the simulated report.",
+      "keep": "90 days.",
+      "refuse": "An officer reviews the application without the report. It takes longer, but it isn't rejected for this reason."
+    },
+    "ACCOUNT_AGGREGATOR": {
+      "title": "Confirm my income",
+      "why": "To confirm the income given in the application. This demo uses a simulated bank link.",
+      "data": "Your monthly income from the simulated bank link. We never ask for a bank password.",
+      "keep": "90 days.",
+      "refuse": "We can't confirm the income, so an officer reviews the application."
+    }
+  },
+  "location": {
+    "title": "Share your location once",
+    "why": "We check that you are in India, because the officer's video call later has to take place here. Your browser will ask you next.",
+    "whyCall": "The officer's call can start only if you are in India right now. Your browser will ask you next.",
+    "once": "We read your location once. We don't follow it.",
+    "share": "Share my location",
+    "skip": "Go on without it",
+    "again": "Try again",
+    "goOn": "Continue",
+    "LOCATION_REVIEW": {
+      "title": "You seem to be outside India",
+      "interview": "You can carry on with the interview. For the officer's video call later, you need to be in India.",
+      "call": "The call can't start from here. If you are in India, turn off any VPN and try again. If not, use the contact below."
+    },
+    "UNAVAILABLE": {
+      "title": "We couldn't read your location",
+      "interview": "You can carry on. We'll ask again before the officer's video call.",
+      "call": "Allow location for this site in your browser settings, turn on location on your device, and try again."
+    }
+  },
+  "devices": {
+    "title": "Turn on your camera and microphone",
+    "why": "The assistant needs to hear you, and the call shows your picture. Your browser will ask you next. Nobody sees or hears you until you join.",
+    "ready": "Check that you can see yourself, then join. Sit somewhere bright and quiet.",
+    "preview": "Your camera picture",
+    "turnOn": "Turn on camera and microphone",
+    "again": "Try again",
+    "join": "Join the call",
+    "denied": {
+      "title": "The camera or microphone is blocked",
+      "body": "Allow both for this site in your browser settings, then try again."
+    },
+    "missing": {
+      "title": "We found no camera or microphone",
+      "body": "Connect one, or continue on a phone."
+    },
+    "failed": {
+      "title": "The camera didn't start",
+      "body": "Another app may be using it. Close that app and try again."
+    }
+  },
+  "call": {
+    "you": "Your picture",
+    "agent": "AI assistant",
+    "officerName": "Loan officer",
+    "recording": "Recording",
+    "captions": "Live captions",
+    "noCaptions": "What is said will appear here.",
+    "youSay": "You:",
+    "agentSays": "Assistant:",
+    "mute": "Mute microphone",
+    "unmute": "Unmute microphone",
+    "sound": "Turn on sound",
+    "noDevicesTitle": "The other side can't hear you",
+    "noDevicesBody": "Your camera or microphone didn't start. Allow both in your browser settings and reload the page.",
+    "status": {
+      "connecting": "Connecting",
+      "speaking": "The assistant is speaking",
+      "listening": "Listening. Go ahead and answer",
+      "officer": "You are in the call with the officer",
+      "reconnecting": "The connection is weak. Reconnecting",
+      "unavailable": "The call isn't available",
+      "lost": "The call was cut off",
+      "ended": "The call has ended"
+    },
+    "simulatedStage": "No real call is running",
+    "simulatedTitle": "This is a simulated call",
+    "simulatedInterview": "No video service is connected in this demo, so nobody can hear you here. Use chat to answer the questions.",
+    "simulatedOfficer": "No video service is connected in this demo. Stay on this page while the officer completes the check. It moves on by itself."
+  },
+  "interview": {
+    "title": "Interview",
+    "lead": "An AI assistant asks 13 short questions about you, your course and your co-applicant. You can ask for a person at any time.",
+    "chatLead": "You are talking to an AI assistant, not a person. Answer in your own words.",
+    "videoLead": "You are talking to an AI assistant, not a person. Your answers are saved after each question.",
+    "noAiLead": "You said no to the AI interview, so type your answers into a form. An officer handles your application.",
+    "progress": "{completed} of {total} answers",
+    "log": "Conversation",
+    "you": "You",
+    "assistant": "AI assistant",
+    "thinking": "The assistant is reading your answer",
+    "answer": "Your answer",
+    "send": "Send",
+    "chatTitle": "Chat",
+    "chatBody": "Read the questions and type your answers. Works on a slow connection.",
+    "useChat": "Use chat",
+    "videoTitle": "Video call",
+    "videoBody": "Speak with the assistant. You need a camera, a microphone and a quiet place. The call is recorded.",
+    "useVideo": "Use video",
+    "noVideo": "Video isn't available, because you said no to recording. You can change this under My consents.",
+    "typeTitle": "Fill in a form",
+    "typeBody": "Skip the questions and type everything yourself.",
+    "type": "Type my answers instead",
+    "other": "Other ways to continue",
+    "toChat": "Continue in chat",
+    "toVideo": "Switch to video",
+    "saved": "Your answers so far are saved. You can continue where you stopped.",
+    "person": "Talk to a person",
+    "personConfirm": "Yes, ask for a person",
+    "personWords": "I want to talk to a person",
+    "personBody": "The interview stops here and your request goes to a loan officer. Your answers so far are saved.",
+    "handoffTitle": "Your request has gone to a loan officer",
+    "handoffBody": "Your answers so far are saved. You don't have to wait: you can also continue with the assistant or type the rest yourself.",
+    "resumeTitle": "Welcome back",
+    "callEnd": {
+      "unavailable": "The voice service isn't available",
+      "lost": "The call was cut off"
+    },
+    "loadingNext": "Loading the next step",
+    "finishedTitle": "That was the last question",
+    "finishedBody": "Next, check your answers and correct anything that is wrong.",
+    "check": "Check my answers",
+    "correctTitle": "Correct answers by talking",
+    "correctLead": "Tell the assistant which answer to change. Your other answers stay as they are.",
+    "back": "Back to my answers"
+  },
+  "fields": {
+    "applicant_name": "Your full name",
+    "applicant_dob": "Your date of birth",
+    "course_name": "Course",
+    "institution_name": "College or university",
+    "course_duration_months": "Course length in months",
+    "course_cost_paise": "Total course cost",
+    "requested_amount_paise": "Loan amount you want",
+    "tenure_months": "Repayment time in months",
+    "coapplicant_name": "Co-applicant's full name",
+    "coapplicant_relation": "Co-applicant's relation to you",
+    "coapplicant_employment": "Co-applicant's work",
+    "coapplicant_income_monthly_paise": "Co-applicant's monthly income",
+    "coapplicant_obligations_monthly_paise": "Co-applicant's monthly loan payments"
+  },
+  "options": {
+    "PARENT": "Parent",
+    "SPOUSE": "Husband or wife",
+    "SIBLING": "Brother or sister",
+    "GUARDIAN": "Guardian",
+    "OTHER": "Other",
+    "SALARIED": "Job with a salary",
+    "SELF_EMPLOYED": "Own business",
+    "RETIRED": "Retired"
+  },
+  "rules": {
+    "moneyRange": "Enter an amount from {min} to {max}.",
+    "moneyPositive": "Enter the amount in rupees, for example 800000.",
+    "moneyZero": "Enter the amount in rupees. Write 0 if there is none.",
+    "months": "Enter {min} to {max} months.",
+    "text": "Enter {min} to {max} characters.",
+    "adult": "You must be 18 or older.",
+    "choose": "Choose one."
+  },
+  "confirm": {
+    "title": "Check your answers",
+    "lead": "Only answers you confirm are used for the decision.",
+    "talk": "Correct this by talking",
+    "missing": "Answers we still need",
+    "missingHelp": "Fill these in, then check them below.",
+    "saveMissing": "Save these answers",
+    "critical": "Important answers",
+    "criticalHelp": "These affect the decision. Tick each one yourself.",
+    "rest": "Other answers",
+    "restHelp": "You confirm these together with the button at the end.",
+    "important": "Important",
+    "quote": "You said: “{quote}”",
+    "typed": "You typed this yourself.",
+    "noQuote": "There is no quote for this answer.",
+    "edit": "Change",
+    "save": "Save",
+    "cancel": "Cancel",
+    "select": "Choose",
+    "months": "{count, plural, one {{count} month} other {{count} months}}",
+    "tick": "This is right",
+    "needsTick": "Check this answer and tick it.",
+    "needsFix": "This answer isn't valid. Change it.",
+    "open": "{count, plural, one {{count} answer still needs you.} other {{count} answers still need you.}}",
+    "submit": "Confirm all and continue",
+    "status": {
+      "TICKED": "Confirmed by you",
+      "MISSING": "Missing",
+      "CANDIDATE": "Not confirmed yet",
+      "NEEDS_CLARIFICATION": "Unclear",
+      "MANUAL": "Needs typing",
+      "CONFIRMED": "Confirmed"
+    }
+  },
+  "contact": {
+    "title": "Contact details and PAN",
+    "lead": "We never ask for these in the interview. Use made-up details only.",
+    "done": "Saved",
+    "todo": "To do",
+    "change": "Change",
+    "save": "Save details",
+    "cancel": "Cancel",
+    "phone": {
+      "label": "Mobile number",
+      "help": "10 digits, without +91.",
+      "error": "Enter 10 digits. The first is 6, 7, 8 or 9."
+    },
+    "email": {
+      "label": "Email",
+      "help": "For example asha@mail.example.",
+      "error": "Enter an email address with an @ and a dot."
+    },
+    "pan": {
+      "label": "PAN (fictional)",
+      "help": "Only made-up PANs with Z as the fourth letter, for example ABCZE1234F.",
+      "error": "Enter a made-up PAN in the form ABCZE1234F. The fourth letter must be Z. Never use a real PAN."
+    }
+  },
+  "documents": {
+    "title": "Documents and selfie",
+    "lead": "Send clear pictures or scans. Use made-up documents only, never real ones.",
+    "accepted": "Accepted",
+    "todo": "To do",
+    "sending": "Sending and checking. This can take a few seconds.",
+    "rejected": "We couldn't use this file",
+    "PAN_CARD": {
+      "title": "PAN card",
+      "help": "A photo or PDF of your fictional PAN card. JPEG, PNG or PDF, up to 10 MB.",
+      "choose": "Choose PAN card",
+      "replace": "Replace PAN card"
+    },
+    "ADMISSION_LETTER": {
+      "title": "Admission letter with fees",
+      "help": "The letter from your college that shows your name, the course and the fees. JPEG, PNG or PDF, up to 10 MB.",
+      "choose": "Choose admission letter",
+      "replace": "Replace admission letter"
+    },
+    "SELFIE": {
+      "title": "Live selfie",
+      "help": "Look at the camera and press the button. We take a few pictures within two seconds. You don't have to blink or move."
+    },
+    "camera": {
+      "open": "Open camera",
+      "again": "Take a new selfie",
+      "take": "Take selfie",
+      "file": "Choose a photo instead",
+      "preview": "Your camera picture",
+      "fallback": "You can choose a photo from this device instead.",
+      "denied": "The camera is blocked in your browser",
+      "missing": "We found no camera",
+      "failed": "The camera didn't start"
+    },
+    "noFaceCheck": "No computer face check runs. An officer compares your photo with your PAN card.",
+    "officer": {
+      "title": "Continue with an officer",
+      "body": "If the selfie keeps failing, an officer can compare your photo in person.",
+      "use": "Use an officer instead",
+      "confirm": "Switch off the face check",
+      "more": "This withdraws your consent for the computer face check. After that, send your photo once more. It isn't checked for a face, and an officer looks at it."
+    },
+    "submit": "Send my documents",
+    "submitHelp": "After this, you invite your co-applicant."
+  },
+  "reject": {
+    "UNSUPPORTED_TYPE": "This kind of file doesn't work. Send a JPEG, PNG or PDF. A selfie must be a photo.",
+    "UNREADABLE": "The file is damaged, empty or too small. Take a new picture or scan and send it again.",
+    "TOO_MANY_PAGES": "The PDF has too many pages. Send 10 pages or fewer.",
+    "PASSWORD_PROTECTED": "The PDF has a password. Remove the password and send it again.",
+    "ACTIVE_CONTENT": "This PDF contains scripts or attachments. Send a scan or a photo instead.",
+    "BLURRED": "The picture is blurred. Hold the camera steady and try again.",
+    "POOR_LIGHT": "The picture is too dark or too bright. Move to even light and try again.",
+    "NO_FACE": "We couldn't see a face. Keep your whole face inside the picture and try again.",
+    "MULTIPLE_FACES": "There is more than one face. Only you should be in the picture. Try again."
+  },
+  "status": {
+    "title": "My application",
+    "steps": "All steps",
+    "done": "Done",
+    "now": "Now",
+    "later": "Later",
+    "simulatedChecks": "Simulated checks",
+    "officerTitle": "An officer looks after your application",
+    "officerBody": "You chose a different way for one of the steps, or asked for a person. Carry on as usual. It may take a little longer."
+  },
+  "next": {
+    "CONSENT": {
+      "title": "Give your consent",
+      "body": "Choose your language and what we may do with your data."
+    },
+    "INTERVIEW": {
+      "title": "Do the interview",
+      "body": "Answer 13 short questions in a chat or a video call."
+    },
+    "CONFIRM": {
+      "title": "Check your answers",
+      "body": "Correct anything that is wrong, then confirm."
+    },
+    "DOCUMENTS": {
+      "title": "Send your documents",
+      "body": "You need a PAN card, your admission letter and a selfie."
+    },
+    "INVITE_COAPPLICANT": {
+      "title": "Invite your co-applicant",
+      "body": "Your part is done for now. Create a link and send it to your co-applicant."
+    },
+    "COAPPLICANT_TASKS": {
+      "title": "Your co-applicant's turn",
+      "body": "Your co-applicant has some steps to finish."
+    },
+    "WAIT_COAPPLICANT": {
+      "title": "Waiting for your co-applicant",
+      "body": "They give their own consent, send a PAN card and confirm their income. This page updates by itself."
+    },
+    "WAIT_CHECKS": {
+      "title": "We are checking the details",
+      "body": "Fixed rules look at the answers and the simulated reports. This usually takes less than a minute."
+    },
+    "WAIT_REVIEW": {
+      "title": "A loan officer is reviewing your application",
+      "body": "Some details need a person. You don't have to do anything now."
+    },
+    "KYC": {
+      "title": "Video call with an officer",
+      "body": "An officer checks your identity in a short video call. Keep your PAN card ready."
+    },
+    "WAIT_AUDIT": {
+      "title": "Final check",
+      "body": "A second person checks the video call. If all is well, you get your offer here."
+    },
+    "OFFER": {
+      "title": "Your offer is ready",
+      "body": "Read every cost, then decide."
+    },
+    "LOAN": {
+      "title": "Your simulated loan",
+      "body": "See the details and the cooling-off period."
+    }
+  },
+  "stage": {
+    "consent": "Consent",
+    "interview": "Interview",
+    "confirm": "Check answers",
+    "documents": "Documents and selfie",
+    "coapplicant": "Co-applicant",
+    "checks": "Checks",
+    "kyc": "Video call with an officer",
+    "audit": "Final check",
+    "offer": "Offer"
+  },
+  "invite": {
+    "title": "Co-applicant",
+    "body": "They open the link on their own phone and answer for themselves. You see only their progress, never their data.",
+    "invited": "Link created",
+    "consented": "Consent given",
+    "completed": "All steps done",
+    "yes": "Yes",
+    "notYet": "Not yet",
+    "create": "Create link",
+    "link": "Link for your co-applicant",
+    "once": "Copy it now. It is shown only once and works until {until}.",
+    "copy": "Copy link",
+    "copied": "Link copied. Send it to your co-applicant.",
+    "copyFailed": "Copying didn't work. Select the link and copy it yourself.",
+    "replace": "Create a new link",
+    "replaceBody": "The old link stops working, also if your co-applicant has already opened it. Their answers stay saved."
+  },
+  "withdraw": {
+    "label": "Withdraw my application",
+    "title": "Withdraw your application?",
+    "confirm": "Withdraw application",
+    "body": "We stop processing your application and close it. You can't undo this. To apply again, you need a new link."
+  },
+  "closed": {
+    "DECLINED": {
+      "title": "We can't offer you this loan",
+      "body": "The application was declined for the reasons below.",
+      "contact": "Do you think something is wrong, or do you want to ask about this decision? A person will answer you here."
+    },
+    "WITHDRAWN": {
+      "title": "This application was withdrawn",
+      "body": "We have stopped processing it. There is nothing more to do.",
+      "contact": "If this was a mistake, or you want to apply again, contact us here."
+    },
+    "EXPIRED": {
+      "title": "This application has expired",
+      "body": "A link or an offer was not used in time, so the application is closed.",
+      "contact": "If you still want a loan, ask for a new link here."
+    },
+    "reasons": "Reasons",
+    "noReasons": "No reason was recorded. Ask the contact below.",
+    "contact": "Contact",
+    "name": "Contact point",
+    "email": "Email",
+    "phone": "Phone",
+    "reference": "Application number"
+  },
+  "kyc": {
+    "title": "Video call with an officer",
+    "waitLead": "A trained loan officer checks your identity in a short call. No AI takes part.",
+    "waiting": "Waiting for the officer to start the call. Keep this page open.",
+    "prepare": "Have this ready",
+    "tips": {
+      "pan": "Your fictional PAN card. The officer will ask you to show it.",
+      "place": "A bright, quiet place and a good connection.",
+      "alone": "Be alone. Nobody may help you with the answers.",
+      "location": "You must be in India. We check your location just before the call.",
+      "recorded": "The call is recorded with date, time and location."
+    },
+    "officerReady": "The officer is ready for you.",
+    "callTitle": "You are in the call",
+    "callLead": "The officer asks a few questions and takes a picture of you and your PAN card.",
+    "endedTitle": "The call has ended",
+    "endedBody": "If it was cut off, it can't be continued. A completely new call is needed, and the officer will start it.",
+    "waitingNew": "Waiting for the next step. Keep this page open.",
+    "blockedTitle": "The call can't start yet",
+    "blockedBody": "We couldn't confirm that you are in India.",
+    "noLocationTitle": "The call needs your location",
+    "noLocationBody": "You said no to the location check. The call can only take place inside India, so it can't start without it. You can change your answer, or use the contact below.",
+    "openConsents": "Open my consents"
+  },
+  "offer": {
+    "title": "Your loan offer",
+    "lead": "Read everything first. The offer is valid until {until} and doesn't change before then.",
+    "loanTitle": "Your simulated loan",
+    "lower": "You asked for {asked}",
+    "kfs": "Key Fact Statement (KFS)",
+    "amount": "Loan amount",
+    "emi": "Monthly instalment (EMI)",
+    "tenure": "Tenure",
+    "months": "{count, plural, one {{count} month} other {{count} months}}",
+    "rate": "Interest rate per year (fixed)",
+    "apr": "Annual percentage rate (APR)",
+    "lastInstalment": "Last instalment",
+    "interestTotal": "Total interest",
+    "payable": "Total payable",
+    "fee": "Processing fee",
+    "tax": "Tax on the processing fee",
+    "net": "Amount disbursed after fees (simulated)",
+    "aprNote": "The APR is the yearly cost of the loan. It includes the interest, the processing fee and the tax on it.",
+    "proposal": "Proposal number",
+    "issued": "Issued on",
+    "valid": "Valid until",
+    "lender": "Lender",
+    "borrower": "Borrower",
+    "coapplicant": "Co-applicant",
+    "cooling": "Cooling-off period",
+    "coolingNote": "You can leave this loan without a penalty until the end of day {days} after disbursal. You pay back the loan amount plus the APR for the days used, on a 365-day basis. The processing fee and its tax are not returned.",
+    "grievance": "Grievance contact",
+    "schedule": "Repayment schedule: {count} instalments",
+    "scheduleNote": "All amounts in ₹.",
+    "number": "No.",
+    "opening": "Opening balance",
+    "instalment": "Instalment",
+    "principal": "Principal",
+    "interest": "Interest",
+    "closing": "Balance left",
+    "pdf": "Download as PDF",
+    "understandTitle": "Step 1: Have you understood the offer?",
+    "understandBody": "This confirms only that you have read and understood the costs. It is not an acceptance.",
+    "understand": "I understand",
+    "understood": "Understood",
+    "acceptTitle": "Step 2: Do you accept the offer?",
+    "acceptBody": "With this you accept the simulated loan on the terms above. No real money moves.",
+    "accept": "I accept",
+    "decline": "You don't want this offer?",
+    "declineLink": "Let it expire or withdraw your application",
+    "acceptedTitle": "You accepted the offer",
+    "preparing": "The simulated disbursal is being prepared",
+    "disbursedTitle": "Simulated disbursal complete",
+    "disbursedBody": "This is a demo. No real money was paid out and you owe nothing.",
+    "disbursedAt": "Simulated disbursal on",
+    "coolingUntil": "You can leave until",
+    "exitQuote": "Amount to leave today",
+    "windowOver": "The cooling-off period is over. The simulated loan is active.",
+    "exit": "Leave this loan",
+    "exitConfirm": "Leave the loan",
+    "exitBody": "You would pay back {amount} today, without a penalty. In this demo nothing is charged. You can't undo this.",
+    "exitedTitle": "You left the loan",
+    "exitedBody": "The simulated loan is closed. Nothing more to do.",
+    "exitedAt": "Left on",
+    "exitPaid": "Amount paid back (simulated)"
+  },
+  "co": {
+    "title": "You are a co-applicant",
+    "lead": "Someone named you as co-applicant for an education loan. You share the responsibility for repaying it. Decide for yourself what we may do with your data.",
+    "tasksTitle": "Three short steps",
+    "tasksLead": "Your answers stay private. The applicant sees only that you are done.",
+    "myConsents": "See or change my consents",
+    "incomeTitle": "Confirm your income",
+    "incomeBody": "Allow a simulated bank link to share your monthly income once. This is the last step and starts the checks.",
+    "incomeRefused": "You said no to the income check, so we ask for nothing here. Finish your part, and an officer reviews the application.",
+    "approve": "Share my income",
+    "decline": "Don't share",
+    "finish": "Finish my part",
+    "doneTitle": "Thank you, you are done",
+    "doneBody": "We have everything we need from you. You can close this page. The applicant will hear about the result.",
+    "closedTitle": "This application is closed",
+    "closedBody": "There is nothing more for you to do."
   }
 }
