@@ -17,7 +17,7 @@
 | Command | Result |
 |---|---|
 | `make lint-api lint-voice` | Exit 0: ruff and strict mypy |
-| `cd apps/api && uv run pytest -n 2` | @@API@@ |
+| `cd apps/api && uv run pytest -n 2` | 1,225 passed in 217 s. The run before it had 1 failure: a timing test too tight for a busy machine, rewritten with a wider margin |
 | `cd apps/voice-agent && uv run pytest` | 59 passed |
 | `uv run python ../../eval/interview/run.py` (from `apps/api`) | Report written. Python number reader 97 of 97, false values saved 0 of 371. No AI model was measured |
 | Voice worker with a real local LiveKit 1.14.1 server, and stand-ins for Gnani and the API | The agent joined by itself in under 1 s, spoke, heard two answers, sent captions and `cv_status`, and left 2 s after `ended`. It stayed out of a KYC room. One manual run, not part of the test suite |
@@ -50,4 +50,4 @@
 - Video interviews can't record on a real LiveKit server until `LiveKitVideo.start_recording` creates the room (see `docs/handoffs.md`). Until then they answer 503 and the web app offers chat.
 - After `VIDEO_RECORDING` is withdrawn, the recording stops at the next turn, not at once.
 - Private numbers are removed from typed text and from digits in transcripts. Digits spoken as words ("nine eight seven...") are not caught.
-- The evaluation has 2 to 9 samples for each critical number field in each language, and 2 or more for names. That is enough to spot a weak language, not to prove 95%.
+- The evaluation has 2 to 6 expected values for each critical field in each language. That is enough to spot a weak language, not to prove 95%.
