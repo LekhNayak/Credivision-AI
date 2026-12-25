@@ -50,7 +50,7 @@ These transactions no longer exist, because `fabric-down` deletes the ledger. Ev
 
 ## Pinned versions
 
-Fabric 2.5.17, Fabric CA 1.5.24, fabric-samples `5789681b`, jq 1.8.2, all with checksums. Go chaincode: `fabric-contract-api-go/v2` 2.2.4, which needs Go 1.26.7; Go downloads that by itself. Service: `@hyperledger/fabric-gateway` 1.13.0, `@grpc/grpc-js` 1.14.7.
+Fabric 2.5.17, Fabric CA 1.5.24, fabric-samples `5789681b`, jq 1.8.2. The downloads are checked against pinned hashes; the Docker images are pinned by tag only. Go chaincode: `fabric-contract-api-go/v2` 2.2.4, which needs Go 1.26.7; Go downloads that by itself. Service: `@hyperledger/fabric-gateway` 1.13.0, `@grpc/grpc-js` 1.14.7.
 
 ## Choices where the SDD left room
 

@@ -20,7 +20,7 @@ from app.providers.registry import Providers
 log = logging.getLogger(__name__)
 BATCH = 20
 MAX_ATTEMPTS = 10
-FIRST_WAIT_SECONDS = 5  # doubles each time, so ten attempts span about 40 minutes
+FIRST_WAIT_SECONDS = 5  # doubles each time, so ten attempts span about 30 minutes
 CLAIM = timedelta(seconds=60)  # longer than one ledger call can take
 
 _running = threading.Lock()
