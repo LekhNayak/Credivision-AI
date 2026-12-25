@@ -104,7 +104,8 @@ function KeyFacts({ kfs }: { kfs: Schemas["KeyFactStatement"] }) {
         <p className="text-text-muted">{t("coolingNote", { days: kfs.cooling_off_days })}</p>
         <h2 className="mt-2 font-semibold">{t("grievance")}</h2>
         <p className="text-text-muted">
-          {kfs.grievance.name}, {kfs.grievance.email}, {kfs.grievance.phone}
+          {kfs.grievance.name}, {kfs.grievance.email},{" "}
+          <span className="whitespace-nowrap">{kfs.grievance.phone}</span>
         </p>
       </Card>
       <Schedule rows={kfs.schedule} />
@@ -118,8 +119,9 @@ function KeyFacts({ kfs }: { kfs: Schemas["KeyFactStatement"] }) {
   );
 }
 
-/** Rupees without the sign, which the caption gives once. Six columns fit in 360 px that way. */
-const plain = (paise: number) => rupees(paise).replace("₹", "");
+/** Rupees without the sign, which the caption gives once, so the columns fit in 360 px. */
+const amount = new Intl.NumberFormat("en-IN", { minimumFractionDigits: 2 });
+const plain = (paise: number) => amount.format(paise / 100);
 
 function Schedule({ rows }: { rows: Schemas["Instalment"][] }) {
   const t = useTranslations("offer");

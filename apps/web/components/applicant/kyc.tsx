@@ -21,6 +21,7 @@ export function KycScreen() {
   const consents = useConsents();
   const [call, setCall] = useState<Schemas["KycJoinView"]>();
   const [ended, setEnded] = useState(false);
+  const [failed, setFailed] = useState(false);
   const { can_join: canJoin, blocked_reason: blocked } = application.kyc ?? {
     can_join: false,
     blocked_reason: null,
@@ -36,6 +37,7 @@ export function KycScreen() {
 
   const join = async () => {
     setCall(await unwrap(api.POST("/api/v1/me/kyc/join", { params: once() })));
+    setFailed(false);
   };
 
   if (call) {
@@ -48,9 +50,10 @@ export function KycScreen() {
             join={call.livekit}
             recording={call.recording}
             withAgent={false}
-            onEnd={() => {
+            onEnd={(end) => {
               setCall(undefined);
-              setEnded(true);
+              if (end === "unavailable") setFailed(true); // never connected, so it may be tried again
+              else setEnded(true);
               void reload();
             }}
           />
@@ -67,26 +70,30 @@ export function KycScreen() {
   }
   if (canJoin) {
     return (
-      <Screen key="join" title={t("title")} lead={t("officerReady")}>
+      <Screen key="join" title={t("title")}>
+        <Alert
+          tone={failed ? "warning" : "success"}
+          title={t(failed ? "notConnected" : "officerReady")}
+        />
         <DevicesStep onJoin={join} />
       </Screen>
     );
   }
-  if (blocked === "LOCATION_NEEDED") {
+  if (blocked === "LOCATION_NEEDED" || blocked === "LOCATION_REVIEW") {
+    // One screen for both, so the advice after a failed check stays on it.
+    const review = blocked === "LOCATION_REVIEW";
     return (
-      <Screen key="location" title={t("title")} lead={t("officerReady")}>
+      <Screen
+        key="location"
+        title={t(review ? "blockedTitle" : "title")}
+        lead={review && t("blockedBody")}
+      >
+        {!review && <Alert tone="success" title={t("officerReady")} />}
         <Loaded resource={consents}>
           {(list) =>
             granted(list, "LOCATION") ? <LocationStep session="KYC" onDone={reload} /> : <NoLocation />
           }
         </Loaded>
-      </Screen>
-    );
-  }
-  if (blocked === "LOCATION_REVIEW") {
-    return (
-      <Screen key="blocked" title={t("blockedTitle")} lead={t("blockedBody")}>
-        <LocationStep session="KYC" onDone={reload} />
       </Screen>
     );
   }

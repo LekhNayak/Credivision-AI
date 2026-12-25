@@ -70,8 +70,10 @@ export function CoapplicantScreen() {
       key="done"
       title={t(closed ? "closedTitle" : "doneTitle")}
       lead={t(closed ? "closedBody" : "doneBody")}
+      badge={
+        !closed && <CircleCheck aria-hidden className="size-10 text-success" strokeWidth={1.5} />
+      }
     >
-      {!closed && <CircleCheck aria-hidden className="size-10 text-success" strokeWidth={1.5} />}
       {!closed && answers}
     </Screen>
   );

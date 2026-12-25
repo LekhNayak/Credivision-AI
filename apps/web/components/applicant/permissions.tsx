@@ -36,8 +36,8 @@ export function LocationStep({
           body: { session_type: session, ...position },
         }),
       );
-      if (view.result === "OK") await onDone();
-      else setResult(view.result);
+      if (view.result !== "OK") setResult(view.result);
+      if (view.result === "OK" || !optional) await onDone();
     });
 
   return (

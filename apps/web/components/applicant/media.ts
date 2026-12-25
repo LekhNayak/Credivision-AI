@@ -35,12 +35,16 @@ export function stopStream(stream: MediaStream | null | undefined): void {
   stream?.getTracks().forEach((track) => track.stop());
 }
 
-/** One JPEG of what the camera shows now. */
-export function grabFrame(video: HTMLVideoElement, width: number, quality: number): Promise<Blob> {
+/** What the camera shows now. Encoding is a separate step, because it can wait for idle time. */
+export function drawFrame(video: HTMLVideoElement, width: number): HTMLCanvasElement {
   const canvas = document.createElement("canvas");
   canvas.width = Math.min(width, video.videoWidth);
   canvas.height = Math.round((canvas.width * video.videoHeight) / video.videoWidth);
   canvas.getContext("2d")?.drawImage(video, 0, 0, canvas.width, canvas.height);
+  return canvas;
+}
+
+export function toJpeg(canvas: HTMLCanvasElement, quality: number): Promise<Blob> {
   return new Promise((resolve, reject) =>
     canvas.toBlob(
       (blob) => (blob ? resolve(blob) : reject(new Error("The camera gave no picture"))),

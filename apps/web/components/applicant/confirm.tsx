@@ -87,8 +87,10 @@ export function FieldInput({
       </SelectField>
     );
   }
+  // The error repeats the rule, so it takes the place of the help.
+  const help = error ? undefined : rule(field);
   if (field.type === "date") {
-    return <TextField {...common} type="date" help={rule(field)} max={yearsAgo(18)} />;
+    return <TextField {...common} type="date" help={help} max={yearsAgo(18)} />;
   }
   const paise = isMoney(field) ? parseRupees(text) : null;
   return (
@@ -96,7 +98,7 @@ export function FieldInput({
       {...common}
       inputMode={field.type === "integer" ? (isMoney(field) ? "decimal" : "numeric") : undefined}
       autoComplete="off"
-      help={paise === null ? rule(field) : `${rupees(paise)}. ${rule(field)}`}
+      help={paise === null ? help : [`${rupees(paise)}.`, help].filter(Boolean).join(" ")}
     />
   );
 }
@@ -149,7 +151,7 @@ function Answers({ fields, reload }: { fields: Field[]; reload: () => Promise<vo
 
   const point = (found: Notes) => {
     setNotes(found);
-    const first = fields.find((field) => found[field.key]);
+    const first = [...empty, ...critical, ...rest].find((field) => found[field.key]);
     if (first) focusField(first.key);
   };
   const confirm = () => {
@@ -323,9 +325,8 @@ function Answer({
       tabIndex={-1}
       className={cx("flex flex-col gap-3", field.critical && "border-text")}
     >
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="text-sm font-medium text-text-muted">{label(field)}</h3>
-        {field.critical && <Badge tone="info">{t("important")}</Badge>}
         <Badge tone={ticked ? "success" : TONE[field.status]}>
           {t(ticked ? "status.TICKED" : `status.${field.status}`)}
         </Badge>
@@ -343,21 +344,21 @@ function Answer({
               t(field.source === "APPLICANT_EDIT" ? "typed" : "noQuote")
             )}
           </p>
-          <div>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            {field.critical && (
+              <Checkbox
+                label={t("tick")}
+                aria-label={`${t("tick")}: ${label(field)}`}
+                checked={ticked}
+                onChange={(event) => onTick(event.target.checked)}
+              />
+            )}
             <Button variant="outline" onClick={() => setDraft(toText(field))}>
               <Pencil aria-hidden className="size-4" />
               {t("edit")}
               <span className="sr-only">: {label(field)}</span>
             </Button>
           </div>
-          {field.critical && (
-            <Checkbox
-              label={t("tick")}
-              aria-label={`${t("tick")}: ${label(field)}`}
-              checked={ticked}
-              onChange={(event) => onTick(event.target.checked)}
-            />
-          )}
         </>
       ) : (
         <form onSubmit={save} noValidate className="flex flex-col gap-3">

@@ -123,8 +123,10 @@ function InviteCoapplicant() {
   };
   return (
     <Card className="flex flex-col gap-3">
-      <CardHeader title={t("title")} />
-      <p className="text-sm text-text-muted">{t("body")}</p>
+      <div>
+        <CardHeader title={t("title")} />
+        <p className="text-sm text-text-muted">{t("body")}</p>
+      </div>
       {progress?.invited && (
         <Facts
           items={[

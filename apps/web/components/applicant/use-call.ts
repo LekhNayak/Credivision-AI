@@ -31,6 +31,7 @@ export function useCall(join: Schemas["LiveKitJoin"], withAgent: boolean) {
   useEffect(() => {
     let over = false;
     let answered = !withAgent;
+    let connected = false;
     let current: Room | undefined;
 
     const finish = (end: CallEnd) => {
@@ -72,7 +73,7 @@ export function useCall(join: Schemas["LiveKitJoin"], withAgent: boolean) {
         .on(RoomEvent.ParticipantDisconnected, () => withAgent && finish("unavailable"))
         .on(RoomEvent.Reconnecting, () => over || setPhase("reconnecting"))
         .on(RoomEvent.Reconnected, () => over || setPhase("live"))
-        .on(RoomEvent.Disconnected, () => finish("lost"))
+        .on(RoomEvent.Disconnected, () => finish(connected ? "lost" : "unavailable"))
         .on(RoomEvent.AudioPlaybackStatusChanged, () => setSoundBlocked(!live.canPlaybackAudio));
       live.registerTextStreamHandler("lk.transcription", async (reader, who) => {
         const id = reader.info.attributes?.["lk.segment_id"] ?? reader.info.id;
@@ -86,6 +87,7 @@ export function useCall(join: Schemas["LiveKitJoin"], withAgent: boolean) {
       });
       await live.connect(url, token);
       if (over) return void live.disconnect();
+      connected = true;
       setPhase("live");
       for (const who of live.remoteParticipants.values()) agentSays(who.attributes.cv_status);
       try {
@@ -97,7 +99,7 @@ export function useCall(join: Schemas["LiveKitJoin"], withAgent: boolean) {
       const camera = live.localParticipant.getTrackPublication(Track.Source.Camera)?.track;
       if (self.current) camera?.attach(self.current);
     };
-    connect().catch(() => finish(withAgent ? "unavailable" : "lost"));
+    connect().catch(() => finish("unavailable"));
 
     return () => {
       over = true;

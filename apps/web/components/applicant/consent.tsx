@@ -36,7 +36,9 @@ export function ConsentScreen() {
   const t = useTranslations("consent");
   const { application, advance, chooseLanguage } = useApplication();
   const consents = useConsents();
-  if (application.next_step !== "CONSENT") return <ConsentManager consents={consents} />;
+  // Decided once, so saving goes straight to the next page without showing the manager.
+  const [asking] = useState(application.next_step === "CONSENT");
+  if (!asking) return <ConsentManager consents={consents} />;
   return (
     <Screen title={t("title")} lead={t("lead")}>
       <Card>

@@ -36,12 +36,19 @@ export function Progress({ value }: { value: Schemas["Progress"] }) {
   return (
     <div className="flex flex-col gap-1.5">
       <p className="text-xs text-text-muted tabular-nums">{label}</p>
-      <progress
-        value={value.completed}
-        max={value.total}
+      <div
+        role="progressbar"
         aria-label={label}
-        className="h-2 w-full overflow-hidden rounded-full accent-primary"
-      />
+        aria-valuenow={value.completed}
+        aria-valuemin={0}
+        aria-valuemax={value.total}
+        className="h-2 overflow-hidden rounded-full border border-border-control bg-bg"
+      >
+        <div
+          className="h-full bg-primary"
+          style={{ width: `${(100 * value.completed) / value.total}%` }}
+        />
+      </div>
     </div>
   );
 }

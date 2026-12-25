@@ -14,10 +14,11 @@ import { once, useApplication } from "./context";
 import {
   type CameraProblem,
   cameraProblem,
-  grabFrame,
+  drawFrame,
   limitFrames,
   MAX_FILE_BYTES,
   stopStream,
+  toJpeg,
 } from "./media";
 import { ConfirmButton, Loaded, ProblemAlert, Screen, useAction } from "./parts";
 import { Preview } from "./permissions";
@@ -67,15 +68,17 @@ function DocumentCard({
   const last = list.items.findLast((item) => item.type === kind);
   return (
     <Card id={`document-${kind}`} tabIndex={-1} className="flex flex-col gap-3">
-      <CardHeader
-        title={t(`documents.${kind}.title`)}
-        aside={
-          <Badge tone={accepted ? "success" : "neutral"}>
-            {t(accepted ? "documents.accepted" : "documents.todo")}
-          </Badge>
-        }
-      />
-      <p className="text-sm text-text-muted">{t(`documents.${kind}.help`)}</p>
+      <div>
+        <CardHeader
+          title={t(`documents.${kind}.title`)}
+          aside={
+            <Badge tone={accepted ? "success" : "neutral"}>
+              {t(accepted ? "documents.accepted" : "documents.todo")}
+            </Badge>
+          }
+        />
+        <p className="text-sm text-text-muted">{t(`documents.${kind}.help`)}</p>
+      </div>
       {busy ? (
         <p role="status" className="text-sm font-medium">
           {t("documents.sending")}
@@ -203,13 +206,17 @@ function SelfieCard({ list, onSent }: { list: Documents; onSent: () => Promise<v
     const video = box.current?.querySelector("video");
     if (!video?.videoWidth) return;
     void run(async () => {
-      const selfie = await grabFrame(video, 1280, 0.92);
-      const frames: Blob[] = [];
-      while (frames.length < EXTRA_FRAMES) {
+      const photo = drawFrame(video, 1280);
+      const extra: HTMLCanvasElement[] = [];
+      while (extra.length < EXTRA_FRAMES) {
         await new Promise((resolve) => setTimeout(resolve, FRAME_GAP_MS));
-        frames.push(await grabFrame(video, 640, 0.8));
+        extra.push(drawFrame(video, 640));
       }
       setStream(undefined);
+      const [selfie, ...frames] = await Promise.all([
+        toJpeg(photo, 0.92),
+        ...extra.map((frame) => toJpeg(frame, 0.8)),
+      ]);
       await upload(api, "SELFIE", selfie, limitFrames(frames));
       await onSent();
     });

@@ -113,8 +113,8 @@
   },
   "purpose": {
     "DATA_PROCESSING": {
-      "title": "Process my application",
-      "why": "To handle your education loan application, from the first question to the result.",
+      "title": "Process the loan application",
+      "why": "To handle this education loan application, from the first question to the result.",
       "data": "Your answers, phone, email, PAN and documents.",
       "keep": "Documents for 30 days. Answers and contact details for 90 days. A proof without any personal data stays in the audit log.",
       "refuse": "We can't process the application. Nothing is stored."
@@ -323,7 +323,6 @@
     "criticalHelp": "These affect the decision. Tick each one yourself.",
     "rest": "Other answers",
     "restHelp": "You confirm these together with the button at the end.",
-    "important": "Important",
     "quote": "You said: “{quote}”",
     "typed": "You typed this yourself.",
     "noQuote": "There is no quote for this answer.",
@@ -467,7 +466,7 @@
     },
     "WAIT_CHECKS": {
       "title": "We are checking the details",
-      "body": "Fixed rules look at the answers and the simulated reports. This usually takes less than a minute."
+      "body": "Fixed rules look at the answers and the simulated reports. This page updates by itself."
     },
     "WAIT_REVIEW": {
       "title": "A loan officer is reviewing your application",
@@ -528,7 +527,7 @@
     "DECLINED": {
       "title": "We can't offer you this loan",
       "body": "The application was declined for the reasons below.",
-      "contact": "Do you think something is wrong, or do you want to ask about this decision? A person will answer you here."
+      "contact": "Do you think something is wrong, or do you want to ask about this decision? Contact us here."
     },
     "WITHDRAWN": {
       "title": "This application was withdrawn",
@@ -561,6 +560,7 @@
       "recorded": "The call is recorded with date, time and location."
     },
     "officerReady": "The officer is ready for you.",
+    "notConnected": "The call didn't connect. Try to join again.",
     "callTitle": "You are in the call",
     "callLead": "The officer asks a few questions and takes a picture of you and your PAN card.",
     "endedTitle": "The call has ended",
