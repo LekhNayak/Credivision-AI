@@ -7,6 +7,7 @@ from datetime import datetime, timedelta
 import jsonschema
 import pytest
 import time_machine
+from pydantic import ValidationError
 from sqlalchemy import select
 
 from app.audit.service import hashed_event
@@ -20,7 +21,7 @@ from app.core.schemas import KeyFactStatement, Terms
 from app.core.states import Event
 from app.core.transitions import transition
 from app.decision import maths
-from app.decision.policy import load_policy
+from app.decision.policy import Policy, load_policy
 from app.decision.service import decide, latest_decision
 from app.offers.service import issue_offer, run_due, valid_until
 from tests.conftest import ROOT, Client
@@ -405,6 +406,21 @@ def test_OFR_09_disbursal_is_simulated_and_opens_the_window(disbursed, db):
     assert loan["exited_at"] is loan["exit_amount_paise"] is None
     disbursal = events(db, "STATE_CHANGED")[-1].payload_json
     assert disbursal["event"] == "DISBURSED" and disbursal["simulated"] is True
+
+
+def test_OFR_07_the_window_length_is_configurable_and_at_least_one_day(offered, db, monkeypatch):
+    assert POLICY.cooling_off_days == 3
+    with pytest.raises(ValidationError):
+        Policy.model_validate({**POLICY.model_dump(), "cooling_off_days": 0})
+    one_day = Policy.model_validate({**POLICY.model_dump(), "cooling_off_days": 1})
+    monkeypatch.setattr("app.offers.service.load_policy", lambda version: one_day)
+    with time_machine.travel(ist("2027-01-04T10:00"), tick=False):
+        client, _ = offered()
+        accept(client)
+        tick()
+        body = client.get("/me/offer").json()
+    assert body["kfs"]["cooling_off_days"] == 1
+    assert datetime.fromisoformat(body["loan"]["cooling_off_until"]) == ist("2027-01-05T23:59:59")
 
 
 @pytest.mark.parametrize(
