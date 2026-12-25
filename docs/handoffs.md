@@ -33,3 +33,19 @@ Claude and Sarvam are out. Groq and Gnani are in. Use `app/providers/groq.py` fo
 **For T0 (core), not changed by T1-C**
 - `advance_checking` always takes the oldest waiting case. If the checks or the decision raise for that case, it is retried forever and blocks every case behind it. It needs a way to skip a failing case.
 - `withdraw_consent` for `DATA_PROCESSING` returns 409 in `ACCEPTED` and `DISBURSED_SIMULATED`, because `WITHDRAWN` can't be reached from there, and the consent stays active. Decide what an applicant with a simulated loan should see.
+
+## From T1-E: ledger
+
+**For T2 (integration)**
+- **Turn Fabric on:** `make fabric-up`, `make fabric-deploy`, start the ledger service (`cd apps/ledger-service && pnpm dev`), set `LEDGER_BACKEND=fabric` in `.env`, then restart the API and the worker. The service reads `LEDGER_SERVICE_URL` and `LEDGER_SERVICE_TOKEN` from the same `.env`.
+- **Restart the ledger service after `fabric-down` and `fabric-up`.** The network then has new certificates, and the service reads them only at start.
+- **Anchors go out one at a time**, and each one takes about 2.2 seconds, because the test network's orderer waits two seconds for each block. A case with 15 anchored events needs about 35 seconds.
+- `dispatch(db, providers)` opens its own short transactions, so commit test rows before calling it. It does nothing while another call runs in the same process.
+- Fabric lives inside one checkout (`infra/fabric/fabric-samples/`, ignored by git), but its container names are shared by the whole machine. Run it from one checkout at a time. Moving that folder to another checkout while the network is down saves the 170 MB download.
+
+**For T0 (root files and core), not changed by T1-E**
+- `Makefile`: please add `dev-ledger: cd apps/ledger-service && pnpm dev`.
+- `.env.example`: two optional names, `FABRIC_ORG_PATH` and `FABRIC_PEER_ENDPOINT`. The defaults point at the local test network.
+- With `LEDGER_BACKEND=fabric` and no URL or token, `_ledger` raises a clear error, but `app/main.py` and `app/worker.py` build the adapters only on first use. Call `get_providers()` once at start-up in both, so that a bad setting stops the process.
+- SDD 12.5: please record one extra rule. `AnchorEvent` also refuses a second event for a sequence number that this application has already anchored. Without it, someone with database access could replace an event, give it a new ID and have the replacement anchored as if it were real.
+- SDD 4.1 says to use WSL2 on Windows. The Fabric network ran with Git Bash and Docker Desktop, without a WSL distribution.
