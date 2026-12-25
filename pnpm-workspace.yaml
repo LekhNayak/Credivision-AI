@@ -1,6 +1,10 @@
 packages:
   - "apps/web"
   - "apps/ledger-service"
+  # Python services: a package.json wrapper each, so that Turbo can start them.
+  - "apps/api"
+  - "apps/worker"
+  - "apps/voice-agent"
 # Their install scripts are not needed: two ship prebuilt binaries, pkcs11js is only for hardware
 # keys, and protobufjs only prints a version warning.
 allowBuilds:

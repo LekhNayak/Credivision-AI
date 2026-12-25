@@ -1,0 +1,7 @@
+{
+  "name": "@credivision/api",
+  "private": true,
+  "scripts": {
+    "dev": "uv run uvicorn app.main:app --port 8100 --reload --no-access-log"
+  }
+}

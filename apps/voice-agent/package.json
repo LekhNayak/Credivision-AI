@@ -1,0 +1,7 @@
+{
+  "name": "@credivision/voice-agent",
+  "private": true,
+  "scripts": {
+    "dev": "uv run python -m agent.main start"
+  }
+}
