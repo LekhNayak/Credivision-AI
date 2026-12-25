@@ -12,7 +12,7 @@ from app.core.enums import AuditEventType, Flag, Language, PersonRole, Purpose, 
 from app.core.errors import ApiError, conflict, not_found, validation
 from app.core.models import Consent, Person
 from app.core.schemas import ConsentItem, ConsentList, ConsentView
-from app.core.states import TERMINAL, Event
+from app.core.states import Event, next_state
 from app.core.transitions import transition
 
 # Change this whenever the wording in apps/web/messages changes.
@@ -144,7 +144,8 @@ def withdraw_consent(db: Session, me: Me, consent_id: uuid.UUID) -> ConsentList:
             {"consent_id": str(row.id), "purpose": row.purpose.value, "role": me.role.value},
         )
         if row.purpose in REQUIRED:
-            if me.application.state not in TERMINAL:
+            # After acceptance the simulated loan stays on record. Only the consent ends.
+            if next_state(me.application.state, Event.WITHDRAWN):
                 transition(db, me.application, Event.WITHDRAWN, me.actor)
         elif me.role == PersonRole.APPLICANT:
             me.application.set_flag(Flag.OFFICER_HANDLING)

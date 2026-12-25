@@ -116,3 +116,12 @@ The owner replaced Claude with Groq (Qwen or GPT-OSS 120B) and Sarvam with Gnani
 - SDD: 4, 4.1, 7.5, 15.3, 17.5, 20, 21. Affects: T1-B, T1-D, T3.
 - One Groq key is used. Groq counts rate limits per organisation, so extra keys from the same organisation add no quota, and the app does not rotate keys.
 - Checked live on 2026-12-26 without sending any audio or text: Groq accepts the key and offers both models. Gnani accepts the key and opens `prisma-v3.0` streams for `hi-IN`, `mr-IN` and `en-IN`. Its raw socket refuses `hi-IN,en-IN` in `language_code`; the LiveKit plugin sends `indic-auto` with candidate languages instead, so the list in 7.5 is correct.
+
+## SC-12: Offer and loan details the SDD left open (AGENT-APPROVED)
+
+1. **Days used** in OFR-08 are India calendar dates. The disbursal day counts and the exit day doesn't, so leaving on the same day costs only the principal.
+2. **Deadlines:** offers and cooling-off windows end at 23:59:59 India time. Working days are Monday to Friday, without the policy's holidays.
+3. **Lower offers** give one of four reasons: capacity, course cost, product maximum, or rounding down to a whole thousand.
+4. **The KFS PDF** uses the applicant's current language.
+5. **The loan row** is created when the worker simulates disbursal, about two seconds after acceptance.
+6. **Withdrawing `DATA_PROCESSING` after acceptance** ends the consent. The simulated loan stays on record, because section 3.1 allows withdrawal only before `ACCEPTED`.

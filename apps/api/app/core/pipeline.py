@@ -13,6 +13,7 @@ from app.providers.registry import Providers
 from app.verification.checks import run_checks
 
 log = logging.getLogger(__name__)
+BATCH = 20
 
 
 def check_and_decide(db: Session, application: Application, providers: Providers) -> None:
@@ -20,15 +21,25 @@ def check_and_decide(db: Session, application: Application, providers: Providers
 
 
 def advance_checking(db: Session, providers: Providers) -> int:
-    """Process one waiting application. Returns how many were handled."""
-    application = db.scalars(
+    """Process the waiting applications. Returns how many were handled.
+
+    Each case has its own savepoint. One that fails is undone, logged and tried again on the
+    next tick, and the cases behind it still move.
+    """
+    waiting = db.scalars(
         select(Application)
         .where(Application.state == State.CHECKING)
         .order_by(Application.state_changed_at)
-        .limit(1)
+        .limit(BATCH)
         .with_for_update(skip_locked=True)
-    ).one_or_none()
-    if application is None:
-        return 0
-    check_and_decide(db, application, providers)
-    return 1
+    ).all()
+    handled = 0
+    for application in waiting:
+        reference = str(application.id)
+        try:
+            with db.begin_nested():
+                check_and_decide(db, application, providers)
+            handled += 1
+        except Exception:
+            log.exception("checks failed", extra={"data": {"application_id": reference}})
+    return handled

@@ -23,3 +23,14 @@ Newest phase at the bottom. Results are copied from real runs. `UNVERIFIED` mean
 - 36 endpoints return a typed 501 until their task is merged.
 - `UNVERIFIED`: the CI workflow (no remote yet), S3 storage, real LiveKit tokens, recording and webhooks.
 - IP country is always unknown locally (SC-07, point 8).
+
+## Phase 1: T1-C Decision and offer (2026-12-26): gate passed, merged
+
+Details: `docs/progress/T1-C.md`.
+
+- **Done:** DEC-01 to DEC-05, OFR-01 to OFR-08, OFR-09 for the API and PDF, sections 10.2 to 10.7.
+- **Gate:** F1 to F4 match to the paisa. Scores 649, 650, 699, 700, 749 and 750 pass. KFS PDF and cooling-off tests pass.
+- **On `main` after the merge:** 836 API tests passed. ruff and mypy are clean. A Hindi PDF was rendered and read by eye.
+- **Core fixes made during the merge, tests first:** a case whose checks fail no longer blocks the cases behind it, and `DATA_PROCESSING` consent can be withdrawn after acceptance.
+- **`UNVERIFIED`:** Annex B of RBI's 2024 circular itself (behind a CAPTCHA; the same example in RBI's 2025 draft matches at 17.07%), and a native speaker's check of the Hindi and Marathi texts.
+- **Gap:** the holiday list has fixed-date holidays only.

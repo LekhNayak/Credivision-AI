@@ -226,6 +226,20 @@ def test_CON_05_withdrawing_data_processing_withdraws_the_application(applicant)
     assert applicant.get("/me/application").json()["state"] == "WITHDRAWN"
 
 
+@pytest.mark.parametrize("state", ["ACCEPTED", "DISBURSED_SIMULATED"])
+def test_CON_05_consent_can_still_be_withdrawn_after_acceptance(applicant, db, state):
+    consent(applicant)
+    db.query(Application).update({"state": state})
+    db.commit()
+    items = applicant.get("/me/consents").json()["items"]
+    row = next(i for i in items if i["purpose"] == "DATA_PROCESSING")
+    response = applicant.post(f"/me/consents/{row['id']}/withdraw")
+    assert response.status_code == 200
+    row = next(i for i in response.json()["items"] if i["purpose"] == "DATA_PROCESSING")
+    assert row["withdrawn_at"] is not None
+    assert applicant.get("/me/application").json()["state"] == state  # the loan stays on record
+
+
 # --- Location --------------------------------------------------------------------------------
 
 MUMBAI = {"lat": 19.076, "lng": 72.8777, "accuracy_m": 20}
