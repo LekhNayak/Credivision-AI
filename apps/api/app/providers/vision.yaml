@@ -1,0 +1,18 @@
+# Every vision threshold (FAC-04). UNCALIBRATED: nobody has tuned these on real captures yet.
+# Run eval/vision with your own captures, change the numbers here, then set calibrated to true.
+calibrated: false
+
+# Cosine similarity between two faces, from -1 to 1.
+face_match:
+  match: 0.45   # at or above: MATCH
+  review: 0.25  # at or above: REVIEW. Below: NO_MATCH
+
+# Chance that the face is live, from 0 to 1.
+liveness:
+  live: 0.80    # at or above: LIKELY_LIVE
+  spoof: 0.30   # below: LIKELY_SPOOF. In between: REVIEW
+
+quality:
+  min_side_px: 200     # a shorter side can't be read
+  min_brightness: 40   # mean grey level, 0 to 255. Below: POOR_LIGHT
+  min_sharpness: 10    # variance of the Laplacian at up to 1000 px. Below: BLURRED
