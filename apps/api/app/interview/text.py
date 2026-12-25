@@ -17,13 +17,23 @@ def quoted_in(quote: str, turn: str) -> bool:
     return bool(tidy(quote)) and tidy(quote) in tidy(turn)
 
 
+def fold(text: str) -> str:
+    """Drop the Devanagari marks that people and speech recognition write differently."""
+    return _DROP.sub("", unicodedata.normalize("NFD", text)).replace("ँ", "ं")
+
+
 def canonical(text: str) -> str:
-    """The form we match on: lower case, Latin digits, no nukta, one kind of nasal sign."""
-    for sign, words in _FRACTIONS.items():
-        text = text.replace(sign, words)
+    """The form we match on: lower case, Latin digits, folded marks, single spaces."""
+    for sign, words_for in _FRACTIONS.items():
+        text = text.replace(sign, words_for)
     text = "".join(str(unicodedata.digit(c)) if c.isdigit() else c for c in text)
-    text = _DROP.sub("", unicodedata.normalize("NFD", text)).replace("ँ", "ं")
-    return " ".join(text.casefold().replace("’", "'").split())
+    return " ".join(fold(text).casefold().replace("’", "'").split())
+
+
+def words(text: str) -> str:
+    """Only the words, padded, so " loan " matches a whole word in any script."""
+    spaced = re.sub(r"[^\w'\u0900-\u0963\u0966-\u097f]+", " ", f" {canonical(text)} ")
+    return spaced.replace("'s ", " ")
 
 
 # Contact and identity details belong in the form, never in a transcript or an LLM request

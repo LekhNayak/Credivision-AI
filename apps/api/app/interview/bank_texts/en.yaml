@@ -1,0 +1,106 @@
+# Everything the agent can say in English. Same keys as hi.yaml and mr.yaml.
+version: "2026-12-26.1"
+texts:
+  greeting: >-
+    Hello! You are speaking with an AI assistant, not a person. I will ask a few simple questions
+    for your education loan application. You can ask for a human at any time.
+  greeting_back: >-
+    Welcome back. You are speaking with the AI assistant, and you can still ask for a human at any
+    time. Let's carry on from where we stopped.
+
+  ask.applicant_name: What is your full name, as written on your ID?
+  ask.applicant_dob: What is your date of birth? Please say the day, month and year.
+  ask.course_name: Which course are you going to study?
+  ask.institution_name: Which college or university is it at?
+  ask.course_duration_months: How long is the course, in years or months?
+  ask.course_cost_paise: What is the total cost of the whole course?
+  ask.requested_amount_paise: How much loan would you like to apply for?
+  ask.tenure_months: Over how many years would you like to repay the loan?
+  ask.coapplicant_name: Who is your co-applicant? Please tell me their full name.
+  ask.coapplicant_relation: How is your co-applicant related to you?
+  ask.coapplicant_employment: >-
+    What does your co-applicant do: a job, their own business, retired, or something else?
+  ask.coapplicant_income_monthly_paise: How much does your co-applicant earn in a month?
+  ask.coapplicant_obligations_monthly_paise: >-
+    How much does your co-applicant pay each month for existing loans or EMIs? If nothing, say zero.
+  ask.change: Which answer would you like to change? If nothing, say done.
+
+  clarify.applicant_name: Sorry, I didn't catch your name. Please say only your first name and surname.
+  clarify.applicant_dob: >-
+    Sorry, I need the full date, and you must be 18 or older to apply. For example, 15 August 2003.
+  clarify.course_name: Sorry, I didn't catch the course. Please say only its name, for example B.Tech.
+  clarify.institution_name: Sorry, I didn't catch the college. Please say only its name.
+  clarify.course_duration_months: Sorry, how long is the course? For example, 4 years or 18 months.
+  clarify.course_cost_paise: >-
+    Sorry, I need one total for the whole course. For example, 8 lakh rupees.
+  clarify.requested_amount_paise: >-
+    Sorry, I need one exact loan amount, from ₹1,00,000 to ₹20,00,000. For example, 3 lakh 50
+    thousand rupees.
+  clarify.tenure_months: >-
+    Sorry, how long would you like to repay? Please say from 1 to 10 years. For example, 5 years.
+  clarify.coapplicant_name: >-
+    Sorry, I didn't catch your co-applicant's name. Please say only their first name and surname.
+  clarify.coapplicant_relation: >-
+    Sorry, who are they to you: a parent, husband or wife, brother or sister, guardian, or someone
+    else?
+  clarify.coapplicant_employment: >-
+    Sorry, please choose one: a job, their own business, retired, or something else.
+  clarify.coapplicant_income_monthly_paise: >-
+    Sorry, I need one exact amount for a month. For example, 50 thousand rupees a month.
+  clarify.coapplicant_obligations_monthly_paise: >-
+    Sorry, how much goes to loans or EMIs each month? For example, 5 thousand rupees. If nothing,
+    say zero.
+
+  readback.requested_amount_paise: You would like to apply for {amount}. Is that right?
+  readback.coapplicant_income_monthly_paise: Your co-applicant earns {amount} a month. Is that right?
+  readback.coapplicant_obligations_monthly_paise: >-
+    Your co-applicant pays {amount} a month for existing loans. Is that right?
+  yes_or_no: Please answer yes or no.
+
+  moved_on: That's fine. You can type that answer yourself at the end.
+  handoff: >-
+    Of course. I will stop here. Your request has gone to a loan officer, and your answers so far
+    are saved.
+  stopped: Okay, let's stop here. Your answers are saved, and you can continue later.
+  error.extraction: >-
+    Sorry, I had trouble understanding just now. Your words are saved. You can say that again, or
+    type your answers on the screen instead.
+  closing: >-
+    Thank you, that was the last question. Please check your answers on the next screen and correct
+    anything that is wrong.
+
+  faq.documents: >-
+    You will need a PAN card for yourself and one for your co-applicant, your admission letter with
+    the fees, and a live selfie. This is a demo, so use made-up documents only.
+  faq.time: There are 13 short questions. You can stop at any time and continue later.
+  faq.privacy: >-
+    Your answers are used only for this application. The consent page shows what we keep and for how
+    long.
+  faq.coapplicant: >-
+    A co-applicant shares the responsibility for repaying the loan, so their income is checked too.
+    They give their own consent through a separate link.
+  faq.rate: >-
+    I can't quote an interest rate or an EMI. If you receive an offer, it will show every cost in
+    writing.
+  faq.approval: >-
+    I can't tell you the result. Fixed rules and a loan officer decide, and you will see the reasons.
+  faq.next: >-
+    Next you check your answers and upload documents. Then your co-applicant gives their consent, and
+    a loan officer reviews everything.
+  faq.edit: Yes. You can correct an answer now, or on the next screen before you confirm.
+  faq.language: You can switch between English, Hindi and Marathi with the language button on the screen.
+  faq.demo: This is a demonstration. No real loan is given, so please use made-up details only.
+  faq.none: I don't have an answer to that. A loan officer can answer it later.
+
+# Words that pick an FAQ answer. All three languages are searched, because people mix them.
+faq_words:
+  documents: [document, documents, papers, paperwork]
+  time: [how long will, how much time, how many questions, how many more]
+  privacy: [data, privacy, private, safe, secure, recorded, recording, store]
+  coapplicant: [why do you need a co applicant, why co applicant, what is a co applicant, who can be a co applicant, need a co applicant]
+  rate: [interest, rate, emi will, my emi, processing fee, charges]
+  approval: [approved, approve, approval, rejected, chances, eligible, eligibility, will i get]
+  next: [what happens next, what next, next step, after this]
+  edit: [change my answer, correct my answer, change it later, edit later]
+  language: [change language, change the language, speak hindi, speak marathi, speak english]
+  demo: [real loan, is this real, real bank, demo]

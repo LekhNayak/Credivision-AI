@@ -19,7 +19,7 @@ from app.interview.number_words import (
     ORDINALS,
     ROMANISED,
 )
-from app.interview.text import canonical, tidy
+from app.interview.text import canonical, tidy, words
 from app.products import load_product
 
 # --- Words to number atoms -------------------------------------------------------------------
@@ -320,10 +320,10 @@ _OTHER_PERIOD = re.compile(
 def _period(before: str, after: str, *, before_counts_years: bool) -> str:
     """Whether an amount is per "month", per "year" or on some "other" basis."""
     near = " ".join(after.split(" ")[:5]) + " "
-    for words, last in ((near, False), (before, True)):
+    for part, last in ((near, False), (before, True)):
         found = []
         for name, pattern in (("year", _YEAR), ("month", _MONTH), ("other", _OTHER_PERIOD)):
-            for match in pattern.finditer(words):
+            for match in pattern.finditer(part):
                 # "20 साल की नौकरी" is a length of time, not a yearly amount.
                 if not (last and before_counts_years and name == "year" and not match.start()):
                     found.append((match.start(), name))
@@ -406,8 +406,8 @@ def _money(key: str, text: str, quote: str | None) -> int | None:
         readings.append(reading._replace(value=value))
     found, rupees = _pick(readings, text, quote)
     if not found and key in _NONE:
-        words = _words(_tokens(quote or text), 0, 999)
-        if _NONE[key].search(words) and not _DONT_KNOW.search(words):
+        said = words(quote or text)
+        if _NONE[key].search(said) and not _DONT_KNOW.search(said):
             return 0
     if rupees is None or rupees * 100 % 1:
         return None
@@ -593,11 +593,11 @@ _LEADING_NO = re.compile(r"^ (?:no|नहीं|नाही|nahi) ")
 
 
 def _option(key: str, text: str) -> str | None:
-    words = _LEADING_NO.sub(" ", _words(_tokens(text), 0, 999))
-    if _NOT.search(words):
+    said = _LEADING_NO.sub(" ", words(text))
+    if _NOT.search(said):
         return None
     hits = [
-        option for option, pattern in _OPTIONS[key].items() if re.search(rf" (?:{pattern}) ", words)
+        option for option, pattern in _OPTIONS[key].items() if re.search(rf" (?:{pattern}) ", said)
     ]
     return hits[0] if len(hits) == 1 else None
 
@@ -643,9 +643,7 @@ def _text(key: str, text: str) -> str | None:
 
 def is_plain_text(key: str, value: str) -> bool:
     """Could this be a name, course or college? Rejects numbers and instructions (INT-12)."""
-    if sum(c.isalpha() for c in value) < 2 or _INSTRUCTION.search(
-        _words(_tokens(prepare(value)), 0, 999)
-    ):
+    if sum(c.isalpha() for c in value) < 2 or _INSTRUCTION.search(words(value)):
         return False
     person = key in ("applicant_name", "coapplicant_name")
     return not person or (len(value.split()) <= 6 and not any(c.isdigit() for c in value))
