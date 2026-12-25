@@ -1,0 +1,59 @@
+# DEMO POLICY ONLY (SDD section 10). These numbers are invented for this project. They are not
+# RBI rules or any lender's real policy. Never edit a version that has made decisions: add a new
+# file and set POLICY_VERSION.
+version: edu-demo-1.0
+product_code: EDUCATION
+
+# 10.2: what each rule does when it applies
+outcomes:
+  AGE_BELOW_18: DECLINE
+  SCORE_BELOW_MIN: DECLINE
+  OFFER_BELOW_MIN: DECLINE
+  SCORE_BORDERLINE: REFER
+  NO_CREDIT_HISTORY: REFER
+  INCOME_MISMATCH: REFER
+  OBLIGATION_MISMATCH: REFER
+  PAN_MISMATCH: REFER
+  DOCUMENT_MISMATCH: REFER
+  INCOME_UNVERIFIED: REFER
+  BUREAU_UNAVAILABLE: REFER
+
+min_age: 18
+min_score: 650                        # below this: decline
+clear_score: 700                      # from min_score up to this: refer
+mismatch_tolerance_percent: 20        # of the verified amount
+zero_bureau_allowance_paise: 100000   # declared obligations allowed when the bureau shows none
+
+# 10.3: highest band first
+rate_bands:
+  - {min_score: 750, annual_rate_bps: 1100}
+  - {min_score: 700, annual_rate_bps: 1250}
+  - {min_score: 650, annual_rate_bps: 1400}
+no_score_rate_bps: 1400
+
+# 10.4
+max_obligations_percent: 50           # of verified income, all EMIs together
+min_offer_paise: 10000000
+max_offer_paise: 200000000
+rounding_step_paise: 100000
+
+# 10.5
+processing_fee_percent: 1
+fee_tax_percent: 18                   # of the fee
+
+# Section 11. Working days are Monday to Friday, except these dates.
+kfs_validity_working_days: 3
+cooling_off_days: 3
+# Fixed-date holidays only. Add the movable ones, and each new year, from an official list.
+holidays:
+  - 2026-12-25
+  - 2027-01-26
+  - 2027-05-01
+  - 2027-08-15
+  - 2027-10-02
+  - 2027-12-25
+  - 2028-01-26
+  - 2028-05-01
+  - 2028-08-15
+  - 2028-10-02
+  - 2028-12-25
