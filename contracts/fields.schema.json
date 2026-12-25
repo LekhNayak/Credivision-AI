@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://credivision.invalid/contracts/fields.schema.json",
+  "title": "Confirmed education loan fields (SDD 7.1)",
+  "description": "Money is integer paise. x-critical fields must each be confirmed by the applicant.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "applicant_name", "applicant_dob", "course_name", "institution_name", "course_duration_months",
+    "course_cost_paise", "requested_amount_paise", "tenure_months", "coapplicant_name",
+    "coapplicant_relation", "coapplicant_employment", "coapplicant_income_monthly_paise",
+    "coapplicant_obligations_monthly_paise"
+  ],
+  "properties": {
+    "applicant_name": {"type": "string", "minLength": 2, "maxLength": 100, "x-critical": true},
+    "applicant_dob": {"type": "string", "format": "date", "description": "18 or older", "x-critical": true},
+    "course_name": {"type": "string", "minLength": 2, "maxLength": 150, "x-critical": false},
+    "institution_name": {"type": "string", "minLength": 2, "maxLength": 150, "x-critical": false},
+    "course_duration_months": {"type": "integer", "minimum": 1, "maximum": 72, "x-critical": false},
+    "course_cost_paise": {"type": "integer", "minimum": 1, "x-critical": true},
+    "requested_amount_paise": {"type": "integer", "minimum": 10000000, "maximum": 200000000, "x-critical": true},
+    "tenure_months": {"type": "integer", "minimum": 12, "maximum": 120, "x-critical": true},
+    "coapplicant_name": {"type": "string", "minLength": 2, "maxLength": 100, "x-critical": true},
+    "coapplicant_relation": {"type": "string", "enum": ["PARENT", "SPOUSE", "SIBLING", "GUARDIAN", "OTHER"], "x-critical": false},
+    "coapplicant_employment": {"type": "string", "enum": ["SALARIED", "SELF_EMPLOYED", "RETIRED", "OTHER"], "x-critical": false},
+    "coapplicant_income_monthly_paise": {"type": "integer", "minimum": 0, "x-critical": true},
+    "coapplicant_obligations_monthly_paise": {"type": "integer", "minimum": 0, "x-critical": true}
+  }
+}

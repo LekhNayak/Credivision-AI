@@ -1,0 +1,13 @@
+{
+  "genesis_prev_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+  "events": [
+    {
+      "event": {"application_id": "app_demo", "event_type": "CONSENT_GRANTED", "nonce": "00000000000000000000000000000000", "occurred_at": "2026-01-01T00:00:00.000Z", "payload": {"purpose": "VIDEO_RECORDING"}, "seq": 1},
+      "event_hash": "19e06bf29f22fc924a5b7371c8b13b37626012b8191ce14cee05f87ce1bf2bb6"
+    },
+    {
+      "event": {"application_id": "app_demo", "event_type": "FIELDS_CONFIRMED", "nonce": "11111111111111111111111111111111", "occurred_at": "2026-01-01T00:05:00.000Z", "payload": {"version": 1}, "seq": 2},
+      "event_hash": "55ab8f4e62012de000deb7e0c9b9ec3a9718acdbda324bb22672eacab9bd27f5"
+    }
+  ]
+}

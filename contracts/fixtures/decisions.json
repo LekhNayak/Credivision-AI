@@ -1,0 +1,22 @@
+{
+  "policy_version": "edu-demo-1.0",
+  "note": "SDD section 10.7. Declared and verified values match and all other checks pass.",
+  "cases": {
+    "F1": {
+      "input": {"requested_amount_paise": 50000000, "course_cost_paise": 80000000, "income_monthly_paise": 6000000, "obligations_monthly_paise": 500000, "score": 780, "tenure_months": 60},
+      "expected": {"outcome": "APPROVE", "reason_codes": [], "capacity_paise": 114900000, "offer_amount_paise": 50000000, "annual_rate_bps": 1100, "emi_paise": 1087121, "final_instalment_paise": 1087131, "total_interest_paise": 15227270, "fee_and_tax_paise": 590000, "net_disbursed_paise": 49410000, "apr_bps": 1152}
+    },
+    "F2": {
+      "input": {"requested_amount_paise": 100000000, "course_cost_paise": 120000000, "income_monthly_paise": 5000000, "obligations_monthly_paise": 1000000, "score": 720, "tenure_months": 60},
+      "expected": {"outcome": "APPROVE", "reason_codes": [], "capacity_paise": 66600000, "offer_amount_paise": 66600000, "annual_rate_bps": 1250, "emi_paise": 1498363, "final_instalment_paise": 1498342, "total_interest_paise": 23301759, "fee_and_tax_paise": 785880, "net_disbursed_paise": 65814120, "apr_bps": 1303}
+    },
+    "F3": {
+      "input": {"requested_amount_paise": 30000000, "course_cost_paise": 40000000, "income_monthly_paise": 2000000, "obligations_monthly_paise": 900000, "score": 760, "tenure_months": 36},
+      "expected": {"outcome": "DECLINE", "reason_codes": ["OFFER_BELOW_MIN"], "capacity_paise": 3000000, "offer_amount_paise": null}
+    },
+    "F4": {
+      "input": {"requested_amount_paise": 40000000, "course_cost_paise": 60000000, "income_monthly_paise": 8000000, "obligations_monthly_paise": 0, "score": 680, "tenure_months": 48},
+      "expected": {"outcome": "REFER", "reason_codes": ["SCORE_BORDERLINE"], "capacity_paise": 146300000, "offer_amount_paise": 40000000, "annual_rate_bps": 1400, "emi_paise": 1093059, "final_instalment_paise": 1093064, "total_interest_paise": 12466837, "fee_and_tax_paise": 472000, "net_disbursed_paise": 39528000, "apr_bps": 1465}
+    }
+  }
+}
