@@ -32,7 +32,7 @@ class Settings(BaseSettings):
     livekit_api_key: str | None = None
     livekit_api_secret: SecretStr | None = None
 
-    llm_provider: Literal["fake", "anthropic"] = "fake"
+    llm_provider: Literal["fake", "groq"] = "fake"
     llm_model: str | None = None
     llm_api_key: SecretStr | None = None
 

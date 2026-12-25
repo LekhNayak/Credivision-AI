@@ -168,7 +168,7 @@ flowchart LR
     WEB <-->|WebRTC| LK[LiveKit]
     VA[Voice agent worker] <--> LK
     VA -->|Internal API| API
-    VA <--> SV[Sarvam STT and TTS]
+    VA <--> SV[Gnani STT and TTS]
     API --> LLM[LLM adapter]
     API --> PG[(PostgreSQL)]
     API --> RD[(Redis)]
@@ -192,10 +192,10 @@ flowchart LR
 | Jobs | Redis with ARQ or an equivalent small async queue | No Kafka |
 | Database | PostgreSQL 16 or newer | |
 | Video | LiveKit, with LiveKit Egress for recording | Cloud or self-hosted, set by config |
-| Voice agent | `livekit-agents[sarvam]>=1.9.0,<2` | Python |
-| Speech to text | Sarvam `saaras:v4` through `STTRealtime` | Needs realtime access on the Sarvam plan |
-| Text to speech | Sarvam `bulbul:v4-flash` | Covers English, Hindi and Marathi |
-| LLM | Provider adapter | Default in section 20 |
+| Voice agent | `livekit-agents>=1.9.7,<2` with `livekit-plugins-gnani` | Python |
+| Speech to text | Gnani `prisma-v3.0`, streaming | Final transcripts only, no word-by-word results |
+| Text to speech | Gnani `timbre-v3.0` | Every voice speaks English, Hindi and Marathi |
+| LLM | Groq through the provider adapter | `openai/gpt-oss-120b` extracts answers. `qwen/qwen3.8-27b` reads document images |
 | Face match | InsightFace behind an adapter | Pretrained models are non-commercial only. Fine for this personal project |
 | Liveness | MiniFASNet through `uniface`, behind an adapter | A signal for the officer, not a verdict |
 | Images | OpenCV | Quality checks and frame handling |
@@ -438,11 +438,11 @@ The normaliser MUST handle these examples:
 |---|---|
 | VOI-01 | Use one LiveKit room per session. Tokens MUST be short-lived and limited to that room. |
 | VOI-02 | In `on_user_turn_completed`, send the final transcript to the engine, speak `reply_text` with `session.say()`, then raise `StopResponse`. No LLM is attached to the `AgentSession`. |
-| VOI-03 | Use Sarvam turn detection: `vad=None`, `turn_handling={"turn_detection": "stt", "endpointing": {"min_delay": 0.2}}`. |
+| VOI-03 | Use Gnani's speech events for turn detection: `vad=None`, `turn_handling={"turn_detection": "stt", "endpointing": {"min_delay": 0.2}}`. |
 | VOI-04 | Applicant speech MUST be able to interrupt the agent. |
-| VOI-05 | Live captions MUST be visible. The applicant can switch language or move to chat without losing progress. |
+| VOI-05 | Live captions MUST be visible. The applicant can switch language or move to chat without losing progress. Applicant captions appear after each sentence, because Gnani sends final transcripts only. |
 | VOI-06 | IF the AI interview call drops, THEN allow the applicant to resume from the last saved turn. Different rules apply to KYC calls (KYC-08). |
-| VOI-07 | Sarvam realtime streams don't reconnect after socket failure. The worker MUST create a new stream and repeat the last question. |
+| VOI-07 | The Gnani plugin reconnects after an idle close. IF a stream fails, THEN the worker MUST create a new stream and repeat the last question. |
 | VOI-08 | IF STT, TTS or video is unavailable, THEN offer chat within 10 s. |
 | VOI-09 | Record only after recording consent. Show a recording indicator for the full recording. |
 
@@ -450,20 +450,20 @@ The normaliser MUST handle these examples:
 
 ```python
 from livekit.agents import AgentSession
-from livekit.plugins import sarvam
+from livekit.plugins import gnani
 
 session = AgentSession(
     vad=None,
-    stt=sarvam.STTRealtime(
-        model="saaras:v4",
-        language=language,       # en-IN, hi-IN, mr-IN
-        mode="transcribe",
-        stream_type="fast",
+    stt=gnani.STT(
+        model="prisma-v3.0",
+        language=[language, "en-IN"],  # mixed speech. English alone is ["en-IN"]
+        format="verbatim",             # amounts stay as spoken (INT-05)
     ),
-    tts=sarvam.TTS(
-        model="bulbul:v4-flash",
-        target_language_code=language,
-        speaker=speaker,         # must match the language
+    tts=gnani.TTS(
+        model="timbre-v3.0",
+        language=language,             # en-IN, hi-IN, mr-IN
+        voice=voice,                   # GNANI_VOICE, default Sunaina
+        synthesize_method="websocket",
     ),
     turn_handling={
         "turn_detection": "stt",
@@ -472,7 +472,7 @@ session = AgentSession(
 )
 ```
 
-Bulbul v4 speaker IDs use the form `name_language_style`. Store one tested speaker ID per language in config. Don't guess IDs.
+Every `timbre-v3.0` voice speaks all three languages, so one voice is enough. Use only voices from Gnani's published list.
 
 ---
 
@@ -961,8 +961,8 @@ APP_ENV  APP_BASE_URL  API_INTERNAL_URL  DATABASE_URL  DATABASE_ADMIN_URL  REDIS
 POSTGRES_ADMIN_PASSWORD  SEED_STAFF_PASSWORD
 SESSION_SECRET  FIELD_ENCRYPTION_KEY  LEDGER_HMAC_KEY  INTERNAL_SERVICE_TOKEN
 LIVEKIT_URL  LIVEKIT_API_KEY  LIVEKIT_API_SECRET
-SARVAM_API_KEY  SARVAM_SPEAKER_EN  SARVAM_SPEAKER_HI  SARVAM_SPEAKER_MR
-LLM_PROVIDER  LLM_MODEL  LLM_API_KEY
+GNANI_API_KEY  GNANI_VOICE
+LLM_PROVIDER=fake|groq  LLM_MODEL  LLM_API_KEY
 STORAGE_BACKEND  STORAGE_LOCAL_PATH  S3_BUCKET  S3_REGION=ap-south-1
 LEDGER_BACKEND=fake|fabric  LEDGER_SERVICE_URL  LEDGER_SERVICE_TOKEN
 FACE_BACKEND=fake|insightface  LIVENESS_BACKEND=fake|minifasnet
@@ -1150,7 +1150,7 @@ Agents use the default until the owner changes it.
 
 | ID | Decision | Default |
 |---|---|---|
-| OD-01 | LLM provider | Claude. Keep the adapter so Gemini or another provider can be tested on the same evaluation set |
+| OD-01 | LLM provider | Groq (owner decision, 2026-12-26). GPT-OSS 120B by default. `LLM_MODEL` switches to Qwen, so both can be tested on the same evaluation set |
 | OD-02 | LiveKit hosting | LiveKit Cloud for development if available, otherwise self-hosted |
 | OD-03 | First loan product | Education loan |
 | OD-04 | Launch languages | English, Hindi and Marathi |
@@ -1164,8 +1164,10 @@ Agents use the default until the owner changes it.
 - [RBI NBFC KYC Directions, 2025](https://rbi.org.in/scripts/BS_ViewMasDirections.aspx?id=12943)
 - [RBI Digital Lending Directions, 2025](https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12848)
 - [RBI Key Facts Statement circular](https://rbi.org.in/scripts/BS_CircularIndexDisplay.aspx?Id=12663)
-- [Sarvam and LiveKit guide](https://docs.sarvam.ai/api/integration/build-voice-agent-with-live-kit)
-- [LiveKit Sarvam STT](https://docs.livekit.io/agents/models/stt/sarvam/)
+- [Gnani and LiveKit guide](https://docs.gnani.ai/livekit/introduction)
+- [Gnani voices](https://docs.gnani.ai/api/TTS/available-voices)
+- [Groq structured outputs](https://console.groq.com/docs/structured-outputs)
+- [Groq vision](https://console.groq.com/docs/vision)
 - [LiveKit agent nodes](https://docs.livekit.io/agents/logic/nodes/)
 - [Fabric Gateway](https://github.com/hyperledger/fabric/blob/main/docs/source/gateway.md)
 - [Fabric test network](https://github.com/hyperledger/fabric/blob/main/docs/source/test_network.md)

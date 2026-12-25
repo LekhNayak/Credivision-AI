@@ -42,7 +42,7 @@ class Providers:
 def _llm(settings: Settings) -> LLMProvider:
     if settings.llm_provider == "fake":
         return fakes.FakeLLM()
-    raise NotImplementedError("LLM_PROVIDER=anthropic arrives with task T1-B")
+    raise NotImplementedError("LLM_PROVIDER=groq arrives with task T1-B")
 
 
 def _face(settings: Settings) -> FaceProvider:
