@@ -174,8 +174,9 @@ async def test_VOI_04_speech_interrupts_the_agent():
     interview = await started(FakeApi(reply()), voice)
     interview.speech_started(agent_was_speaking=True)
     assert voice.did[-1] == "interrupt"
-    await interview.heard("हाँ")
+    interview.transcript_came()
     await interview.speech_ended()
+    await interview.heard("हाँ")
     assert voice.said == ["नमस्ते! आपका नाम?", "अगला सवाल"]
 
 

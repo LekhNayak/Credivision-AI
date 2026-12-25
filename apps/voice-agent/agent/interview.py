@@ -70,7 +70,6 @@ class Interview:
 
     async def heard(self, text: str) -> None:
         """One finished sentence from the applicant (VOI-02)."""
-        self.words_heard = True
         if self.over or not text.strip() or self.language is None:
             return
         turn_id = f"v-{uuid.uuid4().hex}"
@@ -97,6 +96,10 @@ class Interview:
         self.interrupted = agent_was_speaking
         if agent_was_speaking:
             self.voice.interrupt()
+
+    def transcript_came(self) -> None:
+        """Gnani reports the words before the end of speech, and the turn completes after both."""
+        self.words_heard = True
 
     async def speech_ended(self) -> None:
         """A noise cut the agent off, and no words followed: say it again."""
