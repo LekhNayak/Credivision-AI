@@ -21,7 +21,7 @@ from app.core.clock import now
 from app.core.db import session_factory
 from app.core.errors import ApiError
 from app.core.interfaces import LedgerConflict, LedgerUnavailable
-from app.core.logs import JsonFormatter
+from app.core.logs import JsonFormatter, setup_logging
 from app.core.states import Event
 from app.core.transitions import transition
 from app.ledger.records import app_ref, ledger_record
@@ -453,3 +453,21 @@ def test_SEC_04_crash_logs_name_the_error_but_not_its_text():
         )
     line = JsonFormatter().format(record)
     assert '"error": "ValueError"' in line and "9000000001" not in line
+
+
+def test_SEC_04_the_web_server_never_prints_raw_tracebacks(capsys):
+    """uvicorn logs every crash again, with the exception text, through its own handlers."""
+    server = logging.getLogger("uvicorn.error")
+    own = logging.StreamHandler()
+    logging.getLogger("uvicorn").addHandler(own)  # what uvicorn sets up before it loads the app
+    try:
+        setup_logging()
+        try:
+            raise ValueError("phone 9000000001")
+        except ValueError:
+            server.exception("Exception in ASGI application")
+        printed = capsys.readouterr().err
+    finally:
+        logging.getLogger("uvicorn").removeHandler(own)
+    assert '"error": "ValueError"' in printed
+    assert "9000000001" not in printed and "Traceback" not in printed

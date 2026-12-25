@@ -295,15 +295,18 @@ def next_path(db: Session, me: Me) -> str:
 
 
 def kyc_readiness(db: Session, application: Application) -> KycReadiness | None:
+    waiting = KycReadiness(can_join=False, blocked_reason="WAITING_FOR_OFFICER")
     if application.state == State.KYC_QUEUED:
-        return KycReadiness(can_join=False, blocked_reason="WAITING_FOR_OFFICER")
+        return waiting
     if application.state != State.KYC_IN_CALL:
         return None
     session = db.scalars(
         select(KycSession).where(
             KycSession.application_id == application.id, KycSession.status == KycStatus.IN_CALL
         )
-    ).one()
+    ).one_or_none()
+    if session is None:  # the call ended after this request read the application
+        return waiting
     check = latest_device_check(db, application, SessionType.KYC)
     if check is None or check.created_at < session.created_at:
         return KycReadiness(can_join=False, blocked_reason="LOCATION_NEEDED")

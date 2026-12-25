@@ -2,7 +2,15 @@ import { execFileSync } from "node:child_process";
 import { mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { type APIRequestContext, type Browser, expect, type Page, request } from "@playwright/test";
+import {
+  type APIRequestContext,
+  test as base,
+  type Browser,
+  type BrowserContext,
+  expect,
+  type Page,
+  request,
+} from "@playwright/test";
 import en from "../../messages/en.json" with { type: "json" };
 
 export const t = en;
@@ -27,6 +35,34 @@ export const F1: Case = {
   tenure: "5 years",
   income: "60 thousand per month",
   obligations: "5 thousand",
+};
+
+export const F2: Case = {
+  scenario: "F2",
+  requested: "10 lakh",
+  courseCost: "12 lakh",
+  courseCostRupees: 1_200_000,
+  tenure: "5 years",
+  income: "50 thousand per month",
+  obligations: "10 thousand",
+};
+export const F3: Case = {
+  scenario: "F3",
+  requested: "3 lakh",
+  courseCost: "4 lakh",
+  courseCostRupees: 400_000,
+  tenure: "3 years",
+  income: "20 thousand per month",
+  obligations: "9 thousand",
+};
+export const F4: Case = {
+  scenario: "F4",
+  requested: "4 lakh",
+  courseCost: "6 lakh",
+  courseCostRupees: 600_000,
+  tenure: "4 years",
+  income: "80 thousand per month",
+  obligations: "0",
 };
 
 const PERSON = {
@@ -227,4 +263,120 @@ export async function coapplicantTasks(page: Page, link: string) {
   await expect(button(page, t.documents.PAN_CARD.replace)).toBeVisible();
   await button(page, t.co.approve).click();
   await heading(page, t.co.doneTitle);
+}
+
+export type Applied = { id: string; publicRef: string; page: Page };
+
+/** Everything the applicant and the co-applicant do before the checks. */
+export async function apply(browser: Browser, admin: Staff, given: Case): Promise<Applied> {
+  const created = await admin.post<{ id: string; public_ref: string; link: { url: string } }>(
+    "/staff/applications",
+    { scenario_id: given.scenario },
+  );
+  const page = await newPerson(browser);
+  await openAndConsent(page, created.link.url);
+  await startChat(page);
+  await talk(page, given);
+  await confirmAnswers(page);
+  await sendDocuments(page, given);
+  const other = await newPerson(browser);
+  await coapplicantTasks(other, await inviteCoapplicant(page));
+  await other.context().close();
+  return { id: created.id, publicRef: created.public_ref, page };
+}
+
+/** Waits on the status page until the worker has moved the case to a step. */
+export async function waitForStep(page: Page, title: string) {
+  await page.goto("/apply/status");
+  await expect(page.getByRole("heading", { name: title })).toBeVisible({ timeout: 30_000 });
+}
+
+// --- The officer's call ----------------------------------------------------------------------
+
+export async function claim(officer: Page, id: string) {
+  await officer.goto(`/staff/cases/${id}`);
+  await button(officer, "Claim case").click();
+  await expect(officer.getByText("You now hold this case.")).toBeVisible();
+}
+
+/** The officer starts, the applicant shares a fresh location, turns on the camera and joins. */
+export async function startCall(officer: Page, applied: Applied) {
+  await officer.goto(`/staff/cases/${applied.id}/kyc`);
+  await button(officer, "Start KYC call").click();
+  await expect(officer.getByText("Waiting for the applicant to join.")).toBeVisible();
+  const { page } = applied;
+  await page.goto("/apply/kyc");
+  await button(page, t.location.share).click();
+  await button(page, t.devices.turnOn).click();
+  await button(page, t.devices.join).click();
+  await heading(page, t.kyc.callTitle);
+  await expect(officer.getByText("The applicant has joined.")).toBeVisible();
+}
+
+export async function passCall(officer: Page) {
+  const folder = documents(PERSON, 800_000);
+  await officer.getByLabel("Or upload: Customer photo").setInputFiles(path.join(folder, "selfie.png"));
+  await expect(officer.getByText("Captured", { exact: true })).toHaveCount(1);
+  await officer.getByLabel("Or upload: PAN image").setInputFiles(path.join(folder, "pan-card.png"));
+  await expect(officer.getByText("Captured", { exact: true })).toHaveCount(2);
+  // KYC-05: the results are help for the officer, and are labelled as uncalibrated.
+  const help = officer.getByRole("region", { name: "Assistance" });
+  await expect(help.getByText("They never pass or fail anyone.")).toBeVisible();
+  await expect(help.getByText("Uncalibrated")).toHaveCount(2);
+  for (const box of await officer.getByRole("checkbox").all()) await box.check();
+  await button(officer, "Pass KYC").click();
+  await expect(officer.getByText("The case is waiting for the auditor.")).toBeVisible();
+}
+
+export async function passAudit(auditor: Page, id: string) {
+  await auditor.goto(`/staff/audit/${id}`);
+  await button(auditor, "Pass and release the offer").click();
+  await expect(auditor.getByText("The offer was released to the applicant.")).toBeVisible();
+}
+
+// --- Fixtures --------------------------------------------------------------------------------
+
+type Desks = {
+  admin: Staff;
+  officer: BrowserContext;
+  otherOfficer: BrowserContext;
+  auditor: BrowserContext;
+};
+
+async function signIn(browser: Browser, email: string, home: RegExp): Promise<BrowserContext> {
+  const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  const page = await context.newPage();
+  await page.goto("/staff/login");
+  await page.getByLabel("Email").fill(email);
+  await page.getByLabel("Password").fill(env("SEED_STAFF_PASSWORD"));
+  await button(page, "Sign in").click();
+  await expect(page).toHaveURL(home);
+  await page.close();
+  return context;
+}
+
+/** Staff sign in once for each Playwright worker, because sign-in is rate-limited (SEC-06). */
+export const test = base.extend<object, { desks: Desks }>({
+  desks: [
+    async ({ browser }, use) => {
+      const desks = {
+        admin: await Staff.signIn("admin@demo.example"),
+        officer: await signIn(browser, "officer@demo.example", /staff\/queue$/),
+        otherOfficer: await signIn(browser, "officer2@demo.example", /staff\/queue$/),
+        auditor: await signIn(browser, "auditor@demo.example", /staff\/audit$/),
+      };
+      await use(desks);
+      for (const desk of [desks.officer, desks.otherOfficer, desks.auditor]) await desk.close();
+    },
+    { scope: "worker" },
+  ],
+});
+export { expect };
+
+/** Runs a few lines of Python in the API project, for example to act as a database intruder. */
+export function python(code: string, ...args: string[]): string {
+  return execFileSync("uv", ["run", "python", "-c", code, ...args], {
+    cwd: path.join(ROOT, "apps/api"),
+    encoding: "utf-8",
+  });
 }

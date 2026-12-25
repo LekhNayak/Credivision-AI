@@ -30,6 +30,10 @@ def setup_logging() -> None:
     handler = logging.StreamHandler()
     handler.setFormatter(JsonFormatter())
     logging.basicConfig(level=logging.INFO, handlers=[handler], force=True)
+    for name in ("uvicorn", "uvicorn.error"):
+        # Its own handlers print whole tracebacks, and exception text can hold personal data.
+        logging.getLogger(name).handlers.clear()
+        logging.getLogger(name).propagate = True
     for name in ("uvicorn.access", "httpx", "httpx2", "httpcore", "arq.worker"):
         logging.getLogger(name).setLevel(logging.WARNING)
 

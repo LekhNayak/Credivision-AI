@@ -2,12 +2,13 @@ import { defineConfig, devices } from "@playwright/test";
 
 /**
  * Journeys against the real API, worker and database (SDD 16.2). Start them first with `make dev`.
- * One worker, because the journeys share one database and one background worker.
+ * Each journey has its own application, so two can run at the same time.
  */
 export default defineConfig({
   testDir: ".",
   outputDir: "../../test-results/full",
-  workers: 1,
+  fullyParallel: true,
+  workers: 2,
   timeout: 180_000,
   expect: { timeout: 15_000 },
   reporter: [["list"]],

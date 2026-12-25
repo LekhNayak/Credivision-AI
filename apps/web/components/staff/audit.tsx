@@ -1,6 +1,6 @@
 "use client";
 
-import { type FormEvent, useState } from "react";
+import { type FormEvent, useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader } from "@/components/ui/card";
 import { SelectField, TextArea } from "@/components/ui/field";
@@ -39,6 +39,13 @@ async function load(id: string) {
 
 export function AuditReviewPage({ id }: { id: string }) {
   const resource = useResource(() => load(id));
+  const { data, reload } = resource;
+  const catchingUp = data && ["PENDING", "UNAVAILABLE"].includes(data.chain.status);
+  useEffect(() => {
+    if (!catchingUp) return;
+    const timer = setInterval(() => document.visibilityState === "visible" && void reload(), 5000);
+    return () => clearInterval(timer);
+  }, [catchingUp, reload]);
   const [done, setDone] = useState<"PASS" | "RETURN">();
   return (
     <Loaded resource={resource}>

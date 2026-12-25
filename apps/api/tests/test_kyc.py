@@ -277,6 +277,16 @@ def test_KYC_09_passing_needs_every_item_both_captures_and_a_recording(db, offic
     assert error(complete(officer, session)) == (409, "INVALID_TRANSITION")
 
 
+def test_KYC_08_a_page_that_loads_while_the_call_drops_still_works(db, officer, queued):
+    """The page reads the application, the call drops, then the page looks for the session."""
+    session = started(officer, queued)
+    row(db, session).status = "DROPPED"  # the case itself still says KYC_IN_CALL
+    db.commit()
+    response = queued.client.get("/me/application")
+    assert response.status_code == 200, response.text
+    assert response.json()["kyc"] == {"can_join": False, "blocked_reason": "WAITING_FOR_OFFICER"}
+
+
 def test_CON_05_a_pass_needs_the_recording_consent_until_the_end(officer, queued):
     session = started(officer, queued)
     join(queued)

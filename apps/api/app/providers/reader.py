@@ -79,7 +79,7 @@ class GroqDocumentReader:
 
 def _parts(file: bytes, mime: str) -> list[dict[str, Any]]:
     if mime != "application/pdf":
-        with Image.open(BytesIO(file)) as image:
+        with Image.open(BytesIO(file), formats=["PNG", "JPEG"]) as image:
             return [_image_part(image)]
     reader = PdfReader(BytesIO(file))
     text = "\n".join(page.extract_text() for page in reader.pages[:MAX_IMAGES]).strip()
