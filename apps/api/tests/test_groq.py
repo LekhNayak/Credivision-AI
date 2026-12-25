@@ -6,7 +6,9 @@ import httpx
 import pytest
 
 from app.core.interfaces import ExtractionResult, LLMError
-from app.providers.groq import TEXT_MODEL, VISION_MODEL, complete_json, strict_schema
+from app.providers.groq import VISION_MODEL, complete_json, strict_schema
+
+TEXT_MODEL = "openai/gpt-oss-120b"  # GROQ_MODEL may name it
 
 GOOD = {
     "intent": "ANSWER",

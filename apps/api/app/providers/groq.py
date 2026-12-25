@@ -8,7 +8,6 @@ from pydantic import BaseModel, ValidationError
 from app.core.interfaces import LLMError
 
 URL = "https://api.groq.com/openai/v1/chat/completions"
-TEXT_MODEL = "openai/gpt-oss-120b"  # a Groq production model
 VISION_MODEL = "qwen/qwen3.8-27b"  # the model that accepts images
 # Connecting plus waiting stays inside the 8 s limit (INT-14).
 TIMEOUT = httpx.Timeout(6, connect=2)

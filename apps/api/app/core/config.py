@@ -34,7 +34,7 @@ class Settings(BaseSettings):
 
     llm_provider: Literal["fake", "groq"] = "fake"
     groq_api_key: SecretStr | None = None
-    groq_model: str = "openai/gpt-oss-120b"
+    groq_model: str = "qwen/qwen3.8-27b"
 
     storage_backend: Literal["local", "s3"] = "local"
     storage_local_path: Path = REPO_ROOT / ".data" / "storage"

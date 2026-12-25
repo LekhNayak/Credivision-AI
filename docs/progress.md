@@ -45,7 +45,7 @@ Details: `docs/progress/T1-D.md`.
 - **`UNVERIFIED`:** document reading through Groq, and every face, liveness, blur and light threshold. The thresholds need the owner's camera and consent (`eval/vision/README.md`).
 - **On `main` after the merge:** 1,103 API tests passed. ruff and mypy are clean. The first full run had one failure: the test setup read a real provider key from the developer's `.env`. The suite now ignores every provider setting in `.env`, and `test_settings_isolation.py` guards that.
 
-## Phase 3: T1-B Interview and voice (2026-12-26): merged
+## Phase 3: T1-B Interview and voice (2026-12-26): gate passed with voice UNVERIFIED, merged
 
 Details: `docs/progress/T1-B.md`. Evaluation: `eval/interview/results/report.md`.
 
@@ -71,3 +71,4 @@ Details and transaction IDs: `docs/progress/T1-E.md`.
 - **Done:** LED-01 to LED-06, sections 12.4 to 12.7.
 - **On the real two-organisation network:** both organisations endorsed a valid transaction, and transactions endorsed by only one were rejected (`ENDORSEMENT_POLICY_FAILURE`). Duplicates, conflicts, recovery after an outage and tamper detection all passed.
 - **`UNVERIFIED`:** the API and worker running against Fabric as processes (Phase 7), and Linux.
+- **On `main` after both merges (Phases 3 and 6):** 1737 API tests, 59 voice agent tests, 16 ledger service tests and the Go chaincode tests passed. The 8 ledger tests that need the real network passed on the branch and skip when it is down.

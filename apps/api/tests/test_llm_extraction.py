@@ -121,7 +121,7 @@ def test_OD_01_the_registry_builds_the_configured_provider():
     assert isinstance(_llm(settings), FakeLLM)
     groq = settings.model_copy(update={"llm_provider": "groq", "groq_api_key": SecretStr("k")})
     llm = _llm(groq)
-    assert isinstance(llm, GroqExtractor) and llm.model == "openai/gpt-oss-120b"
+    assert isinstance(llm, GroqExtractor) and llm.model == "qwen/qwen3.8-27b"
     with pytest.raises(ValueError, match="GROQ_API_KEY"):
         _llm(settings.model_copy(update={"llm_provider": "groq", "groq_api_key": None}))
 

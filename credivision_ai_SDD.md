@@ -195,7 +195,7 @@ flowchart LR
 | Voice agent | `livekit-agents>=1.9.7,<2` with `livekit-plugins-gnani` | Python |
 | Speech to text | Gnani `prisma-v3.0`, streaming | Final transcripts only, no word-by-word results |
 | Text to speech | Gnani `timbre-v3.0` | Every voice speaks English, Hindi and Marathi |
-| LLM | Groq through the provider adapter | `openai/gpt-oss-120b` extracts answers. `qwen/qwen3.8-27b` reads document images |
+| LLM | Groq through the provider adapter | `qwen/qwen3.8-27b` extracts answers and reads document images. `GROQ_MODEL` can name another model for the answers |
 | Face match | InsightFace behind an adapter | Pretrained models are non-commercial only. Fine for this personal project |
 | Liveness | MiniFASNet through `uniface`, behind an adapter | A signal for the officer, not a verdict |
 | Images | OpenCV | Quality checks and frame handling |
@@ -1151,7 +1151,7 @@ Agents use the default until the owner changes it.
 
 | ID | Decision | Default |
 |---|---|---|
-| OD-01 | LLM provider | Groq (owner decision, 2026-12-26). GPT-OSS 120B by default. `GROQ_MODEL` switches to Qwen, so both can be tested on the same evaluation set |
+| OD-01 | LLM provider | Groq (owner decision, 2026-12-26). Qwen 3.8 27B by default, chosen on 2026-12-26 from the evaluation (16.3). `GROQ_MODEL` can name another model |
 | OD-02 | LiveKit hosting | LiveKit Cloud for development if available, otherwise self-hosted |
 | OD-03 | First loan product | Education loan |
 | OD-04 | Launch languages | English, Hindi and Marathi |

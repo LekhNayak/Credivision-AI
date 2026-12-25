@@ -138,3 +138,9 @@ OFF-07 asks for a reason and an audit event when an officer reveals a masked val
 ## SC-15: One anchored event per sequence number (AGENT-APPROVED)
 
 The chaincode also refuses a second event for a sequence number that an application has already anchored. Without this, someone with database access could replace an event, give it a new ID and have the replacement anchored as if it were real. `FABRIC_ORG_PATH` and `FABRIC_PEER_ENDPOINT` are added as optional settings. SDD: 4.1, 12.5, 15.3.
+
+## SC-16: Qwen extracts the answers (OWNER-APPROVED, 2026-12-26)
+
+The evaluation ran the same 60 transcripts through both Groq models. `qwen/qwen3.8-27b` saved more critical fields correctly in every language (English 22 of 23, Hindi 20, Marathi 19) than `openai/gpt-oss-120b` (20, 19 and 15), and it saved no wrong critical value. The owner switched to it. It replaces the default in SC-11.
+
+Trade-offs: it costs more per token, it shares its daily request limit with document reading, and it is not on Groq's production list. `GROQ_MODEL` switches back. SDD: 4.1, 20.
