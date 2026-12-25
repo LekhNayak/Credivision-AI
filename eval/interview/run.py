@@ -3,6 +3,7 @@
     uv run python ../../eval/interview/run.py                      offline checks, no key
     uv run python ../../eval/interview/run.py --provider groq      paid calls to GROQ_MODEL
     uv run python ../../eval/interview/run.py --provider groq --model qwen/qwen3.8-27b
+    ... --per-language 20                                          only the first 20 of each
 
 Each run rewrites results/report.md. A Groq run is also stored in results/, one file per model, so
 the report can show models side by side. The fake provider only tests this script.
@@ -28,6 +29,7 @@ from app.core.enums import Intent, Language, Speaker  # noqa: E402
 from app.core.interfaces import (  # noqa: E402
     ExtractionCandidate,
     ExtractionContext,
+    ExtractionResult,
     LLMError,
     LLMProvider,
     PriorTurn,
@@ -198,6 +200,35 @@ class Result:
     intents: list[bool] = field(default_factory=list)
     failed_calls: int = 0
     milliseconds: list[int] = field(default_factory=list)
+    transcripts: int = 0
+    turns: int = 0
+
+
+class StopEarly:
+    """Gives up when nothing has worked yet, so a setup mistake can't cost a whole run."""
+
+    def __init__(self, provider: LLMProvider, limit: int = 4) -> None:
+        self.provider, self.limit, self.failures = provider, limit, 0
+        self.worked = False
+
+    def extract(self, turn: str, context: ExtractionContext) -> ExtractionResult:
+        try:
+            result = self.provider.extract(turn, context)
+        except LLMError as error:
+            if "429" not in str(error) and not self.worked:
+                self.failures += 1
+                if self.failures >= self.limit:
+                    sys.exit(f"Stopped: the first {self.limit} calls failed. {error}")
+            raise
+        self.worked = True
+        return result
+
+
+def first_of_each(transcripts: list[Transcript], count: int | None) -> list[Transcript]:
+    """By file order, decided before any result is seen."""
+    if count is None:
+        return transcripts
+    return [t for lang in FILES for t in [x for x in transcripts if x.language == lang][:count]]
 
 
 def _right(value: str | int, expected: Expected) -> bool:
@@ -206,7 +237,7 @@ def _right(value: str | int, expected: Expected) -> bool:
 
 def extraction(provider: LLMProvider, transcripts: list[Transcript]) -> Result:
     """The model's output after the engine's own rules, which is what would be saved."""
-    result = Result()
+    result = Result(transcripts=len(transcripts), turns=sum(len(t.turns) for t in transcripts))
     for t in transcripts:
         confirmed: dict[str, str | int] = {}
         before: list[PriorTurn] = []
@@ -301,6 +332,9 @@ def _model_section(data: dict) -> list[str]:  # type: ignore[type-arg]
     lines = [
         f"### `{data['model']}` on {data['provider']}, {data['date']}",
         "",
+        f"Sample: {data['transcripts']} transcripts with {data['turns']} turns, the same number "
+        "in each language.",
+        "",
         f"Critical fields, target {TARGET}%. Languages are not averaged together:",
         "",
         "| Language | Saved correctly | Asked again | Saved a wrong value | No answer |",
@@ -384,6 +418,7 @@ def main(arguments: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description="Interview extraction evaluation (SDD 16.3)")
     parser.add_argument("--provider", choices=["fake", "groq"], help="leave out to run offline")
     parser.add_argument("--model", help="default: GROQ_MODEL")
+    parser.add_argument("--per-language", type=int, help="send only the first N of each language")
     parser.add_argument("--folder", type=Path, default=HERE / "results")
     options = parser.parse_args(arguments)
     transcripts = load()
@@ -399,7 +434,8 @@ def main(arguments: list[str] | None = None) -> None:
             sys.exit("Not run: needs GROQ_API_KEY in .env")
         model = options.model or settings.groq_model
         provider = GroqExtractor(settings.groq_api_key.get_secret_value(), model)
-        save(extraction(provider, transcripts), "groq", model, options.folder)
+        chosen = first_of_each(transcripts, options.per_language)
+        save(extraction(StopEarly(provider), chosen), "groq", model, options.folder)
     options.folder.mkdir(parents=True, exist_ok=True)
     path = options.folder / "report.md"
     path.write_text(report(transcripts, options.folder), "utf-8", newline="\n")

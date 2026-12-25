@@ -205,3 +205,23 @@ def test_section_16_3_the_committed_report_is_current():
     assert stored == evaluation.report(TRANSCRIPTS, folder), "Run: python eval/interview/run.py"
     for path in folder.glob("*.json"):
         assert json.loads(path.read_text("utf-8"))["provider"] != "fake"
+
+
+def test_section_16_3_a_smaller_run_takes_the_same_number_from_each_language():
+    chosen = evaluation.first_of_each(TRANSCRIPTS, 20)
+    assert len(chosen) == 60
+    assert {sum(t.language == lang for t in chosen) for lang in evaluation.FILES} == {20}
+
+
+def test_section_16_3_a_broken_setup_stops_after_four_calls():
+    class Broken:
+        calls = 0
+
+        def extract(self, turn, context):
+            self.calls += 1
+            raise LLMError("Groq returned 400")
+
+    broken = Broken()
+    with pytest.raises(SystemExit, match="Groq returned 400"):
+        evaluation.extraction(evaluation.StopEarly(broken), TRANSCRIPTS)
+    assert broken.calls == 4
