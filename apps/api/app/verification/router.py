@@ -20,23 +20,24 @@ from app.core.schemas import (
     IncomeLinkRequest,
 )
 from app.entry.router import Adapters
+from app.verification import fields
 
 router = APIRouter(tags=["verification"])
 
 
 @router.get("/me/fields")
 def list_fields(me: ApplicantMe, db: Db) -> FieldList:
-    raise not_implemented("T1-D")
+    return fields.list_fields(db, me.application)
 
 
 @router.patch("/me/fields/{key}")
 def edit_field(key: str, body: FieldPatch, me: ApplicantMe, db: Db) -> FieldView:
-    raise not_implemented("T1-D")
+    return fields.edit_field(db, me, key, body)
 
 
 @router.post("/me/fields/confirm")
 def confirm_fields(body: ConfirmRequest, me: ApplicantMe, db: Db, idem: Idem) -> ApplicationView:
-    raise not_implemented("T1-D")
+    return idem.run(str(me.person.id), ApplicationView, lambda: fields.confirm_fields(db, me, body))
 
 
 @router.get("/me/documents")
