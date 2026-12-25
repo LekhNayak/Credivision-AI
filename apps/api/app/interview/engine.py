@@ -35,14 +35,14 @@ from app.core.enums import (
     Speaker,
     State,
 )
-from app.core.errors import conflict, not_found
+from app.core.errors import ApiError, conflict, not_found
 from app.core.interfaces import ExtractionContext, ExtractionResult, LLMProvider, PriorTurn
 from app.core.models import Application, FieldValue, InterviewSession, TranscriptTurn
 from app.core.redis import prefixed, rate_limit, redis_client
 from app.core.schemas import Progress, TurnRequest, TurnResponse
 from app.core.states import Event
 from app.core.transitions import transition
-from app.entry.consent import has_consent, require_consent
+from app.entry.consent import has_consent
 from app.entry.service import person_of
 from app.interview import phrases
 from app.interview.bank import rupees, say
@@ -280,7 +280,9 @@ def _save_turn(
             return TurnResponse.model_validate(turn.response_json)  # INT-13
         _require_active(application, session)
         lost = _lost_consent(db, session)
-        if lost is None:
+        if lost:
+            close(db, session, InterviewStatus.ENDED, providers)  # CON-05: saved, then refused
+        else:
             turn = turn or add_turn(
                 db,
                 session,
@@ -289,28 +291,31 @@ def _save_turn(
                 body.language,
                 body.client_turn_id,
             )
-            fields = current_fields(db, application.id)
-            memory = Memory.model_validate(session.state_json)
-            prompt = next_prompt(fields, memory)
-            return _Saved(
-                turn_id=turn.id,
-                text=turn.text,
-                said_yes=phrases.yes_or_no(turn.text) if memory.read_back else None,
-                context=ExtractionContext(
-                    language=body.language,
-                    current_field=prompt.field if prompt else None,
-                    last_turns=_last_turns(db, application.id, turn.seq),
-                    confirmed_values={
-                        key: row.value_json["value"]
-                        for key, row in fields.items()
-                        if row.status in (FieldStatus.CANDIDATE, FieldStatus.CONFIRMED)
-                    },
-                ),
-            )
-        close(db, session, InterviewStatus.ENDED, providers)  # CON-05: commit this, then refuse
-    with session_factory()() as db:
-        require_consent(db, application.id, lost)
-    raise AssertionError("unreachable: the consent is missing")
+            return _understand(db, application, session, turn)
+    raise ApiError("CONSENT_REQUIRED", "This step needs your consent.", 403, {"purpose": lost})
+
+
+def _understand(
+    db: Session, application: Application, session: InterviewSession, turn: TranscriptTurn
+) -> _Saved:
+    fields = current_fields(db, application.id)
+    memory = Memory.model_validate(session.state_json)
+    prompt = next_prompt(fields, memory)
+    return _Saved(
+        turn_id=turn.id,
+        text=turn.text,
+        said_yes=phrases.yes_or_no(turn.text) if memory.read_back else None,
+        context=ExtractionContext(
+            language=turn.language,
+            current_field=prompt.field if prompt else None,
+            last_turns=_last_turns(db, application.id, turn.seq),
+            confirmed_values={
+                key: row.value_json["value"]
+                for key, row in fields.items()
+                if row.status in (FieldStatus.CANDIDATE, FieldStatus.CONFIRMED)
+            },
+        ),
+    )
 
 
 def _require_active(application: Application, session: InterviewSession) -> None:
