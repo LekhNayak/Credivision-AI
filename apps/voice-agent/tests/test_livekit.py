@@ -19,6 +19,7 @@ from livekit.agents import Agent, stt
 from livekit.agents.voice import io
 from pydantic import SecretStr
 
+from agent import check as live
 from agent import main as worker
 from agent.contract import Language
 from agent.interview import Interview
@@ -306,3 +307,23 @@ def test_section_7_5_the_worker_refuses_to_start_without_keys(monkeypatch):
 def test_D_05_the_agent_has_no_model_and_no_instructions():
     agent = InterviewAgent()
     assert isinstance(agent, Agent) and not agent.instructions
+
+
+@run
+async def test_VOI_08_the_live_check_reports_what_was_heard_and_the_delays():
+    server = SpeechServer(speech_seconds=0.4)
+
+    async def answer() -> None:
+        await until(lambda: server.listening)
+        await asyncio.sleep(0.6)
+        await server.hear("मुझे साढ़े तीन लाख चाहिए")
+
+    async with websockets.serve(server.handle, "127.0.0.1", 0) as s:
+        url = f"http://127.0.0.1:{s.sockets[0].getsockname()[1]}"
+        speak, listen = (
+            make_tts(SETTINGS, Language.hi_IN, url),
+            make_stt(SETTINGS, Language.hi_IN, url),
+        )
+        heard, _ = await asyncio.gather(live.check(speak, listen, "मुझे साढ़े तीन लाख चाहिए"), answer())
+    assert heard.words == "मुझे साढ़े तीन लाख चाहिए"
+    assert heard.first_sound_ms > 0 and 0 < heard.words_ms < 3000
