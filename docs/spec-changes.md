@@ -95,3 +95,22 @@ Section 14.1 forbids real PANs. The fourth letter of a real PAN is a holder type
 ## SC-10: Ports (AGENT-APPROVED)
 
 Web 3100, API 8100, ledger service 8200, PostgreSQL 15432, Redis 16379. These avoid other local projects and the port ranges Windows reserves.
+
+## SC-11: Groq for the LLM, Gnani for voice (OWNER-APPROVED, 2026-12-26)
+
+The owner replaced Claude with Groq (Qwen or GPT-OSS 120B) and Sarvam with Gnani. Facts below come from the Groq and Gnani docs and the plugin's source, read on 2026-12-26. Nothing has been run against either live service yet.
+
+| Part | Now | Why |
+|---|---|---|
+| Answer extraction | Groq `openai/gpt-oss-120b` | A Groq production model with strict JSON schema output |
+| Reading documents | Groq `qwen/qwen3.8-27b` | It accepts images; GPT-OSS does not. It is not on Groq's production list, so Groq may withdraw it at short notice |
+| Speech to text | Gnani `prisma-v3.0`, streaming, format `verbatim` | Hindi, Marathi, English and mixed speech. `verbatim` keeps amounts as spoken, so Python still checks them itself (INT-05) |
+| Text to speech | Gnani `timbre-v3.0`, voice `Sunaina` | One documented voice that Gnani recommends for all three languages. `GNANI_VOICE` changes it |
+| Plugin | `livekit-plugins-gnani`, published by LiveKit | Same version as `livekit-agents` |
+
+- `LLM_MODEL` switches extraction to `qwen/qwen3.8-27b`. The evaluation set (16.3) should pick the winner once there is a key.
+- **VOI-03 stays:** the plugin sends start and end of speech, so no separate voice detector is needed.
+- **VOI-05:** Gnani sends final transcripts only. Captions of the applicant appear after each sentence, not word by word.
+- **VOI-07 is reworded:** the plugin reconnects by itself after an idle close. A failed stream still needs a new stream and a repeated question.
+- Environment: `SARVAM_API_KEY` and `SARVAM_SPEAKER_*` are replaced by `GNANI_API_KEY` and `GNANI_VOICE`. `LLM_PROVIDER` is `fake` or `groq`.
+- SDD: 4, 4.1, 7.5, 15.3, 17.5, 20, 21. Affects: T1-B, T1-D, T3.

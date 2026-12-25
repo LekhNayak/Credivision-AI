@@ -16,3 +16,7 @@ Requests between tasks, notices about contract changes, and theme conflicts. New
 | Hover scale and slow motion | No reduced-motion handling in the reference | All motion stops under `prefers-reduced-motion` |
 
 `THEME.md` defines no monospace font. The SDD requires a `font-mono` token, so it uses the system stack, for hashes only.
+
+## Provider change (SC-11) → T1-B, T1-D
+
+Claude and Sarvam are out. Groq and Gnani are in. Use `app/providers/groq.py` for every Groq call: `complete_json(api_key, model, messages, OutputModel)` raises `LLMError` on any failure.

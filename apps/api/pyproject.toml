@@ -5,7 +5,6 @@ description = "Credivision AI API and background worker (demo only)"
 requires-python = "==3.12.*"
 dependencies = [
   "alembic",
-  "anthropic",
   "argon2-cffi",
   "arq",
   "cryptography",
