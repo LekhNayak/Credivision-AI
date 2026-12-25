@@ -116,6 +116,7 @@ The owner replaced Claude with Groq (Qwen or GPT-OSS 120B) and Sarvam with Gnani
 - SDD: 4, 4.1, 7.5, 15.3, 17.5, 20, 21. Affects: T1-B, T1-D, T3.
 - One Groq key is used. Groq counts rate limits per organisation, so extra keys from the same organisation add no quota, and the app does not rotate keys.
 - Checked live on 2026-12-26 without sending any audio or text: Groq accepts the key and offers both models. Gnani accepts the key and opens `prisma-v3.0` streams for `hi-IN`, `mr-IN` and `en-IN`. Its raw socket refuses `hi-IN,en-IN` in `language_code`; the LiveKit plugin sends `indic-auto` with candidate languages instead, so the list in 7.5 is correct.
+- **Owner decisions, 2026-12-26:** voice `Sunaina` on `timbre-v3.0`. Paid live tests are approved once T1-B and T1-D are merged, for exactly this: the 60 fictional transcripts through both Groq models, a few synthetic documents through Qwen, and one short Gnani speech test per language. Anything more needs a new approval.
 
 ## SC-12: Offer and loan details the SDD left open (AGENT-APPROVED)
 
