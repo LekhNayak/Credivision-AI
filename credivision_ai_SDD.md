@@ -462,7 +462,7 @@ session = AgentSession(
     tts=gnani.TTS(
         model="timbre-v3.0",
         language=language,             # en-IN, hi-IN, mr-IN
-        voice=voice,                   # GNANI_VOICE, default Sunaina
+        voice=voice,                   # GNANI_TTS_VOICE, default Sunaina
         synthesize_method="websocket",
     ),
     turn_handling={
@@ -961,8 +961,8 @@ APP_ENV  APP_BASE_URL  API_INTERNAL_URL  DATABASE_URL  DATABASE_ADMIN_URL  REDIS
 POSTGRES_ADMIN_PASSWORD  SEED_STAFF_PASSWORD
 SESSION_SECRET  FIELD_ENCRYPTION_KEY  LEDGER_HMAC_KEY  INTERNAL_SERVICE_TOKEN
 LIVEKIT_URL  LIVEKIT_API_KEY  LIVEKIT_API_SECRET
-GNANI_API_KEY  GNANI_VOICE
-LLM_PROVIDER=fake|groq  LLM_MODEL  LLM_API_KEY
+GNANI_API_KEY  GNANI_STT_MODEL  GNANI_TTS_MODEL  GNANI_TTS_VOICE
+LLM_PROVIDER=fake|groq  GROQ_API_KEY  GROQ_MODEL
 STORAGE_BACKEND  STORAGE_LOCAL_PATH  S3_BUCKET  S3_REGION=ap-south-1
 LEDGER_BACKEND=fake|fabric  LEDGER_SERVICE_URL  LEDGER_SERVICE_TOKEN
 FACE_BACKEND=fake|insightface  LIVENESS_BACKEND=fake|minifasnet
@@ -1150,7 +1150,7 @@ Agents use the default until the owner changes it.
 
 | ID | Decision | Default |
 |---|---|---|
-| OD-01 | LLM provider | Groq (owner decision, 2026-12-26). GPT-OSS 120B by default. `LLM_MODEL` switches to Qwen, so both can be tested on the same evaluation set |
+| OD-01 | LLM provider | Groq (owner decision, 2026-12-26). GPT-OSS 120B by default. `GROQ_MODEL` switches to Qwen, so both can be tested on the same evaluation set |
 | OD-02 | LiveKit hosting | LiveKit Cloud for development if available, otherwise self-hosted |
 | OD-03 | First loan product | Education loan |
 | OD-04 | Launch languages | English, Hindi and Marathi |
