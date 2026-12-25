@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://credivision.invalid/contracts/events.schema.json",
+  "title": "Hashed audit event (SDD 12.2)",
+  "description": "Exactly these six keys are hashed, as RFC 8785 canonical JSON. Payloads hold references and codes only: no personal data and no floating-point numbers.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["application_id", "event_type", "nonce", "occurred_at", "payload", "seq"],
+  "x-anchored": [
+    "CONSENT_GRANTED", "CONSENT_WITHDRAWN", "FIELDS_CONFIRMED", "DOCUMENT_ACCEPTED", "DECISION_MADE",
+    "CREDIT_REVIEWED", "KYC_COMPLETED", "AUDIT_COMPLETED", "OFFER_ISSUED", "OFFER_ACCEPTED", "COOLING_OFF_EXITED"
+  ],
+  "properties": {
+    "application_id": {"type": "string", "format": "uuid"},
+    "event_type": {
+      "enum": [
+        "CONSENT_GRANTED", "CONSENT_WITHDRAWN", "FIELDS_CONFIRMED", "DOCUMENT_ACCEPTED", "DECISION_MADE",
+        "CREDIT_REVIEWED", "KYC_COMPLETED", "AUDIT_COMPLETED", "OFFER_ISSUED", "OFFER_ACCEPTED", "COOLING_OFF_EXITED",
+        "APPLICATION_CREATED", "LINK_ISSUED", "LINK_EXCHANGED", "CONSENT_REFUSED", "DEVICE_CHECKED", "CONTACT_SAVED",
+        "INTERVIEW_HANDED_OFF", "FIELD_EDITED", "DOCUMENT_REJECTED", "CHECK_COMPLETED", "CASE_CLAIMED", "CASE_RELEASED",
+        "SENSITIVE_REVEALED", "KYC_DROPPED", "KYC_EVIDENCE_CAPTURED", "RECORDING_STORED", "OFFER_ACKNOWLEDGED",
+        "PERSONAL_DATA_DELETED", "STATE_CHANGED"
+      ]
+    },
+    "nonce": {"type": "string", "pattern": "^[0-9a-f]{32}$"},
+    "occurred_at": {"type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z$"},
+    "payload": {"$ref": "#/$defs/noFloats"},
+    "seq": {"type": "integer", "minimum": 1}
+  },
+  "$defs": {
+    "noFloats": {
+      "type": "object",
+      "additionalProperties": {
+        "anyOf": [
+          {"type": ["string", "integer", "boolean", "null"]},
+          {"type": "array", "items": {"type": ["string", "integer", "boolean"]}},
+          {"$ref": "#/$defs/noFloats"}
+        ]
+      }
+    }
+  }
+}

@@ -30,7 +30,7 @@ def setup_logging() -> None:
     handler = logging.StreamHandler()
     handler.setFormatter(JsonFormatter())
     logging.basicConfig(level=logging.INFO, handlers=[handler], force=True)
-    for name in ("uvicorn.access", "httpx", "httpcore", "anthropic"):
+    for name in ("uvicorn.access", "httpx", "httpx2", "httpcore", "anthropic", "arq.worker"):
         logging.getLogger(name).setLevel(logging.WARNING)
 
 

@@ -1,0 +1,4908 @@
+openapi: 3.1.0
+info:
+  title: Credivision AI API
+  description: Demo only. Not a lending service. Use fictional data.
+  version: 1.0.0
+paths:
+  /api/v1/links/exchange:
+    post:
+      tags:
+      - entry
+      summary: Exchange Link
+      operationId: exchange_link
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LinkExchangeRequest'
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SessionInfo'
+        4XX:
+          description: Request problem
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        5XX:
+          description: Server or provider problem
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /api/v1/me/application:
+    get:
+      tags:
+      - entry
+      summary: Get My Application
+      operationId: get_my_application
+      parameters:
+      - name: x-session-role
+        in: header
+        required: false
+        schema:
+          $ref: '#/components/schemas/PersonRole'
+          description: Which /me cookie to use
+          default: APPLICANT
+        description: Which /me cookie to use
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApplicationView'
+        4XX:
+          description: Request problem
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        5XX:
+          description: Server or provider problem
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /api/v1/me/language:
+    put:
+      tags:
+      - entry
+      summary: Set Language
+      operationId: set_language
+      parameters:
+      - name: x-session-role
+        in: header
+        required: false
+        schema:
+          $ref: '#/components/schemas/PersonRole'
+          description: Which /me cookie to use
+          default: APPLICANT
+        description: Which /me cookie to use
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LanguageRequest'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApplicationView'
+        4XX:
+          description: Request problem
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        5XX:
+          description: Server or provider problem
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /api/v1/me/consents:
+    get:
+      tags:
+      - entry
+      summary: List My Consents
+      operationId: list_my_consents
+      parameters:
+      - name: x-session-role
+        in: header
+        required: false
+        schema:
+          $ref: '#/components/schemas/PersonRole'
+          description: Which /me cookie to use
+          default: APPLICANT
+        description: Which /me cookie to use
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConsentList'
+        4XX:
+          description: Request problem
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        5XX:
+          description: Server or provider problem
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    post:
+      tags:
+      - entry
+      summary: Give Consents
+      operationId: give_consents
+      parameters:
+      - name: x-session-role
+        in: header
+        required: false
+        schema:
+          $ref: '#/components/schemas/PersonRole'
+          description: Which /me cookie to use
+          default: APPLICANT
+        description: Which /me cookie to use
+      - name: idempotency-key
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 8
+          maxLength: 100
+          title: Idempotency-Key
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConsentRequest'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConsentList'
+        4XX:
+          description: Request problem
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        5XX:
+          description: Server or provider problem
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /api/v1/me/consents/{consent_id}/withdraw:
+    post:
+      tags:
+      - entry
+      summary: Withdraw Consent
+      operationId: withdraw_consent
+      parameters:
+      - name: consent_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Consent Id
+      - name: x-session-role
+        in: header
+        required: false
+        schema:
+          $ref: '#/components/schemas/PersonRole'
+          description: Which /me cookie to use
+          default: APPLICANT
+        description: Which /me cookie to use
+      - name: idempotency-key
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 8
+          maxLength: 100
+          title: Idempotency-Key
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConsentList'
+        4XX:
+          description: Request problem
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        5XX:
+          description: Server or provider problem
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /api/v1/me/device-checks:
+    post:
+      tags:
+      - entry
+      summary: Check Device
+      operationId: check_device
+      parameters:
+      - name: x-session-role
+        in: header
+        required: false
+        schema:
+          $ref: '#/components/schemas/PersonRole'
+          description: Which /me cookie to use
+          default: APPLICANT
+        description: Which /me cookie to use
+      - name: idempotency-key
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 8
+          maxLength: 100
+          title: Idempotency-Key
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DeviceCheckRequest'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeviceCheckView'
+        4XX:
+          description: Request problem
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        5XX:
+          description: Server or provider problem
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /api/v1/me/contact:
+    put:
+      tags:
+      - entry
+      summary: Save Contact
+      operationId: save_contact
+      parameters:
+      - name: x-session-role
+        in: header
+        required: false
+        schema:
+          $ref: '#/components/schemas/PersonRole'
+          description: Which /me cookie to use
+          default: APPLICANT
+        description: Which /me cookie to use
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ContactRequest'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ContactView'
+        4XX:
+          description: Request problem
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        5XX:
+          description: Server or provider problem
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /api/v1/me/coapplicant-link:
+    post:
+      tags:
+      - entry
+      summary: Invite Coapplicant
+      operationId: invite_coapplicant
+      parameters:
+      - name: x-session-role
+        in: header
+        required: false
+        schema:
+          $ref: '#/components/schemas/PersonRole'
+          description: Which /me cookie to use
+          default: APPLICANT
+        description: Which /me cookie to use
+      - name: idempotency-key
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 8
+          maxLength: 100
+          title: Idempotency-Key
+      responses:
+        '201':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LinkIssued'
+        4XX:
+          description: Request problem
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        5XX:
+          description: Server or provider problem
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /api/v1/me/withdraw:
+    post:
+      tags:
+      - entry
+      summary: Withdraw Application
+      operationId: withdraw_application
+      parameters:
+      - name: x-session-role
+        in: header
+        required: false
+        schema:
+          $ref: '#/components/schemas/PersonRole'
+          description: Which /me cookie to use
+          default: APPLICANT
+        description: Which /me cookie to use
+      - name: idempotency-key
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 8
+          maxLength: 100
+          title: Idempotency-Key
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApplicationView'
+        4XX:
+          description: Request problem
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        5XX:
+          description: Server or provider problem
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /api/v1/me/interviews:
+    post:
+      tags:
+      - interview
+      summary: Start Interview
+      description: Start, resume or switch between video and chat. Progress is kept.
+      operationId: start_interview
+      parameters:
+      - name: x-session-role
+        in: header
+        required: false
+        schema:
+          $ref: '#/components/schemas/PersonRole'
+          description: Which /me cookie to use
+          default: APPLICANT
+        description: Which /me cookie to use
+      - name: idempotency-key
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 8
+          maxLength: 100
+          title: Idempotency-Key
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InterviewRequest'
+      responses:
+        '201':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InterviewView'
+        4XX:
+          description: Request problem
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        5XX:
+          description: Server or provider problem
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /api/v1/me/interviews/current:
+    get:
+      tags:
+      - interview
+      summary: Get Current Interview
+      operationId: get_current_interview
+      parameters:
+      - name: x-session-role
+        in: header
+        required: false
+        schema:
+          $ref: '#/components/schemas/PersonRole'
+          description: Which /me cookie to use
+          default: APPLICANT
+        description: Which /me cookie to use
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InterviewView'
+        4XX:
+          description: Request problem
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        5XX:
+          description: Server or provider problem
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /api/v1/me/interviews/{interview_id}/turns:
+    post:
+      tags:
+      - interview
+      summary: Send Turn
+      operationId: send_turn
+      parameters:
+      - name: interview_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Interview Id
+      - name: x-session-role
+        in: header
+        required: false
+        schema:
+          $ref: '#/components/schemas/PersonRole'
+          description: Which /me cookie to use
+          default: APPLICANT
+        description: Which /me cookie to use
+      - name: idempotency-key
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 8
+          maxLength: 100
+          title: Idempotency-Key
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TurnRequest'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TurnResponse'
+        4XX:
+          description: Request problem
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        5XX:
+          description: Server or provider problem
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /api/v1/me/interviews/{interview_id}/end:
+    post:
+      tags:
+      - interview
+      summary: End Interview
+      operationId: end_interview
+      parameters:
+      - name: interview_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Interview Id
+      - name: x-session-role
+        in: header
+        required: false
+        schema:
+          $ref: '#/components/schemas/PersonRole'
+          description: Which /me cookie to use
+          default: APPLICANT
+        description: Which /me cookie to use
+      - name: idempotency-key
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 8
+          maxLength: 100
+          title: Idempotency-Key
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InterviewView'
+        4XX:
+          description: Request problem
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        5XX:
+          description: Server or provider problem
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /api/v1/me/fields/manual-entry:
+    post:
+      tags:
+      - interview
+      summary: Use Manual Entry
+      description: Go to the confirmation screen and type the missing answers (CON-03, INT-14).
+      operationId: use_manual_entry
+      parameters:
+      - name: x-session-role
+        in: header
+        required: false
+        schema:
+          $ref: '#/components/schemas/PersonRole'
+          description: Which /me cookie to use
+          default: APPLICANT
+        description: Which /me cookie to use
+      - name: idempotency-key
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 8
+          maxLength: 100
+          title: Idempotency-Key
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApplicationView'
+        4XX:
+          description: Request problem
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        5XX:
+          description: Server or provider problem
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /api/v1/me/fields:
+    get:
+      tags:
+      - verification
+      summary: List Fields
+      operationId: list_fields
+      parameters:
+      - name: x-session-role
+        in: header
+        required: false
+        schema:
+          $ref: '#/components/schemas/PersonRole'
+          description: Which /me cookie to use
+          default: APPLICANT
+        description: Which /me cookie to use
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FieldList'
+        4XX:
+          description: Request problem
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        5XX:
+          description: Server or provider problem
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /api/v1/me/fields/{key}:
+    patch:
+      tags:
+      - verification
+      summary: Edit Field
+      operationId: edit_field
+      parameters:
+      - name: key
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Key
+      - name: x-session-role
+        in: header
+        required: false
+        schema:
+          $ref: '#/components/schemas/PersonRole'
+          description: Which /me cookie to use
+          default: APPLICANT
+        description: Which /me cookie to use
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FieldPatch'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FieldView'
+        4XX:
+          description: Request problem
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        5XX:
+          description: Server or provider problem
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /api/v1/me/fields/confirm:
+    post:
+      tags:
+      - verification
+      summary: Confirm Fields
+      operationId: confirm_fields
+      parameters:
+      - name: x-session-role
+        in: header
+        required: false
+        schema:
+          $ref: '#/components/schemas/PersonRole'
+          description: Which /me cookie to use
+          default: APPLICANT
+        description: Which /me cookie to use
+      - name: idempotency-key
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 8
+          maxLength: 100
+          title: Idempotency-Key
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConfirmRequest'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApplicationView'
+        4XX:
+          description: Request problem
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        5XX:
+          description: Server or provider problem
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /api/v1/me/documents:
+    get:
+      tags:
+      - verification
+      summary: List Documents
+      operationId: list_documents
+      parameters:
+      - name: x-session-role
+        in: header
+        required: false
+        schema:
+          $ref: '#/components/schemas/PersonRole'
+          description: Which /me cookie to use
+          default: APPLICANT
+        description: Which /me cookie to use
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DocumentList'
+        4XX:
+          description: Request problem
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        5XX:
+          description: Server or provider problem
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    post:
+      tags:
+      - verification
+      summary: Upload Document
+      operationId: upload_document
+      parameters:
+      - name: x-session-role
+        in: header
+        required: false
+        schema:
+          $ref: '#/components/schemas/PersonRole'
+          description: Which /me cookie to use
+          default: APPLICANT
+        description: Which /me cookie to use
+      - name: idempotency-key
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 8
+          maxLength: 100
+          title: Idempotency-Key
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Body_upload_document'
+      responses:
+        '201':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DocumentView'
+        4XX:
+          description: Request problem
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        5XX:
+          description: Server or provider problem
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /api/v1/me/documents/submit:
+    post:
+      tags:
+      - verification
+      summary: Submit Documents
+      operationId: submit_documents
+      parameters:
+      - name: x-session-role
+        in: header
+        required: false
+        schema:
+          $ref: '#/components/schemas/PersonRole'
+          description: Which /me cookie to use
+          default: APPLICANT
+        description: Which /me cookie to use
+      - name: idempotency-key
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 8
+          maxLength: 100
+          title: Idempotency-Key
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApplicationView'
+        4XX:
+          description: Request problem
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        5XX:
+          description: Server or provider problem
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /api/v1/me/income-link:
+    post:
+      tags:
+      - verification
+      summary: Answer Income Link
+      description: Simulated Account Aggregator approval. This is the last co-applicant task.
+      operationId: answer_income_link
+      parameters:
+      - name: x-session-role
+        in: header
+        required: false
+        schema:
+          $ref: '#/components/schemas/PersonRole'
+          description: Which /me cookie to use
+          default: APPLICANT
+        description: Which /me cookie to use
+      - name: idempotency-key
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 8
+          maxLength: 100
+          title: Idempotency-Key
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/IncomeLinkRequest'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApplicationView'
+        4XX:
+          description: Request problem
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        5XX:
+          description: Server or provider problem
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /api/v1/me/offer:
+    get:
+      tags:
+      - offer
+      summary: Get Offer
+      operationId: get_offer
+      parameters:
+      - name: x-session-role
+        in: header
+        required: false
+        schema:
+          $ref: '#/components/schemas/PersonRole'
+          description: Which /me cookie to use
+          default: APPLICANT
+        description: Which /me cookie to use
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OfferView'
+        4XX:
+          description: Request problem
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        5XX:
+          description: Server or provider problem
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /api/v1/me/offer/kfs.pdf:
+    get:
+      tags:
+      - offer
+      summary: Get Kfs Pdf
+      operationId: get_kfs_pdf
+      parameters:
+      - name: x-session-role
+        in: header
+        required: false
+        schema:
+          $ref: '#/components/schemas/PersonRole'
+          description: Which /me cookie to use
+          default: APPLICANT
+        description: Which /me cookie to use
+      responses:
+        '200':
+          description: Demo KFS
+          content:
+            application/pdf: {}
+        4XX:
+          description: Request problem
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        5XX:
+          description: Server or provider problem
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /api/v1/me/offer/acknowledge:
+    post:
+      tags:
+      - offer
+      summary: Acknowledge Offer
+      operationId: acknowledge_offer
+      parameters:
+      - name: x-session-role
+        in: header
+        required: false
+        schema:
+          $ref: '#/components/schemas/PersonRole'
+          description: Which /me cookie to use
+          default: APPLICANT
+        description: Which /me cookie to use
+      - name: idempotency-key
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 8
+          maxLength: 100
+          title: Idempotency-Key
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OfferView'
+        4XX:
+          description: Request problem
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        5XX:
+          description: Server or provider problem
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /api/v1/me/offer/accept:
+    post:
+      tags:
+      - offer
+      summary: Accept Offer
+      operationId: accept_offer
+      parameters:
+      - name: x-session-role
+        in: header
+        required: false
+        schema:
+          $ref: '#/components/schemas/PersonRole'
+          description: Which /me cookie to use
+          default: APPLICANT
+        description: Which /me cookie to use
+      - name: idempotency-key
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 8
+          maxLength: 100
+          title: Idempotency-Key
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OfferView'
+        4XX:
+          description: Request problem
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        5XX:
+          description: Server or provider problem
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /api/v1/me/loan/cooling-off-exit:
+    post:
+      tags:
+      - offer
+      summary: Exit Loan
+      operationId: exit_loan
+      parameters:
+      - name: x-session-role
+        in: header
+        required: false
+        schema:
+          $ref: '#/components/schemas/PersonRole'
+          description: Which /me cookie to use
+          default: APPLICANT
+        description: Which /me cookie to use
+      - name: idempotency-key
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 8
+          maxLength: 100
+          title: Idempotency-Key
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OfferView'
+        4XX:
+          description: Request problem
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        5XX:
+          description: Server or provider problem
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /api/v1/staff/login:
+    post:
+      tags:
+      - staff access
+      summary: Staff Login
+      operationId: staff_login
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StaffMe'
+        4XX:
+          description: Request problem
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        5XX:
+          description: Server or provider problem
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /api/v1/staff/logout:
+    post:
+      tags:
+      - staff access
+      summary: Staff Logout
+      operationId: staff_logout
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Ok'
+        4XX:
+          description: Request problem
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        5XX:
+          description: Server or provider problem
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /api/v1/staff/me:
+    get:
+      tags:
+      - staff access
+      summary: Get Staff Me
+      operationId: get_staff_me
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StaffMe'
+        4XX:
+          description: Request problem
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        5XX:
+          description: Server or provider problem
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /api/v1/staff/applications:
+    get:
+      tags:
+      - staff access
+      summary: List Applications
+      operationId: list_applications
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminApplicationList'
+        4XX:
+          description: Request problem
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        5XX:
+          description: Server or provider problem
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    post:
+      tags:
+      - staff access
+      summary: Create Application
+      operationId: create_application
+      parameters:
+      - name: idempotency-key
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 8
+          maxLength: 100
+          title: Idempotency-Key
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateApplicationRequest'
+      responses:
+        '201':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApplicationCreated'
+        4XX:
+          description: Request problem
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        5XX:
+          description: Server or provider problem
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /api/v1/staff/applications/{application_id}/links:
+    post:
+      tags:
+      - staff access
+      summary: Replace Link
+      operationId: replace_link
+      parameters:
+      - name: application_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Application Id
+      - name: idempotency-key
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 8
+          maxLength: 100
+          title: Idempotency-Key
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReplaceLinkRequest'
+      responses:
+        '201':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LinkIssued'
+        4XX:
+          description: Request problem
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        5XX:
+          description: Server or provider problem
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /api/v1/me/kyc/join:
+    post:
+      tags:
+      - staff
+      summary: Join Kyc
+      operationId: join_kyc
+      parameters:
+      - name: x-session-role
+        in: header
+        required: false
+        schema:
+          $ref: '#/components/schemas/PersonRole'
+          description: Which /me cookie to use
+          default: APPLICANT
+        description: Which /me cookie to use
+      - name: idempotency-key
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 8
+          maxLength: 100
+          title: Idempotency-Key
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/KycJoinView'
+        4XX:
+          description: Request problem
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        5XX:
+          description: Server or provider problem
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /api/v1/staff/queues/{type}:
+    get:
+      tags:
+      - staff
+      summary: Get Queue
+      operationId: get_queue
+      parameters:
+      - name: type
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/QueueType'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QueueView'
+        4XX:
+          description: Request problem
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        5XX:
+          description: Server or provider problem
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /api/v1/staff/applications/{application_id}:
+    get:
+      tags:
+      - staff
+      summary: Get Case
+      operationId: get_case
+      parameters:
+      - name: application_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Application Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CaseView'
+        4XX:
+          description: Request problem
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        5XX:
+          description: Server or provider problem
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /api/v1/staff/applications/{application_id}/claim:
+    post:
+      tags:
+      - staff
+      summary: Claim Case
+      operationId: claim_case
+      parameters:
+      - name: application_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Application Id
+      - name: idempotency-key
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 8
+          maxLength: 100
+          title: Idempotency-Key
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CaseView'
+        4XX:
+          description: Request problem
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        5XX:
+          description: Server or provider problem
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /api/v1/staff/applications/{application_id}/release:
+    post:
+      tags:
+      - staff
+      summary: Release Case
+      operationId: release_case
+      parameters:
+      - name: application_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Application Id
+      - name: idempotency-key
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 8
+          maxLength: 100
+          title: Idempotency-Key
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CaseView'
+        4XX:
+          description: Request problem
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        5XX:
+          description: Server or provider problem
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /api/v1/staff/applications/{application_id}/checks/retry:
+    post:
+      tags:
+      - staff
+      summary: Retry Checks
+      operationId: retry_checks
+      parameters:
+      - name: application_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Application Id
+      - name: idempotency-key
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 8
+          maxLength: 100
+          title: Idempotency-Key
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CaseView'
+        4XX:
+          description: Request problem
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        5XX:
+          description: Server or provider problem
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /api/v1/staff/applications/{application_id}/credit-review:
+    post:
+      tags:
+      - staff
+      summary: Review Credit
+      operationId: review_credit
+      parameters:
+      - name: application_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Application Id
+      - name: idempotency-key
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 8
+          maxLength: 100
+          title: Idempotency-Key
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreditReviewRequest'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CaseView'
+        4XX:
+          description: Request problem
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        5XX:
+          description: Server or provider problem
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /api/v1/staff/applications/{application_id}/reveal:
+    post:
+      tags:
+      - staff
+      summary: Reveal Value
+      operationId: reveal_value
+      parameters:
+      - name: application_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Application Id
+      - name: idempotency-key
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 8
+          maxLength: 100
+          title: Idempotency-Key
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RevealRequest'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RevealView'
+        4XX:
+          description: Request problem
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        5XX:
+          description: Server or provider problem
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /api/v1/staff/documents/{document_id}/url:
+    get:
+      tags:
+      - staff
+      summary: Get Document Url
+      operationId: get_document_url
+      parameters:
+      - name: document_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Document Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SignedUrl'
+        4XX:
+          description: Request problem
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        5XX:
+          description: Server or provider problem
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /api/v1/staff/applications/{application_id}/kyc-sessions:
+    post:
+      tags:
+      - staff
+      summary: Start Kyc Session
+      operationId: start_kyc_session
+      parameters:
+      - name: application_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Application Id
+      - name: idempotency-key
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 8
+          maxLength: 100
+          title: Idempotency-Key
+      responses:
+        '201':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/KycSessionView'
+        4XX:
+          description: Request problem
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        5XX:
+          description: Server or provider problem
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /api/v1/staff/kyc-sessions/{session_id}:
+    get:
+      tags:
+      - staff
+      summary: Get Kyc Session
+      operationId: get_kyc_session
+      parameters:
+      - name: session_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Session Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/KycSessionView'
+        4XX:
+          description: Request problem
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        5XX:
+          description: Server or provider problem
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /api/v1/staff/kyc-sessions/{session_id}/captures:
+    post:
+      tags:
+      - staff
+      summary: Capture Kyc Evidence
+      operationId: capture_kyc_evidence
+      parameters:
+      - name: session_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Session Id
+      - name: idempotency-key
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 8
+          maxLength: 100
+          title: Idempotency-Key
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Body_capture_kyc_evidence'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/KycSessionView'
+        4XX:
+          description: Request problem
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        5XX:
+          description: Server or provider problem
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /api/v1/staff/kyc-sessions/{session_id}/complete:
+    post:
+      tags:
+      - staff
+      summary: Complete Kyc Session
+      operationId: complete_kyc_session
+      parameters:
+      - name: session_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Session Id
+      - name: idempotency-key
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 8
+          maxLength: 100
+          title: Idempotency-Key
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/KycCompleteRequest'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/KycSessionView'
+        4XX:
+          description: Request problem
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        5XX:
+          description: Server or provider problem
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /api/v1/staff/kyc-sessions/{session_id}/recording:
+    get:
+      tags:
+      - staff
+      summary: Get Recording Url
+      operationId: get_recording_url
+      parameters:
+      - name: session_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Session Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SignedUrl'
+        4XX:
+          description: Request problem
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        5XX:
+          description: Server or provider problem
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /api/v1/staff/applications/{application_id}/audit-review:
+    post:
+      tags:
+      - staff
+      summary: Review Audit
+      operationId: review_audit
+      parameters:
+      - name: application_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Application Id
+      - name: idempotency-key
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 8
+          maxLength: 100
+          title: Idempotency-Key
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AuditReviewRequest'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CaseView'
+        4XX:
+          description: Request problem
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        5XX:
+          description: Server or provider problem
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /api/v1/staff/ledger/retry:
+    post:
+      tags:
+      - staff
+      summary: Retry Ledger
+      operationId: retry_ledger
+      parameters:
+      - name: idempotency-key
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 8
+          maxLength: 100
+          title: Idempotency-Key
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LedgerRetryView'
+        4XX:
+          description: Request problem
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        5XX:
+          description: Server or provider problem
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /api/v1/staff/metrics:
+    get:
+      tags:
+      - staff
+      summary: Get Metrics
+      operationId: get_metrics
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MetricsView'
+        4XX:
+          description: Request problem
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        5XX:
+          description: Server or provider problem
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /api/v1/staff/applications/{application_id}/audit/verify:
+    get:
+      tags:
+      - audit
+      summary: Verify Audit Chain
+      operationId: verify_audit_chain
+      parameters:
+      - name: application_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Application Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChainVerification'
+        4XX:
+          description: Request problem
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        5XX:
+          description: Server or provider problem
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /api/v1/files/{token}:
+    get:
+      tags:
+      - public
+      summary: Get File
+      description: 'SEC-05: the link is signed for one file and expires within five minutes.'
+      operationId: get_file
+      parameters:
+      - name: token
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Token
+      responses:
+        '200':
+          description: Successful Response
+        4XX:
+          description: Request problem
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        5XX:
+          description: Server or provider problem
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /api/v1/webhooks/livekit:
+    post:
+      tags:
+      - public
+      summary: Livekit Webhook
+      operationId: livekit_webhook
+      parameters:
+      - name: authorization
+        in: header
+        required: false
+        schema:
+          type: string
+          default: ''
+          title: Authorization
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Ok'
+        4XX:
+          description: Request problem
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        5XX:
+          description: Server or provider problem
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /internal/interviews/{interview_id}:
+    get:
+      tags:
+      - internal
+      summary: Get Internal Interview
+      operationId: get_internal_interview
+      parameters:
+      - name: interview_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Interview Id
+      - name: authorization
+        in: header
+        required: false
+        schema:
+          type: string
+          default: ''
+          title: Authorization
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InternalInterviewView'
+        4XX:
+          description: Request problem
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        5XX:
+          description: Server or provider problem
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /internal/interviews/{interview_id}/turns:
+    post:
+      tags:
+      - internal
+      summary: Send Internal Turn
+      operationId: send_internal_turn
+      parameters:
+      - name: interview_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Interview Id
+      - name: authorization
+        in: header
+        required: false
+        schema:
+          type: string
+          default: ''
+          title: Authorization
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TurnRequest'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TurnResponse'
+        4XX:
+          description: Request problem
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        5XX:
+          description: Server or provider problem
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /health/live:
+    get:
+      tags:
+      - health
+      summary: Health Live
+      operationId: health_live
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Ok'
+        4XX:
+          description: Request problem
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        5XX:
+          description: Server or provider problem
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /health/ready:
+    get:
+      tags:
+      - health
+      summary: Health Ready
+      operationId: health_ready
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthView'
+        4XX:
+          description: Request problem
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        5XX:
+          description: Server or provider problem
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '503':
+          description: Service Unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthView'
+components:
+  schemas:
+    ActorType:
+      type: string
+      enum:
+      - APPLICANT
+      - COAPPLICANT
+      - STAFF
+      - SYSTEM
+      title: ActorType
+    AdminApplication:
+      properties:
+        id:
+          type: string
+          format: uuid
+          title: Id
+        public_ref:
+          type: string
+          title: Public Ref
+        state:
+          $ref: '#/components/schemas/State'
+        language:
+          $ref: '#/components/schemas/Language'
+        scenario_id:
+          type: string
+          title: Scenario Id
+        created_at:
+          type: string
+          format: date-time
+          title: Created At
+      type: object
+      required:
+      - id
+      - public_ref
+      - state
+      - language
+      - scenario_id
+      - created_at
+      title: AdminApplication
+    AdminApplicationList:
+      properties:
+        items:
+          items:
+            $ref: '#/components/schemas/AdminApplication'
+          type: array
+          title: Items
+        scenarios:
+          items:
+            $ref: '#/components/schemas/ScenarioView'
+          type: array
+          title: Scenarios
+      type: object
+      required:
+      - items
+      - scenarios
+      title: AdminApplicationList
+    ApplicationCreated:
+      properties:
+        id:
+          type: string
+          format: uuid
+          title: Id
+        public_ref:
+          type: string
+          title: Public Ref
+        link:
+          $ref: '#/components/schemas/LinkIssued'
+      type: object
+      required:
+      - id
+      - public_ref
+      - link
+      title: ApplicationCreated
+    ApplicationView:
+      properties:
+        public_ref:
+          type: string
+          title: Public Ref
+        product_code:
+          $ref: '#/components/schemas/ProductCode'
+        language:
+          $ref: '#/components/schemas/Language'
+        role:
+          $ref: '#/components/schemas/PersonRole'
+        state:
+          $ref: '#/components/schemas/State'
+        next_step:
+          $ref: '#/components/schemas/NextStep'
+        officer_handling:
+          type: boolean
+          title: Officer Handling
+        demo_location_override:
+          type: boolean
+          title: Demo Location Override
+        contact:
+          anyOf:
+          - $ref: '#/components/schemas/ContactView'
+          - type: 'null'
+        interview:
+          anyOf:
+          - $ref: '#/components/schemas/InterviewBrief'
+          - type: 'null'
+        coapplicant:
+          anyOf:
+          - $ref: '#/components/schemas/CoapplicantProgress'
+          - type: 'null'
+        coapplicant_tasks:
+          anyOf:
+          - $ref: '#/components/schemas/CoapplicantTasks'
+          - type: 'null'
+        kyc:
+          anyOf:
+          - $ref: '#/components/schemas/KycReadiness'
+          - type: 'null'
+        decline_reasons:
+          items:
+            $ref: '#/components/schemas/ReasonView'
+          type: array
+          title: Decline Reasons
+        grievance:
+          $ref: '#/components/schemas/GrievanceContact'
+      type: object
+      required:
+      - public_ref
+      - product_code
+      - language
+      - role
+      - state
+      - next_step
+      - officer_handling
+      - demo_location_override
+      - contact
+      - interview
+      - coapplicant
+      - coapplicant_tasks
+      - kyc
+      - decline_reasons
+      - grievance
+      title: ApplicationView
+    AuditEventType:
+      type: string
+      enum:
+      - CONSENT_GRANTED
+      - CONSENT_WITHDRAWN
+      - FIELDS_CONFIRMED
+      - DOCUMENT_ACCEPTED
+      - DECISION_MADE
+      - CREDIT_REVIEWED
+      - KYC_COMPLETED
+      - AUDIT_COMPLETED
+      - OFFER_ISSUED
+      - OFFER_ACCEPTED
+      - COOLING_OFF_EXITED
+      - APPLICATION_CREATED
+      - LINK_ISSUED
+      - LINK_EXCHANGED
+      - CONSENT_REFUSED
+      - DEVICE_CHECKED
+      - CONTACT_SAVED
+      - INTERVIEW_HANDED_OFF
+      - FIELD_EDITED
+      - DOCUMENT_REJECTED
+      - CHECK_COMPLETED
+      - CASE_CLAIMED
+      - CASE_RELEASED
+      - SENSITIVE_REVEALED
+      - KYC_DROPPED
+      - KYC_EVIDENCE_CAPTURED
+      - RECORDING_STORED
+      - OFFER_ACKNOWLEDGED
+      - PERSONAL_DATA_DELETED
+      - STATE_CHANGED
+      title: AuditEventType
+    AuditReason:
+      type: string
+      enum:
+      - SESSION_ACCEPTED
+      - RECORDING_UNCLEAR
+      - CHECKLIST_INCOMPLETE
+      - IDENTITY_DOUBT
+      - LOCATION_DOUBT
+      - OTHER
+      title: AuditReason
+    AuditReviewRequest:
+      properties:
+        outcome:
+          type: string
+          enum:
+          - PASS
+          - RETURN
+          title: Outcome
+        reason_codes:
+          items:
+            $ref: '#/components/schemas/AuditReason'
+          type: array
+          minItems: 1
+          title: Reason Codes
+        notes:
+          anyOf:
+          - type: string
+            maxLength: 2000
+          - type: 'null'
+          title: Notes
+      additionalProperties: false
+      type: object
+      required:
+      - outcome
+      - reason_codes
+      title: AuditReviewRequest
+    Body_capture_kyc_evidence:
+      properties:
+        type:
+          type: string
+          enum:
+          - KYC_CUSTOMER_PHOTO
+          - KYC_PAN_IMAGE
+          title: Type
+        file:
+          type: string
+          format: binary
+          contentMediaType: application/octet-stream
+          title: File
+      type: object
+      required:
+      - type
+      - file
+      title: Body_capture_kyc_evidence
+    Body_upload_document:
+      properties:
+        type:
+          $ref: '#/components/schemas/DocumentType'
+        file:
+          type: string
+          format: binary
+          contentMediaType: application/octet-stream
+          title: File
+          description: JPEG, PNG or PDF, up to 10 MB
+        frames:
+          anyOf:
+          - items:
+              type: string
+              format: binary
+              contentMediaType: application/octet-stream
+            type: array
+          - type: 'null'
+          title: Frames
+          description: 'SELFIE only: extra live camera frames'
+      type: object
+      required:
+      - type
+      - file
+      title: Body_upload_document
+    CaseDocument:
+      properties:
+        id:
+          type: string
+          format: uuid
+          title: Id
+        type:
+          $ref: '#/components/schemas/DocumentType'
+        status:
+          $ref: '#/components/schemas/DocumentStatus'
+        reject_code:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Reject Code
+        created_at:
+          type: string
+          format: date-time
+          title: Created At
+        person_role:
+          $ref: '#/components/schemas/PersonRole'
+        sha256:
+          type: string
+          title: Sha256
+        extracted:
+          additionalProperties: true
+          type: object
+          title: Extracted
+      type: object
+      required:
+      - id
+      - type
+      - status
+      - reject_code
+      - created_at
+      - person_role
+      - sha256
+      - extracted
+      title: CaseDocument
+    CaseView:
+      properties:
+        id:
+          type: string
+          format: uuid
+          title: Id
+        public_ref:
+          type: string
+          title: Public Ref
+        product_code:
+          $ref: '#/components/schemas/ProductCode'
+        state:
+          $ref: '#/components/schemas/State'
+        language:
+          $ref: '#/components/schemas/Language'
+        flags:
+          items:
+            $ref: '#/components/schemas/Flag'
+          type: array
+          title: Flags
+        claimed_by:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Claimed By
+        claimed_by_me:
+          type: boolean
+          title: Claimed By Me
+        people:
+          items:
+            $ref: '#/components/schemas/PersonView'
+          type: array
+          title: People
+        fields:
+          items:
+            $ref: '#/components/schemas/FieldView'
+          type: array
+          title: Fields
+        transcript:
+          items:
+            $ref: '#/components/schemas/TurnView'
+          type: array
+          title: Transcript
+        documents:
+          items:
+            $ref: '#/components/schemas/CaseDocument'
+          type: array
+          title: Documents
+        checks:
+          items:
+            $ref: '#/components/schemas/CheckView'
+          type: array
+          title: Checks
+        decisions:
+          items:
+            $ref: '#/components/schemas/DecisionView'
+          type: array
+          title: Decisions
+        reviews:
+          items:
+            $ref: '#/components/schemas/ReviewView'
+          type: array
+          title: Reviews
+        device_checks:
+          items:
+            $ref: '#/components/schemas/DeviceCheckRecord'
+          type: array
+          title: Device Checks
+        kyc_sessions:
+          items:
+            $ref: '#/components/schemas/KycSessionView'
+          type: array
+          title: Kyc Sessions
+        timeline:
+          items:
+            $ref: '#/components/schemas/TimelineEvent'
+          type: array
+          title: Timeline
+      type: object
+      required:
+      - id
+      - public_ref
+      - product_code
+      - state
+      - language
+      - flags
+      - claimed_by
+      - claimed_by_me
+      - people
+      - fields
+      - transcript
+      - documents
+      - checks
+      - decisions
+      - reviews
+      - device_checks
+      - kyc_sessions
+      - timeline
+      title: CaseView
+    ChainEvent:
+      properties:
+        seq:
+          type: integer
+          title: Seq
+        event_type:
+          $ref: '#/components/schemas/AuditEventType'
+        occurred_at:
+          type: string
+          format: date-time
+          title: Occurred At
+        event_hash:
+          type: string
+          title: Event Hash
+        anchored:
+          type: boolean
+          title: Anchored
+        ledger_status:
+          anyOf:
+          - $ref: '#/components/schemas/OutboxStatus'
+          - type: 'null'
+        tx_id:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Tx Id
+      type: object
+      required:
+      - seq
+      - event_type
+      - occurred_at
+      - event_hash
+      - anchored
+      - ledger_status
+      - tx_id
+      title: ChainEvent
+    ChainStatus:
+      type: string
+      enum:
+      - VERIFIED
+      - PENDING
+      - UNAVAILABLE
+      - TAMPERED
+      title: ChainStatus
+    ChainVerification:
+      properties:
+        status:
+          $ref: '#/components/schemas/ChainStatus'
+        first_bad_seq:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: First Bad Seq
+        ledger_backend:
+          type: string
+          enum:
+          - fake
+          - fabric
+          title: Ledger Backend
+        events:
+          items:
+            $ref: '#/components/schemas/ChainEvent'
+          type: array
+          title: Events
+      type: object
+      required:
+      - status
+      - first_bad_seq
+      - ledger_backend
+      - events
+      title: ChainVerification
+      description: LED-05.
+    CheckStatus:
+      type: string
+      enum:
+      - OK
+      - MISMATCH
+      - NOT_FOUND
+      - REVIEW
+      - UNAVAILABLE
+      - NOT_RUN
+      title: CheckStatus
+    CheckType:
+      type: string
+      enum:
+      - PAN
+      - DIGILOCKER
+      - BUREAU
+      - ACCOUNT_AGGREGATOR
+      - DOCUMENT_MATCH
+      - FACE_MATCH
+      - LIVENESS
+      title: CheckType
+    CheckView:
+      properties:
+        id:
+          type: string
+          format: uuid
+          title: Id
+        type:
+          $ref: '#/components/schemas/CheckType'
+        subject_role:
+          $ref: '#/components/schemas/PersonRole'
+        provider:
+          type: string
+          title: Provider
+        status:
+          $ref: '#/components/schemas/CheckStatus'
+        result:
+          additionalProperties: true
+          type: object
+          title: Result
+        simulated:
+          type: boolean
+          title: Simulated
+        calibrated:
+          anyOf:
+          - type: boolean
+          - type: 'null'
+          title: Calibrated
+        created_at:
+          type: string
+          format: date-time
+          title: Created At
+      type: object
+      required:
+      - id
+      - type
+      - subject_role
+      - provider
+      - status
+      - result
+      - simulated
+      - calibrated
+      - created_at
+      title: CheckView
+    ChecklistItem:
+      type: string
+      enum:
+      - FACE_VISIBLE
+      - LIVE_INTERACTION
+      - FACE_MATCHES_PAN
+      - NAME_MATCHES
+      - DOB_MATCHES
+      - PAN_CHECK_COMPLETE
+      - LOCATION_ACCEPTABLE
+      - FINANCIAL_PROFILE_CONFIRMED
+      - NO_PROMPTING
+      - RECORDING_CLEAR
+      title: ChecklistItem
+    CoapplicantProgress:
+      properties:
+        invited:
+          type: boolean
+          title: Invited
+        consented:
+          type: boolean
+          title: Consented
+        completed:
+          type: boolean
+          title: Completed
+      type: object
+      required:
+      - invited
+      - consented
+      - completed
+      title: CoapplicantProgress
+      description: 'What the applicant may know about the co-applicant: progress only, never data.'
+    CoapplicantTasks:
+      properties:
+        contact:
+          type: boolean
+          title: Contact
+        pan_document:
+          type: boolean
+          title: Pan Document
+        income_link:
+          type: boolean
+          title: Income Link
+      type: object
+      required:
+      - contact
+      - pan_document
+      - income_link
+      title: CoapplicantTasks
+      description: What the co-applicant still has to do.
+    ConfirmRequest:
+      properties:
+        critical:
+          additionalProperties:
+            type: integer
+          type: object
+          maxProperties: 30
+          title: Critical
+        confirm_non_critical:
+          type: boolean
+          const: true
+          title: Confirm Non Critical
+      additionalProperties: false
+      type: object
+      required:
+      - critical
+      - confirm_non_critical
+      title: ConfirmRequest
+      description: Each critical field is confirmed by name and version (CNF-03).
+    ConsentItem:
+      properties:
+        purpose:
+          $ref: '#/components/schemas/Purpose'
+        granted:
+          type: boolean
+          title: Granted
+      additionalProperties: false
+      type: object
+      required:
+      - purpose
+      - granted
+      title: ConsentItem
+    ConsentList:
+      properties:
+        text_version:
+          type: string
+          title: Text Version
+        purposes:
+          items:
+            $ref: '#/components/schemas/Purpose'
+          type: array
+          title: Purposes
+        required:
+          items:
+            $ref: '#/components/schemas/Purpose'
+          type: array
+          title: Required
+        items:
+          items:
+            $ref: '#/components/schemas/ConsentView'
+          type: array
+          title: Items
+      type: object
+      required:
+      - text_version
+      - purposes
+      - required
+      - items
+      title: ConsentList
+    ConsentRequest:
+      properties:
+        text_version:
+          type: string
+          title: Text Version
+        language:
+          $ref: '#/components/schemas/Language'
+        items:
+          items:
+            $ref: '#/components/schemas/ConsentItem'
+          type: array
+          maxItems: 7
+          minItems: 1
+          title: Items
+      additionalProperties: false
+      type: object
+      required:
+      - text_version
+      - language
+      - items
+      title: ConsentRequest
+    ConsentView:
+      properties:
+        id:
+          type: string
+          format: uuid
+          title: Id
+        purpose:
+          $ref: '#/components/schemas/Purpose'
+        granted:
+          type: boolean
+          title: Granted
+        text_version:
+          type: string
+          title: Text Version
+        language:
+          $ref: '#/components/schemas/Language'
+        created_at:
+          type: string
+          format: date-time
+          title: Created At
+        withdrawn_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Withdrawn At
+      type: object
+      required:
+      - id
+      - purpose
+      - granted
+      - text_version
+      - language
+      - created_at
+      - withdrawn_at
+      title: ConsentView
+    ContactRequest:
+      properties:
+        phone:
+          type: string
+          pattern: ^[6-9]\d{9}$
+          title: Phone
+        email:
+          type: string
+          maxLength: 200
+          pattern: ^[^@\s]+@[^@\s]+\.[^@\s]+$
+          title: Email
+        pan:
+          type: string
+          pattern: ^[A-Z]{3}Z[A-Z]\d{4}[A-Z]$
+          title: Pan
+      additionalProperties: false
+      type: object
+      required:
+      - phone
+      - email
+      - pan
+      title: ContactRequest
+    ContactView:
+      properties:
+        phone_masked:
+          type: string
+          title: Phone Masked
+        email_masked:
+          type: string
+          title: Email Masked
+        pan_masked:
+          type: string
+          title: Pan Masked
+      type: object
+      required:
+      - phone_masked
+      - email_masked
+      - pan_masked
+      title: ContactView
+    CreateApplicationRequest:
+      properties:
+        product_code:
+          $ref: '#/components/schemas/ProductCode'
+          default: EDUCATION
+        language:
+          $ref: '#/components/schemas/Language'
+          default: en-IN
+        scenario_id:
+          type: string
+          title: Scenario Id
+          default: F1
+      additionalProperties: false
+      type: object
+      title: CreateApplicationRequest
+    CreditReason:
+      type: string
+      enum:
+      - INCOME_ACCEPTED
+      - DOCUMENTS_ACCEPTED
+      - IDENTITY_ACCEPTED
+      - CREDIT_PROFILE_ACCEPTED
+      - AFFORDABILITY
+      - UNRESOLVED_MISMATCH
+      - DOCUMENTS_NOT_ACCEPTED
+      - POLICY_DECLINE
+      - OTHER
+      title: CreditReason
+    CreditReviewRequest:
+      properties:
+        outcome:
+          type: string
+          enum:
+          - APPROVE
+          - REJECT
+          title: Outcome
+        reason_codes:
+          items:
+            $ref: '#/components/schemas/CreditReason'
+          type: array
+          minItems: 1
+          title: Reason Codes
+        notes:
+          anyOf:
+          - type: string
+            maxLength: 2000
+          - type: 'null'
+          title: Notes
+      additionalProperties: false
+      type: object
+      required:
+      - outcome
+      - reason_codes
+      title: CreditReviewRequest
+    DecisionOutcome:
+      type: string
+      enum:
+      - APPROVE
+      - REFER
+      - DECLINE
+      title: DecisionOutcome
+    DecisionView:
+      properties:
+        id:
+          type: string
+          format: uuid
+          title: Id
+        policy_version:
+          type: string
+          title: Policy Version
+        outcome:
+          $ref: '#/components/schemas/DecisionOutcome'
+        reasons:
+          items:
+            $ref: '#/components/schemas/ReasonView'
+          type: array
+          title: Reasons
+        terms:
+          anyOf:
+          - $ref: '#/components/schemas/Terms'
+          - type: 'null'
+        created_at:
+          type: string
+          format: date-time
+          title: Created At
+      type: object
+      required:
+      - id
+      - policy_version
+      - outcome
+      - reasons
+      - terms
+      - created_at
+      title: DecisionView
+    DeviceCheckRecord:
+      properties:
+        session_type:
+          $ref: '#/components/schemas/SessionType'
+        lat:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Lat
+        lng:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Lng
+        accuracy_m:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Accuracy M
+        ip_country:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Ip Country
+        result:
+          $ref: '#/components/schemas/DeviceCheckResult'
+        created_at:
+          type: string
+          format: date-time
+          title: Created At
+      type: object
+      required:
+      - session_type
+      - lat
+      - lng
+      - accuracy_m
+      - ip_country
+      - result
+      - created_at
+      title: DeviceCheckRecord
+    DeviceCheckRequest:
+      properties:
+        session_type:
+          $ref: '#/components/schemas/SessionType'
+        lat:
+          anyOf:
+          - type: number
+            maximum: 90.0
+            minimum: -90.0
+          - type: 'null'
+          title: Lat
+        lng:
+          anyOf:
+          - type: number
+            maximum: 180.0
+            minimum: -180.0
+          - type: 'null'
+          title: Lng
+        accuracy_m:
+          anyOf:
+          - type: number
+            minimum: 0.0
+          - type: 'null'
+          title: Accuracy M
+      additionalProperties: false
+      type: object
+      required:
+      - session_type
+      title: DeviceCheckRequest
+    DeviceCheckResult:
+      type: string
+      enum:
+      - OK
+      - LOCATION_REVIEW
+      - UNAVAILABLE
+      title: DeviceCheckResult
+    DeviceCheckView:
+      properties:
+        result:
+          $ref: '#/components/schemas/DeviceCheckResult'
+        demo_override:
+          type: boolean
+          title: Demo Override
+      type: object
+      required:
+      - result
+      - demo_override
+      title: DeviceCheckView
+    DocumentList:
+      properties:
+        required:
+          items:
+            $ref: '#/components/schemas/RequiredDocumentView'
+          type: array
+          title: Required
+        items:
+          items:
+            $ref: '#/components/schemas/DocumentView'
+          type: array
+          title: Items
+      type: object
+      required:
+      - required
+      - items
+      title: DocumentList
+    DocumentStatus:
+      type: string
+      enum:
+      - ACCEPTED
+      - REJECTED
+      title: DocumentStatus
+    DocumentType:
+      type: string
+      enum:
+      - PAN_CARD
+      - ADMISSION_LETTER
+      - SELFIE
+      - KYC_CUSTOMER_PHOTO
+      - KYC_PAN_IMAGE
+      title: DocumentType
+    DocumentView:
+      properties:
+        id:
+          type: string
+          format: uuid
+          title: Id
+        type:
+          $ref: '#/components/schemas/DocumentType'
+        status:
+          $ref: '#/components/schemas/DocumentStatus'
+        reject_code:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Reject Code
+        created_at:
+          type: string
+          format: date-time
+          title: Created At
+      type: object
+      required:
+      - id
+      - type
+      - status
+      - reject_code
+      - created_at
+      title: DocumentView
+    ErrorBody:
+      properties:
+        code:
+          type: string
+          title: Code
+        message:
+          type: string
+          title: Message
+        request_id:
+          type: string
+          title: Request Id
+        details:
+          additionalProperties: true
+          type: object
+          title: Details
+      type: object
+      required:
+      - code
+      - message
+      - request_id
+      - details
+      title: ErrorBody
+    ErrorResponse:
+      properties:
+        error:
+          $ref: '#/components/schemas/ErrorBody'
+      type: object
+      required:
+      - error
+      title: ErrorResponse
+    FieldList:
+      properties:
+        items:
+          items:
+            $ref: '#/components/schemas/FieldView'
+          type: array
+          title: Items
+      type: object
+      required:
+      - items
+      title: FieldList
+    FieldPatch:
+      properties:
+        value:
+          anyOf:
+          - type: string
+          - type: integer
+          title: Value
+        version:
+          type: integer
+          minimum: 0.0
+          title: Version
+          description: The version being replaced. 0 if missing.
+      additionalProperties: false
+      type: object
+      required:
+      - value
+      - version
+      title: FieldPatch
+    FieldSource:
+      type: string
+      enum:
+      - INTERVIEW
+      - APPLICANT_EDIT
+      title: FieldSource
+    FieldStatus:
+      type: string
+      enum:
+      - MISSING
+      - CANDIDATE
+      - NEEDS_CLARIFICATION
+      - MANUAL
+      - CONFIRMED
+      title: FieldStatus
+    FieldView:
+      properties:
+        key:
+          type: string
+          title: Key
+        type:
+          type: string
+          enum:
+          - string
+          - date
+          - integer
+          - enum
+          title: Type
+        critical:
+          type: boolean
+          title: Critical
+        status:
+          $ref: '#/components/schemas/FieldStatus'
+        value:
+          anyOf:
+          - type: string
+          - type: integer
+          - type: 'null'
+          title: Value
+        source:
+          anyOf:
+          - $ref: '#/components/schemas/FieldSource'
+          - type: 'null'
+        source_turn_id:
+          anyOf:
+          - type: string
+            format: uuid
+          - type: 'null'
+          title: Source Turn Id
+        evidence_quote:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Evidence Quote
+        confidence:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Confidence
+        version:
+          type: integer
+          title: Version
+        min:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Min
+        max:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Max
+        options:
+          anyOf:
+          - items:
+              type: string
+            type: array
+          - type: 'null'
+          title: Options
+      type: object
+      required:
+      - key
+      - type
+      - critical
+      - status
+      - value
+      - source
+      - source_turn_id
+      - evidence_quote
+      - confidence
+      - version
+      - min
+      - max
+      - options
+      title: FieldView
+    Flag:
+      type: string
+      enum:
+      - LOCATION_REVIEW
+      - OFFICER_HANDLING
+      - HUMAN_REQUESTED
+      - KYC_RETURNED
+      title: Flag
+      description: Markers on an application that an officer must see.
+    GrievanceContact:
+      properties:
+        name:
+          type: string
+          title: Name
+        email:
+          type: string
+          title: Email
+        phone:
+          type: string
+          title: Phone
+      type: object
+      required:
+      - name
+      - email
+      - phone
+      title: GrievanceContact
+    HealthView:
+      properties:
+        status:
+          type: string
+          enum:
+          - ok
+          - degraded
+          title: Status
+        checks:
+          additionalProperties:
+            type: boolean
+          type: object
+          title: Checks
+      type: object
+      required:
+      - status
+      - checks
+      title: HealthView
+    IncomeLinkRequest:
+      properties:
+        approved:
+          type: boolean
+          title: Approved
+      additionalProperties: false
+      type: object
+      required:
+      - approved
+      title: IncomeLinkRequest
+    Instalment:
+      properties:
+        number:
+          type: integer
+          title: Number
+        opening_paise:
+          type: integer
+          title: Opening Paise
+        instalment_paise:
+          type: integer
+          title: Instalment Paise
+        principal_paise:
+          type: integer
+          title: Principal Paise
+        interest_paise:
+          type: integer
+          title: Interest Paise
+        closing_paise:
+          type: integer
+          title: Closing Paise
+      type: object
+      required:
+      - number
+      - opening_paise
+      - instalment_paise
+      - principal_paise
+      - interest_paise
+      - closing_paise
+      title: Instalment
+    InternalInterviewView:
+      properties:
+        id:
+          type: string
+          format: uuid
+          title: Id
+        status:
+          $ref: '#/components/schemas/InterviewStatus'
+        language:
+          $ref: '#/components/schemas/Language'
+        reply_key:
+          type: string
+          title: Reply Key
+        reply_text:
+          type: string
+          title: Reply Text
+        recording:
+          type: boolean
+          title: Recording
+      type: object
+      required:
+      - id
+      - status
+      - language
+      - reply_key
+      - reply_text
+      - recording
+      title: InternalInterviewView
+      description: What the voice worker needs to greet, resume or repeat (VOI-06, VOI-07).
+    InterviewBrief:
+      properties:
+        id:
+          type: string
+          format: uuid
+          title: Id
+        mode:
+          $ref: '#/components/schemas/InterviewMode'
+        status:
+          $ref: '#/components/schemas/InterviewStatus'
+      type: object
+      required:
+      - id
+      - mode
+      - status
+      title: InterviewBrief
+    InterviewMode:
+      type: string
+      enum:
+      - VIDEO
+      - CHAT
+      title: InterviewMode
+    InterviewRequest:
+      properties:
+        mode:
+          $ref: '#/components/schemas/InterviewMode'
+      additionalProperties: false
+      type: object
+      required:
+      - mode
+      title: InterviewRequest
+    InterviewStatus:
+      type: string
+      enum:
+      - ACTIVE
+      - ENDED
+      - HANDED_OFF
+      title: InterviewStatus
+    InterviewView:
+      properties:
+        id:
+          type: string
+          format: uuid
+          title: Id
+        mode:
+          $ref: '#/components/schemas/InterviewMode'
+        status:
+          $ref: '#/components/schemas/InterviewStatus'
+        language:
+          $ref: '#/components/schemas/Language'
+        current_field:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Current Field
+        reply_key:
+          type: string
+          title: Reply Key
+        reply_text:
+          type: string
+          title: Reply Text
+        progress:
+          $ref: '#/components/schemas/Progress'
+        turns:
+          items:
+            $ref: '#/components/schemas/TurnView'
+          type: array
+          title: Turns
+        livekit:
+          anyOf:
+          - $ref: '#/components/schemas/LiveKitJoin'
+          - type: 'null'
+        recording:
+          type: boolean
+          title: Recording
+      type: object
+      required:
+      - id
+      - mode
+      - status
+      - language
+      - current_field
+      - reply_key
+      - reply_text
+      - progress
+      - turns
+      - livekit
+      - recording
+      title: InterviewView
+    KeyFactStatement:
+      properties:
+        proposal_no:
+          type: string
+          title: Proposal No
+        language:
+          $ref: '#/components/schemas/Language'
+        issued_at:
+          type: string
+          format: date-time
+          title: Issued At
+        valid_until:
+          type: string
+          format: date-time
+          title: Valid Until
+        lender_name:
+          type: string
+          title: Lender Name
+        borrower_name:
+          type: string
+          title: Borrower Name
+        coapplicant_name:
+          type: string
+          title: Coapplicant Name
+        terms:
+          $ref: '#/components/schemas/Terms'
+        schedule:
+          items:
+            $ref: '#/components/schemas/Instalment'
+          type: array
+          title: Schedule
+        cooling_off_days:
+          type: integer
+          title: Cooling Off Days
+        grievance:
+          $ref: '#/components/schemas/GrievanceContact'
+        simulated:
+          type: boolean
+          const: true
+          title: Simulated
+          default: true
+      type: object
+      required:
+      - proposal_no
+      - language
+      - issued_at
+      - valid_until
+      - lender_name
+      - borrower_name
+      - coapplicant_name
+      - terms
+      - schedule
+      - cooling_off_days
+      - grievance
+      title: KeyFactStatement
+      description: OFR-01.
+    KycCompleteRequest:
+      properties:
+        outcome:
+          type: string
+          enum:
+          - PASS
+          - FAIL
+          - DROPPED
+          title: Outcome
+        checklist:
+          additionalProperties:
+            type: boolean
+          propertyNames:
+            $ref: '#/components/schemas/ChecklistItem'
+          type: object
+          title: Checklist
+          default: {}
+        reason_codes:
+          items:
+            $ref: '#/components/schemas/KycReason'
+          type: array
+          minItems: 1
+          title: Reason Codes
+        notes:
+          anyOf:
+          - type: string
+            maxLength: 2000
+          - type: 'null'
+          title: Notes
+      additionalProperties: false
+      type: object
+      required:
+      - outcome
+      - reason_codes
+      title: KycCompleteRequest
+      description: A pass needs every checklist item to be true (KYC-09).
+    KycJoinView:
+      properties:
+        session_id:
+          type: string
+          format: uuid
+          title: Session Id
+        livekit:
+          $ref: '#/components/schemas/LiveKitJoin'
+        recording:
+          type: boolean
+          title: Recording
+      type: object
+      required:
+      - session_id
+      - livekit
+      - recording
+      title: KycJoinView
+    KycReadiness:
+      properties:
+        can_join:
+          type: boolean
+          title: Can Join
+        blocked_reason:
+          anyOf:
+          - type: string
+            enum:
+            - WAITING_FOR_OFFICER
+            - LOCATION_REVIEW
+            - LOCATION_NEEDED
+          - type: 'null'
+          title: Blocked Reason
+      type: object
+      required:
+      - can_join
+      - blocked_reason
+      title: KycReadiness
+    KycReason:
+      type: string
+      enum:
+      - CHECKLIST_COMPLETE
+      - CALL_DROPPED
+      - PROMPTING_OBSERVED
+      - IDENTITY_MISMATCH
+      - SUSPECTED_SPOOF
+      - LOCATION_NOT_ACCEPTABLE
+      - APPLICANT_REFUSED
+      - OTHER
+      title: KycReason
+    KycSessionView:
+      properties:
+        id:
+          type: string
+          format: uuid
+          title: Id
+        application_id:
+          type: string
+          format: uuid
+          title: Application Id
+        status:
+          $ref: '#/components/schemas/KycStatus'
+        officer_id:
+          type: string
+          format: uuid
+          title: Officer Id
+        officer_name:
+          type: string
+          title: Officer Name
+        questions:
+          items:
+            type: string
+          type: array
+          title: Questions
+        phrase:
+          type: string
+          title: Phrase
+        checklist_items:
+          items:
+            $ref: '#/components/schemas/ChecklistItem'
+          type: array
+          title: Checklist Items
+        applicant_joined:
+          type: boolean
+          title: Applicant Joined
+        location:
+          anyOf:
+          - $ref: '#/components/schemas/DeviceCheckRecord'
+          - type: 'null'
+        customer_photo:
+          anyOf:
+          - $ref: '#/components/schemas/CaseDocument'
+          - type: 'null'
+        pan_image:
+          anyOf:
+          - $ref: '#/components/schemas/CaseDocument'
+          - type: 'null'
+        face_match:
+          anyOf:
+          - $ref: '#/components/schemas/CheckView'
+          - type: 'null'
+        liveness:
+          anyOf:
+          - $ref: '#/components/schemas/CheckView'
+          - type: 'null'
+        recording:
+          $ref: '#/components/schemas/RecordingView'
+        livekit:
+          anyOf:
+          - $ref: '#/components/schemas/LiveKitJoin'
+          - type: 'null'
+        created_at:
+          type: string
+          format: date-time
+          title: Created At
+        ended_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Ended At
+      type: object
+      required:
+      - id
+      - application_id
+      - status
+      - officer_id
+      - officer_name
+      - questions
+      - phrase
+      - checklist_items
+      - applicant_joined
+      - location
+      - customer_photo
+      - pan_image
+      - face_match
+      - liveness
+      - recording
+      - livekit
+      - created_at
+      - ended_at
+      title: KycSessionView
+    KycStatus:
+      type: string
+      enum:
+      - IN_CALL
+      - PASSED
+      - FAILED
+      - DROPPED
+      title: KycStatus
+    Language:
+      type: string
+      enum:
+      - en-IN
+      - hi-IN
+      - mr-IN
+      title: Language
+    LanguageRequest:
+      properties:
+        language:
+          $ref: '#/components/schemas/Language'
+      additionalProperties: false
+      type: object
+      required:
+      - language
+      title: LanguageRequest
+    LedgerRetryView:
+      properties:
+        requeued:
+          type: integer
+          title: Requeued
+      type: object
+      required:
+      - requeued
+      title: LedgerRetryView
+    LinkExchangeRequest:
+      properties:
+        token:
+          type: string
+          maxLength: 200
+          minLength: 20
+          title: Token
+      additionalProperties: false
+      type: object
+      required:
+      - token
+      title: LinkExchangeRequest
+    LinkIssued:
+      properties:
+        url:
+          type: string
+          title: Url
+        expires_at:
+          type: string
+          format: date-time
+          title: Expires At
+      type: object
+      required:
+      - url
+      - expires_at
+      title: LinkIssued
+      description: Shown once. Only the token hash is stored (ENT-01).
+    LiveKitJoin:
+      properties:
+        url:
+          type: string
+          title: Url
+        token:
+          type: string
+          title: Token
+        room_name:
+          type: string
+          title: Room Name
+        simulated:
+          type: boolean
+          title: Simulated
+      type: object
+      required:
+      - url
+      - token
+      - room_name
+      - simulated
+      title: LiveKitJoin
+      description: '`simulated` means no LiveKit server is configured. The screen says so.'
+    LoanView:
+      properties:
+        disbursed_at:
+          type: string
+          format: date-time
+          title: Disbursed At
+        cooling_off_until:
+          type: string
+          format: date-time
+          title: Cooling Off Until
+        exited_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Exited At
+        exit_amount_paise:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Exit Amount Paise
+        exit_quote_paise:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Exit Quote Paise
+        simulated:
+          type: boolean
+          const: true
+          title: Simulated
+          default: true
+      type: object
+      required:
+      - disbursed_at
+      - cooling_off_until
+      - exited_at
+      - exit_amount_paise
+      - exit_quote_paise
+      title: LoanView
+    LoginRequest:
+      properties:
+        email:
+          type: string
+          maxLength: 200
+          title: Email
+        password:
+          type: string
+          maxLength: 200
+          title: Password
+      additionalProperties: false
+      type: object
+      required:
+      - email
+      - password
+      title: LoginRequest
+    MetricsView:
+      properties:
+        applications_by_state:
+          additionalProperties:
+            type: integer
+          type: object
+          title: Applications By State
+        outbox_by_status:
+          additionalProperties:
+            type: integer
+          type: object
+          title: Outbox By Status
+        interviews_by_mode:
+          additionalProperties:
+            type: integer
+          type: object
+          title: Interviews By Mode
+        decisions_by_outcome:
+          additionalProperties:
+            type: integer
+          type: object
+          title: Decisions By Outcome
+        health:
+          $ref: '#/components/schemas/HealthView'
+      type: object
+      required:
+      - applications_by_state
+      - outbox_by_status
+      - interviews_by_mode
+      - decisions_by_outcome
+      - health
+      title: MetricsView
+    NextStep:
+      type: string
+      enum:
+      - CONSENT
+      - INTERVIEW
+      - CONFIRM
+      - DOCUMENTS
+      - INVITE_COAPPLICANT
+      - COAPPLICANT_TASKS
+      - WAIT_COAPPLICANT
+      - WAIT_CHECKS
+      - WAIT_REVIEW
+      - KYC
+      - WAIT_AUDIT
+      - OFFER
+      - LOAN
+      - CLOSED
+      title: NextStep
+    OfferView:
+      properties:
+        kfs:
+          $ref: '#/components/schemas/KeyFactStatement'
+        explanation:
+          items:
+            $ref: '#/components/schemas/ReasonView'
+          type: array
+          title: Explanation
+        acknowledged_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Acknowledged At
+        accepted_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Accepted At
+        loan:
+          anyOf:
+          - $ref: '#/components/schemas/LoanView'
+          - type: 'null'
+      type: object
+      required:
+      - kfs
+      - explanation
+      - acknowledged_at
+      - accepted_at
+      - loan
+      title: OfferView
+    Ok:
+      properties:
+        ok:
+          type: boolean
+          const: true
+          title: Ok
+          default: true
+      type: object
+      title: Ok
+    OutboxStatus:
+      type: string
+      enum:
+      - PENDING
+      - ANCHORED
+      - FAILED
+      title: OutboxStatus
+    PersonRole:
+      type: string
+      enum:
+      - APPLICANT
+      - COAPPLICANT
+      title: PersonRole
+    PersonView:
+      properties:
+        role:
+          $ref: '#/components/schemas/PersonRole'
+        full_name:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Full Name
+        contact:
+          anyOf:
+          - $ref: '#/components/schemas/ContactView'
+          - type: 'null'
+      type: object
+      required:
+      - role
+      - full_name
+      - contact
+      title: PersonView
+    ProductCode:
+      type: string
+      enum:
+      - EDUCATION
+      title: ProductCode
+    Progress:
+      properties:
+        completed:
+          type: integer
+          title: Completed
+        total:
+          type: integer
+          title: Total
+      type: object
+      required:
+      - completed
+      - total
+      title: Progress
+    Purpose:
+      type: string
+      enum:
+      - DATA_PROCESSING
+      - AI_INTERVIEW
+      - VIDEO_RECORDING
+      - LOCATION
+      - FACE_CHECK
+      - BUREAU_CHECK
+      - ACCOUNT_AGGREGATOR
+      title: Purpose
+    QueueItem:
+      properties:
+        id:
+          type: string
+          format: uuid
+          title: Id
+        public_ref:
+          type: string
+          title: Public Ref
+        state:
+          $ref: '#/components/schemas/State'
+        language:
+          $ref: '#/components/schemas/Language'
+        applicant_name:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Applicant Name
+        waiting_since:
+          type: string
+          format: date-time
+          title: Waiting Since
+        flags:
+          items:
+            $ref: '#/components/schemas/Flag'
+          type: array
+          title: Flags
+        claimed_by:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Claimed By
+        claimed_by_me:
+          type: boolean
+          title: Claimed By Me
+      type: object
+      required:
+      - id
+      - public_ref
+      - state
+      - language
+      - applicant_name
+      - waiting_since
+      - flags
+      - claimed_by
+      - claimed_by_me
+      title: QueueItem
+    QueueType:
+      type: string
+      enum:
+      - CREDIT_REVIEW
+      - KYC
+      - KYC_RETURNED
+      - HUMAN_REQUEST
+      - AUDIT
+      title: QueueType
+    QueueView:
+      properties:
+        type:
+          $ref: '#/components/schemas/QueueType'
+        items:
+          items:
+            $ref: '#/components/schemas/QueueItem'
+          type: array
+          title: Items
+      type: object
+      required:
+      - type
+      - items
+      title: QueueView
+    ReasonView:
+      properties:
+        code:
+          type: string
+          title: Code
+        message:
+          type: string
+          title: Message
+      type: object
+      required:
+      - code
+      - message
+      title: ReasonView
+      description: A reason code with its plain-language text in the reader's language (DEC-05).
+    RecordingView:
+      properties:
+        status:
+          type: string
+          enum:
+          - NOT_RECORDED
+          - IN_PROGRESS
+          - STORED
+          title: Status
+        sha256:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Sha256
+        simulated:
+          type: boolean
+          title: Simulated
+      type: object
+      required:
+      - status
+      - sha256
+      - simulated
+      title: RecordingView
+    ReplaceLinkRequest:
+      properties:
+        role:
+          $ref: '#/components/schemas/PersonRole'
+      additionalProperties: false
+      type: object
+      required:
+      - role
+      title: ReplaceLinkRequest
+    RequiredDocumentView:
+      properties:
+        type:
+          $ref: '#/components/schemas/DocumentType'
+        accepted:
+          type: boolean
+          title: Accepted
+      type: object
+      required:
+      - type
+      - accepted
+      title: RequiredDocumentView
+    RevealRequest:
+      properties:
+        person_role:
+          $ref: '#/components/schemas/PersonRole'
+        field:
+          type: string
+          enum:
+          - PHONE
+          - EMAIL
+          - PAN
+          title: Field
+        reason:
+          type: string
+          maxLength: 300
+          minLength: 5
+          title: Reason
+      additionalProperties: false
+      type: object
+      required:
+      - person_role
+      - field
+      - reason
+      title: RevealRequest
+    RevealView:
+      properties:
+        value:
+          type: string
+          title: Value
+      type: object
+      required:
+      - value
+      title: RevealView
+    ReviewType:
+      type: string
+      enum:
+      - CREDIT
+      - KYC
+      - AUDIT
+      title: ReviewType
+    ReviewView:
+      properties:
+        id:
+          type: string
+          format: uuid
+          title: Id
+        type:
+          $ref: '#/components/schemas/ReviewType'
+        reviewer_name:
+          type: string
+          title: Reviewer Name
+        outcome:
+          type: string
+          title: Outcome
+        reason_codes:
+          items:
+            type: string
+          type: array
+          title: Reason Codes
+        checklist:
+          additionalProperties:
+            type: boolean
+          type: object
+          title: Checklist
+        notes:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Notes
+        created_at:
+          type: string
+          format: date-time
+          title: Created At
+      type: object
+      required:
+      - id
+      - type
+      - reviewer_name
+      - outcome
+      - reason_codes
+      - checklist
+      - notes
+      - created_at
+      title: ReviewView
+    ScenarioView:
+      properties:
+        id:
+          type: string
+          title: Id
+        label:
+          type: string
+          title: Label
+      type: object
+      required:
+      - id
+      - label
+      title: ScenarioView
+    SessionInfo:
+      properties:
+        role:
+          $ref: '#/components/schemas/PersonRole'
+        next_path:
+          type: string
+          title: Next Path
+      type: object
+      required:
+      - role
+      - next_path
+      title: SessionInfo
+    SessionType:
+      type: string
+      enum:
+      - INTERVIEW
+      - KYC
+      title: SessionType
+    SignedUrl:
+      properties:
+        url:
+          type: string
+          title: Url
+        expires_at:
+          type: string
+          format: date-time
+          title: Expires At
+      type: object
+      required:
+      - url
+      - expires_at
+      title: SignedUrl
+    Speaker:
+      type: string
+      enum:
+      - AGENT
+      - APPLICANT
+      title: Speaker
+    StaffMe:
+      properties:
+        id:
+          type: string
+          format: uuid
+          title: Id
+        email:
+          type: string
+          title: Email
+        display_name:
+          type: string
+          title: Display Name
+        role:
+          $ref: '#/components/schemas/StaffRole'
+      type: object
+      required:
+      - id
+      - email
+      - display_name
+      - role
+      title: StaffMe
+    StaffRole:
+      type: string
+      enum:
+      - OFFICER
+      - AUDITOR
+      - ADMIN
+      title: StaffRole
+    State:
+      type: string
+      enum:
+      - CREATED
+      - CONSENTED
+      - INTERVIEWING
+      - CONFIRMING
+      - DOCUMENTS
+      - COAPPLICANT_PENDING
+      - CHECKING
+      - CREDIT_REVIEW
+      - KYC_QUEUED
+      - KYC_IN_CALL
+      - AUDIT_QUEUED
+      - OFFERED
+      - ACCEPTED
+      - DISBURSED_SIMULATED
+      - DECLINED
+      - WITHDRAWN
+      - EXPIRED
+      - COOLING_OFF_EXITED
+      - ACTIVE
+      title: State
+    Terms:
+      properties:
+        requested_amount_paise:
+          type: integer
+          title: Requested Amount Paise
+        capacity_paise:
+          type: integer
+          title: Capacity Paise
+        offer_amount_paise:
+          type: integer
+          title: Offer Amount Paise
+        annual_rate_bps:
+          type: integer
+          title: Annual Rate Bps
+        tenure_months:
+          type: integer
+          title: Tenure Months
+        emi_paise:
+          type: integer
+          title: Emi Paise
+        final_instalment_paise:
+          type: integer
+          title: Final Instalment Paise
+        total_interest_paise:
+          type: integer
+          title: Total Interest Paise
+        total_payable_paise:
+          type: integer
+          title: Total Payable Paise
+        processing_fee_paise:
+          type: integer
+          title: Processing Fee Paise
+        fee_tax_paise:
+          type: integer
+          title: Fee Tax Paise
+        net_disbursed_paise:
+          type: integer
+          title: Net Disbursed Paise
+        apr_bps:
+          type: integer
+          title: Apr Bps
+      type: object
+      required:
+      - requested_amount_paise
+      - capacity_paise
+      - offer_amount_paise
+      - annual_rate_bps
+      - tenure_months
+      - emi_paise
+      - final_instalment_paise
+      - total_interest_paise
+      - total_payable_paise
+      - processing_fee_paise
+      - fee_tax_paise
+      - net_disbursed_paise
+      - apr_bps
+      title: Terms
+    TimelineEvent:
+      properties:
+        seq:
+          type: integer
+          title: Seq
+        event_type:
+          $ref: '#/components/schemas/AuditEventType'
+        actor_type:
+          $ref: '#/components/schemas/ActorType'
+        payload:
+          additionalProperties: true
+          type: object
+          title: Payload
+        occurred_at:
+          type: string
+          format: date-time
+          title: Occurred At
+        ledger_status:
+          anyOf:
+          - $ref: '#/components/schemas/OutboxStatus'
+          - type: 'null'
+      type: object
+      required:
+      - seq
+      - event_type
+      - actor_type
+      - payload
+      - occurred_at
+      - ledger_status
+      title: TimelineEvent
+    TurnRequest:
+      properties:
+        client_turn_id:
+          type: string
+          maxLength: 100
+          minLength: 1
+          title: Client Turn Id
+        text:
+          type: string
+          maxLength: 2000
+          minLength: 1
+          title: Text
+        language:
+          $ref: '#/components/schemas/Language'
+      additionalProperties: false
+      type: object
+      required:
+      - client_turn_id
+      - text
+      - language
+      title: TurnRequest
+    TurnResponse:
+      properties:
+        reply_key:
+          type: string
+          title: Reply Key
+        reply_text:
+          type: string
+          title: Reply Text
+        reply_language:
+          $ref: '#/components/schemas/Language'
+        accepted_fields:
+          items:
+            type: string
+          type: array
+          title: Accepted Fields
+        needs_clarification:
+          items:
+            type: string
+          type: array
+          title: Needs Clarification
+        progress:
+          $ref: '#/components/schemas/Progress'
+        done:
+          type: boolean
+          title: Done
+        handoff:
+          type: boolean
+          title: Handoff
+      type: object
+      required:
+      - reply_key
+      - reply_text
+      - reply_language
+      - accepted_fields
+      - needs_clarification
+      - progress
+      - done
+      - handoff
+      title: TurnResponse
+      description: SDD 7.2.
+    TurnView:
+      properties:
+        id:
+          type: string
+          format: uuid
+          title: Id
+        seq:
+          type: integer
+          title: Seq
+        speaker:
+          $ref: '#/components/schemas/Speaker'
+        text:
+          type: string
+          title: Text
+        language:
+          $ref: '#/components/schemas/Language'
+        started_at:
+          type: string
+          format: date-time
+          title: Started At
+      type: object
+      required:
+      - id
+      - seq
+      - speaker
+      - text
+      - language
+      - started_at
+      title: TurnView

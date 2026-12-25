@@ -28,7 +28,9 @@ def _purge_files(db: Session, providers: Providers) -> int:
     """Delete the file first. If the job stops halfway, the next run finds the row again."""
     cutoff, count = now() - FILES_KEPT, 0
     for row in db.scalars(
-        select(m.Document).where(m.Document.created_at < cutoff, m.Document.storage_key.is_not(None))
+        select(m.Document).where(
+            m.Document.created_at < cutoff, m.Document.storage_key.is_not(None)
+        )
     ):
         providers.storage.delete(str(row.storage_key))
         row.storage_key = None

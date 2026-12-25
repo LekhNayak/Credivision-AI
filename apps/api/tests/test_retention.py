@@ -18,9 +18,7 @@ def _filled(staff, db, providers) -> m.Application:
     client: Client = open_link(created["link"]["url"])
     consent(client)
     client.put("/me/contact", json=CONTACT)
-    client.post(
-        "/me/device-checks", json={"session_type": "INTERVIEW", "lat": 19.0, "lng": 72.9}
-    )
+    client.post("/me/device-checks", json={"session_type": "INTERVIEW", "lat": 19.0, "lng": 72.9})
     application = db.scalars(select(m.Application)).one()
     person = db.scalars(select(m.Person)).one()
     person.full_name = "Asha Rao"

@@ -5,11 +5,12 @@ Each job polls PostgreSQL for due work. A job is never lost, because the databas
 
 import asyncio
 import logging
-from collections.abc import Awaitable, Callable
+from collections.abc import Callable
 from typing import Any
 
 from arq import cron
 from arq.connections import RedisSettings
+from arq.typing import WorkerCoroutine
 from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
@@ -26,12 +27,12 @@ log = logging.getLogger(__name__)
 EVERY_2_SECONDS = set(range(0, 60, 2))
 
 
-def _job(name: str, work: Callable[[Session], object]) -> Callable[..., Awaitable[None]]:
+def _job(name: str, work: Callable[[Session], object]) -> WorkerCoroutine:
     def run() -> None:
         with session_factory().begin() as db:
             work(db)
 
-    async def job(ctx: dict[Any, Any]) -> None:
+    async def job(ctx: dict[Any, Any], *args: Any, **kwargs: Any) -> None:
         try:
             await asyncio.to_thread(run)
         except Exception:

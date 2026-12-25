@@ -1,0 +1,112 @@
+openapi: 3.1.0
+info:
+  title: Credivision ledger service
+  version: 1.0.0
+  description: >
+    Internal only (LED-01). It has no public port. It uses the Fabric Gateway client, because that
+    client has no Python version. Nothing personal ever reaches this service.
+security:
+  - serviceToken: []
+paths:
+  /anchors:
+    post:
+      operationId: submitAnchor
+      summary: Submit a record and wait for commit status
+      description: Repeating identical content succeeds and returns the first transaction.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/LedgerRecord'}
+      responses:
+        '201':
+          description: Committed with endorsement from both organisations
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/AnchorReceipt'}
+        '400': {$ref: '#/components/responses/Error'}
+        '401': {$ref: '#/components/responses/Error'}
+        '409':
+          description: This event ID is already anchored with different content
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+        '503': {$ref: '#/components/responses/Error'}
+  /anchors/{eventId}:
+    get:
+      operationId: getAnchor
+      summary: Read a record
+      parameters:
+        - {name: eventId, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '200':
+          description: The stored record
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/LedgerRecord'}
+        '401': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+        '503': {$ref: '#/components/responses/Error'}
+  /health:
+    get:
+      operationId: getHealth
+      summary: Gateway and channel status
+      security: []
+      responses:
+        '200':
+          description: The gateway and channel answer
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Health'}
+        '503':
+          description: The gateway or channel does not answer
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Health'}
+components:
+  securitySchemes:
+    serviceToken: {type: http, scheme: bearer, description: LEDGER_SERVICE_TOKEN}
+  responses:
+    Error:
+      description: Problem
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Error'}
+  schemas:
+    LedgerRecord:
+      type: object
+      additionalProperties: false
+      required: [eventId, appRef, seq, eventType, eventHash, prevHash, occurredAt, schemaVersion]
+      properties:
+        eventId: {type: string, format: uuid}
+        appRef: {type: string, pattern: '^[0-9a-f]{64}$', description: HMAC-SHA256 of application_id}
+        seq: {type: integer, minimum: 1}
+        eventType: {type: string}
+        eventHash: {type: string, pattern: '^[0-9a-f]{64}$'}
+        prevHash: {type: string, pattern: '^[0-9a-f]{64}$'}
+        occurredAt: {type: string, format: date-time}
+        schemaVersion: {type: integer, const: 1}
+    AnchorReceipt:
+      type: object
+      additionalProperties: false
+      required: [txId, existing]
+      properties:
+        txId: {type: string, description: Empty when `existing` is true and the first ID is unknown}
+        existing: {type: boolean, description: True when the record was already on the ledger}
+    Health:
+      type: object
+      required: [ok, gateway, channel]
+      properties:
+        ok: {type: boolean}
+        gateway: {type: boolean}
+        channel: {type: string}
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message]
+          properties:
+            code: {type: string}
+            message: {type: string}
