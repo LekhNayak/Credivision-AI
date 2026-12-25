@@ -4,10 +4,10 @@ from fastapi import APIRouter, Response
 
 from app.core.auth import ApplicantMe
 from app.core.db import Db
-from app.core.errors import not_implemented
 from app.core.idempotency import Idem
-from app.core.schemas import OfferView
+from app.core.schemas import KeyFactStatement, OfferView
 from app.offers import service
+from app.offers.pdf import kfs_pdf
 
 router = APIRouter(prefix="/me", tags=["offer"])
 
@@ -23,8 +23,15 @@ def get_offer(me: ApplicantMe, db: Db) -> OfferView:
     responses={200: {"content": {"application/pdf": {}}, "description": "Demo KFS"}},
 )
 def get_kfs_pdf(me: ApplicantMe, db: Db) -> Response:
-    service.my_offer(db, me.application)
-    raise not_implemented("T1-C")
+    offer = service.my_offer(db, me.application)
+    return Response(
+        kfs_pdf(KeyFactStatement.model_validate(offer.kfs_json), me.application.language),
+        media_type="application/pdf",
+        headers={
+            "Content-Disposition": f'attachment; filename="{offer.proposal_no}.pdf"',
+            "Cache-Control": "no-store",
+        },
+    )
 
 
 @router.post("/offer/acknowledge")
