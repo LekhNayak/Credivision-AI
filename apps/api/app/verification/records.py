@@ -38,7 +38,7 @@ def record_check(
     application: Application,
     kind: CheckType,
     role: PersonRole,
-    provider: object,
+    provider: object | None,  # None for our own comparison
     status: CheckStatus,
     result: dict[str, Any],
 ) -> None:
@@ -47,7 +47,7 @@ def record_check(
         application_id=application.id,
         type=kind,
         subject_role=role,
-        provider=type(provider).__name__,
+        provider=type(provider).__name__ if provider else "rules",
         status=status,
         result_json=result,
     )
