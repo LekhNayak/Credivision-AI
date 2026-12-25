@@ -2,6 +2,7 @@ import { defineConfig, devices } from "@playwright/test";
 
 export default defineConfig({
   testDir: "e2e",
+  testIgnore: "applicant*", // these mock the API and start their own server: pnpm e2e:applicant
   fullyParallel: true,
   workers: 2,
   reporter: [["list"]],
