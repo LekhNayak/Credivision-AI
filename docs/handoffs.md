@@ -65,3 +65,28 @@ Claude and Sarvam are out. Groq and Gnani are in. Use `app/providers/groq.py` fo
 - For KYC captures, reuse `app.verification.files.clean_file`, `app.verification.faces.match_faces` and `check_liveness`.
 
 **T2:** the generator in `docs/progress/T1-D.md` makes the files for the journeys. Stored copies have no embedded facts, so always upload the original generated file.
+
+## Applicant web (T1-A) → T0, T1-B, T1-F, T2
+
+**What the API doesn't provide.** The screens work around each of these, so none blocks the merge.
+
+| Missing | What the applicant sees today | Possible change |
+|---|---|---|
+| Whether the interview location was already read | The browser tab remembers it. A new device or tab asks again | A date on `ApplicationView` |
+| Whether the last officer call was dropped | "A new call is needed" shows until the page is reloaded, then the normal waiting screen | `DROPPED` in `KycReadiness.blocked_reason` |
+| Why the KYC location failed | After a reload the page can't tell "outside India" from "no location". The advice after a new attempt is exact | Two blocked reasons |
+| The co-applicant's language | Kept in that browser only, because `PUT /me/language` is for applicants | Allow both roles |
+| Captions in the officer's call | None. `lk.transcription` exists only in interview rooms | Outside v1, unless the owner wants it |
+
+**T1-B**
+- "Talk to a person" sends a normal turn with fixed words from `interview.personWords`. All three were checked against `phrases.intent`. In a video call it goes through the same `POST /me/interviews/{id}/turns`.
+- After a language switch in a video call, the page leaves the room and joins again with a new token. The worker's `participant_connected` handler then greets in the new language.
+- Chat is offered when `cv_status` is `unavailable`, when the agent leaves, when the room is lost, or 10 s after joining without any `cv_status`.
+
+**T1-F**
+- `POST /me/kyc/join` is called after the location check and the camera preview, once `kyc.can_join` is true. Without `simulated`, the page joins with camera and microphone.
+- The page never rejoins a call that was cut. If the officer doesn't end the session as `DROPPED`, the applicant stays on "The call has ended".
+- An applicant who refused `VIDEO_RECORDING` still reaches the officer's call. `recording: false` hides the recording indicator.
+- `messages/messages.d.ts` makes unknown text keys a compile error in the whole web app.
+
+**T2.** `e2e/applicant-mock.ts` is a typed stand-in for the API. `e2e/applicant.config.ts` starts its own server on port 3110.
