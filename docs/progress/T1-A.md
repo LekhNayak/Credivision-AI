@@ -7,13 +7,14 @@ Branch `phase-4-applicant-web`, 2026-12-26. Results are copied from real runs on
 | Area | IDs |
 |---|---|
 | Entry and consent | ENT-02, ENT-03, ENT-04, CON-01 to CON-05, LOC-01, LOC-02, COA-01 |
-| Interview screens | INT-01, INT-07, INT-09, INT-13, INT-14, VOI-05, VOI-06, VOI-08, VOI-09 |
+| Interview screens | INT-07, INT-09, INT-13, INT-14, VOI-05, VOI-06, VOI-08, VOI-09 |
 | Confirmation and documents | CNF-01 to CNF-03, DOC-01, DOC-04, FAC-05, FAC-06, SC-08 |
 | KYC, applicant side | KYC-02, KYC-08 |
 | Offer | OFR-01, OFR-02, OFR-03, OFR-08, OFR-09. The PDF link is there, and T1-C tests the PDF |
 | Interface | UX-01 to UX-08, THM-01, THM-02, MOC-01, D-12 in the forms |
 
 These are the web side only. The server side of each requirement belongs to the other cards.
+The interview screens also say that the applicant talks to an AI and can ask for a person (INT-01), but no test here names that.
 
 ## Commands and results
 
