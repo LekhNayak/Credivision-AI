@@ -126,3 +126,7 @@ The owner replaced Claude with Groq (Qwen or GPT-OSS 120B) and Sarvam with Gnani
 4. **The KFS PDF** uses the applicant's current language.
 5. **The loan row** is created when the worker simulates disbursal, about two seconds after acceptance.
 6. **Withdrawing `DATA_PROCESSING` after acceptance** ends the consent. The simulated loan stays on record, because section 3.1 allows withdrawal only before `ACCEPTED`.
+
+## SC-13: Turborepo for local development (OWNER-APPROVED, 2026-12-26)
+
+The owner asked for one command that starts every local service on its own port, with switchable logs. Turborepo is added for local development only. Nothing about deployment, ports or the directory layout changes. The full request and the plan are in `docs/tasks/turborepo.md`. It starts after Phases 1 to 6 are merged and before Phase 7.
