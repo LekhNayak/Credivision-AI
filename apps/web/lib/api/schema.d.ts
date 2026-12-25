@@ -1967,6 +1967,12 @@ export interface components {
             /** Accepted */
             accepted: boolean;
         };
+        /**
+         * RevealReason
+         * @description Why an officer looked at a masked value (OFF-07). Codes, so no personal text is logged.
+         * @enum {string}
+         */
+        RevealReason: "CONTACT_APPLICANT" | "VERIFY_IDENTITY" | "RESOLVE_MISMATCH" | "APPLICANT_REQUEST";
         /** RevealRequest */
         RevealRequest: {
             person_role: components["schemas"]["PersonRole"];
@@ -1975,8 +1981,7 @@ export interface components {
              * @enum {string}
              */
             field: "PHONE" | "EMAIL" | "PAN";
-            /** Reason */
-            reason: string;
+            reason: components["schemas"]["RevealReason"];
         };
         /** RevealView */
         RevealView: {

@@ -11,7 +11,13 @@ from uuid import UUID
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
 from app.core import enums as e
-from app.core.reasons import AuditReason, ChecklistItem, CreditReason, KycReason
+from app.core.reasons import (
+    AuditReason,
+    ChecklistItem,
+    CreditReason,
+    KycReason,
+    RevealReason,
+)
 
 
 class Body(BaseModel):
@@ -580,7 +586,7 @@ class CreditReviewRequest(Body):
 class RevealRequest(Body):
     person_role: e.PersonRole
     field: Literal["PHONE", "EMAIL", "PAN"]
-    reason: Annotated[str, StringConstraints(strip_whitespace=True, min_length=5, max_length=300)]
+    reason: RevealReason
 
 
 class RevealView(View):

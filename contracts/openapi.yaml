@@ -4544,6 +4544,15 @@ components:
       - type
       - accepted
       title: RequiredDocumentView
+    RevealReason:
+      type: string
+      enum:
+      - CONTACT_APPLICANT
+      - VERIFY_IDENTITY
+      - RESOLVE_MISMATCH
+      - APPLICANT_REQUEST
+      title: RevealReason
+      description: Why an officer looked at a masked value (OFF-07). Codes, so no personal text is logged.
     RevealRequest:
       properties:
         person_role:
@@ -4556,10 +4565,7 @@ components:
           - PAN
           title: Field
         reason:
-          type: string
-          maxLength: 300
-          minLength: 5
-          title: Reason
+          $ref: '#/components/schemas/RevealReason'
       additionalProperties: false
       type: object
       required:

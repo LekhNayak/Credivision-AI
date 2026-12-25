@@ -130,3 +130,7 @@ The owner replaced Claude with Groq (Qwen or GPT-OSS 120B) and Sarvam with Gnani
 ## SC-13: Turborepo for local development (OWNER-APPROVED, 2026-12-26)
 
 The owner asked for one command that starts every local service on its own port, with switchable logs. Turborepo is added for local development only. Nothing about deployment, ports or the directory layout changes. The full request and the plan are in `docs/tasks/turborepo.md`. It starts after Phases 1 to 6 are merged and before Phase 7.
+
+## SC-14: Reveal reasons are codes (AGENT-APPROVED)
+
+OFF-07 asks for a reason and an audit event when an officer reveals a masked value. The contract took free text. Section 14.3 says audit payloads hold references and codes only, and free text could carry personal data into a permanent record. `POST /staff/applications/{id}/reveal` now takes `CONTACT_APPLICANT`, `VERIFY_IDENTITY`, `RESOLVE_MISMATCH` or `APPLICANT_REQUEST`. Affects: T1-F.

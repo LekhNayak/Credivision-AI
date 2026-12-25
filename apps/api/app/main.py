@@ -6,16 +6,14 @@ from fastapi import APIRouter, FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from fastapi.routing import APIRoute
-from sqlalchemy import text
 from sqlalchemy.orm.exc import StaleDataError
 from starlette.exceptions import HTTPException
 
 from app.audit.router import router as audit_router
 from app.core.config import get_settings
-from app.core.db import engine
 from app.core.errors import ApiError, conflict
+from app.core.health import check_health
 from app.core.logs import RequestLog, setup_logging
-from app.core.redis import redis_client
 from app.core.schemas import ErrorResponse, HealthView, Ok
 from app.entry.public_router import router as public_router
 from app.entry.router import router as entry_router
@@ -127,17 +125,3 @@ def health_live() -> Ok:
 def health_ready() -> JSONResponse:
     view = check_health()
     return JSONResponse(view.model_dump(), 200 if view.status == "ok" else 503)
-
-
-def check_health() -> HealthView:
-    checks = {"database": False, "redis": False}
-    try:
-        with engine().connect() as conn:
-            checks["database"] = conn.execute(text("SELECT 1")).scalar_one() == 1
-    except Exception:
-        log.warning("database health check failed")
-    try:
-        checks["redis"] = bool(redis_client().ping())
-    except Exception:
-        log.warning("redis health check failed")
-    return HealthView(status="ok" if all(checks.values()) else "degraded", checks=checks)

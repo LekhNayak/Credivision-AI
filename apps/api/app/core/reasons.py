@@ -35,6 +35,15 @@ class AuditReason(StrEnum):
     OTHER = "OTHER"
 
 
+class RevealReason(StrEnum):
+    """Why an officer looked at a masked value (OFF-07). Codes, so no personal text is logged."""
+
+    CONTACT_APPLICANT = "CONTACT_APPLICANT"
+    VERIFY_IDENTITY = "VERIFY_IDENTITY"
+    RESOLVE_MISMATCH = "RESOLVE_MISMATCH"
+    APPLICANT_REQUEST = "APPLICANT_REQUEST"
+
+
 class ChecklistItem(StrEnum):
     FACE_VISIBLE = "FACE_VISIBLE"
     LIVE_INTERACTION = "LIVE_INTERACTION"

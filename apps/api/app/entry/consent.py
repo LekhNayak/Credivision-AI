@@ -137,14 +137,17 @@ def record_consents(
 
 def _stop_recordings(db: Session, application_id: uuid.UUID, providers: Providers) -> None:
     """Stop at once. A LiveKit problem is logged and never blocks the withdrawal."""
-    for table in (InterviewSession, KycSession):
-        for row in db.scalars(select(table).where(table.application_id == application_id)):
-            try:
-                recordings.stop(db, row, providers)
-            except Exception as error:
-                log.warning(
-                    "recording not stopped", extra={"data": {"error": type(error).__name__}}
-                )
+    calls: list[recordings.Recorded] = [
+        *db.scalars(
+            select(InterviewSession).where(InterviewSession.application_id == application_id)
+        ),
+        *db.scalars(select(KycSession).where(KycSession.application_id == application_id)),
+    ]
+    for call in calls:
+        try:
+            recordings.stop(db, call, providers)
+        except Exception as error:
+            log.warning("recording not stopped", extra={"data": {"error": type(error).__name__}})
 
 
 def withdraw_consent(
