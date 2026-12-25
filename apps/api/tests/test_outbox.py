@@ -119,7 +119,9 @@ def test_LED_03_waits_grow_exponentially_with_jitter(db, providers, ledger):
     for attempt, seen in waits.items():
         longest = outbox.FIRST_WAIT_SECONDS * 2 ** (attempt - 1)
         assert all(longest / 2 - 1 <= wait <= longest for wait in seen), (attempt, seen)
-    assert len(waits[MAX_ATTEMPTS - 1]) > 1, "every wait is the same, so there is no jitter"
+    # Whole seconds, because the time each test step takes also differs a little.
+    last = {round(wait) for wait in waits[MAX_ATTEMPTS - 1]}
+    assert len(last) > 1, "every wait is the same, so there is no jitter"
 
 
 def make_due_only(db, event_id: uuid.UUID) -> None:

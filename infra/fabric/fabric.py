@@ -21,7 +21,7 @@ SAMPLES_COMMIT = "5789681b4f4d24e58fa40f19a69f5496892374b6"
 CHANNEL, CHAINCODE = "credichannel", "credivision-anchor"
 POLICY = "AND('Org1MSP.peer','Org2MSP.peer')"  # LED-02
 
-# Every container, volume and network of this project carries this name, and `down` uses nothing else.
+# Every container, volume and network of this project carries this name, so `down` can find them.
 PROJECT = "credivision-fabric"
 CONTAINERS = 6  # one orderer, two peers, three certificate authorities
 
@@ -88,8 +88,15 @@ def prepare() -> None:
         run("git", "init", "--quiet", str(SAMPLES))
         run(*git, "config", "core.autocrlf", "false")  # the scripts must keep LF line endings
         run(*git, "sparse-checkout", "set", "test-network")
-        run(*git, "fetch", "--quiet", "--depth=1", "--filter=blob:none",
-            f"{GITHUB}/hyperledger/fabric-samples", SAMPLES_COMMIT)  # fmt: skip
+        run(
+            *git,
+            "fetch",
+            "--quiet",
+            "--depth=1",
+            "--filter=blob:none",
+            f"{GITHUB}/hyperledger/fabric-samples",
+            SAMPLES_COMMIT,
+        )
         run(*git, "checkout", "--quiet", "--force", "FETCH_HEAD")
         for url, digest in DOWNLOADS[target].items():
             download(url, digest)
@@ -105,7 +112,7 @@ def prepare() -> None:
 def download(url: str, digest: str) -> None:
     print(f"Downloading {url.rsplit('/', 1)[1]}", flush=True)
     file = SAMPLES / "download.part"
-    with urllib.request.urlopen(url, timeout=60) as response, file.open("wb") as out:  # noqa: S310
+    with urllib.request.urlopen(url, timeout=60) as response, file.open("wb") as out:
         shutil.copyfileobj(response, out)
     with file.open("rb") as stored:
         if hashlib.file_digest(stored, "sha256").hexdigest() != digest:
@@ -162,19 +169,21 @@ def network(arguments: str) -> None:
         sys.exit(f"Failed: network.sh {arguments}")
 
 
+def ids(listing: str, *filters: str) -> list[str]:
+    options = [part for one in filters for part in ("--filter", one)]
+    return run(*listing.split(), "--quiet", *options).split()
+
+
 def mine(kind: str) -> list[str]:
-    everything = ["--all"] if kind == "container" else []
-    label = f"label=com.docker.compose.project={PROJECT}"
-    return run("docker", kind, "ls", "--quiet", *everything, "--filter", label).split()
+    everything = " --all" if kind == "container" else ""
+    return ids(f"docker {kind} ls{everything}", f"label=com.docker.compose.project={PROJECT}")
 
 
 def up() -> None:
     prepare()
-    others = run("docker", "ps", "--all", "--filter", "label=service=hyperledger-fabric",
-                 "--format", '{{.Label "com.docker.compose.project"}}')  # fmt: skip
-    if set(others.split()) - {PROJECT}:
-        sys.exit("Another Fabric test network exists on this machine. Remove it first.")
     containers = mine("container")
+    if set(ids("docker ps --all", "label=service=hyperledger-fabric")) - set(containers):
+        sys.exit("Another Fabric test network exists on this machine. Remove it first.")
     if CHANNEL_READY.exists() and len(containers) == CONTAINERS:
         run("docker", "start", *containers)
         print("The network already exists. Its containers are running.")
@@ -193,30 +202,54 @@ def deploy() -> None:
     copy = SAMPLES / CHAINCODE
     shutil.rmtree(copy, ignore_errors=True)
     shutil.copytree(SOURCE, copy, ignore=shutil.ignore_patterns("*_test.go", "vendor"))
-    network(f'deployCC -c {CHANNEL} -ccn {CHAINCODE} -ccp ../{CHAINCODE} -ccl go -ccep "$POLICY"')
+    before = build_leftovers()
+    try:
+        network(
+            f'deployCC -c {CHANNEL} -ccn {CHAINCODE} -ccp ../{CHAINCODE} -ccl go -ccep "$POLICY"'
+        )
+    finally:
+        if new := build_leftovers() - before:
+            run("docker", "rm", *new)
+
+
+def build_leftovers() -> set[str]:
+    """Each peer's chaincode build leaves containers that never ran. They carry no project name."""
+    label = "label=org.hyperledger.fabric.chaincode.type"
+    return set(ids("docker ps --all", "status=created", label))
 
 
 def down() -> None:
     """Remove only what this project created. `network.sh down` would match any Fabric container."""
-    chaincode = run("docker", "ps", "--all", "--quiet", "--filter",
-                    rf"name=^dev-peer0\.org[12]\.example\.com-{CHAINCODE}_").split()  # fmt: skip
+    started = rf"name=^dev-peer0\.org[12]\.example\.com-{CHAINCODE}_"
+    chaincode = ids("docker ps --all", started)
     if containers := [*chaincode, *mine("container")]:
         run("docker", "rm", "--force", "--volumes", *containers)
     for kind in ("volume", "network"):
         if names := mine(kind):
             run("docker", kind, "rm", *names)
-    if images := run("docker", "images", "--quiet", "--filter",
-                     f"reference=dev-peer0.org*.example.com-{CHAINCODE}_*").split():  # fmt: skip
-        run("docker", "rmi", "--force", *sorted(set(images)))
-    if NETWORK.exists() and run("docker", "images", "--quiet", f"hyperledger/fabric-ca:{FABRIC_CA}"):
+    built = f"reference=dev-peer0.org*.example.com-{CHAINCODE}_*"
+    if images := set(ids("docker images", built)):
+        run("docker", "rmi", "--force", *images)
+    if NETWORK.exists() and ids("docker images", f"reference=hyperledger/fabric-ca:{FABRIC_CA}"):
         # In a container, because on Linux the certificate authorities write files as root.
         clean = (
             "rm -rf organizations/peerOrganizations organizations/ordererOrganizations"
             " channel-artifacts log.txt *.tar.gz &&"
             " find organizations/fabric-ca -mindepth 2 ! -name fabric-ca-server-config.yaml -delete"
         )
-        run("docker", "run", "--rm", "--volume", f"{plain_path(NETWORK)}:/net", "--workdir", "/net",
-            f"hyperledger/fabric-ca:{FABRIC_CA}", "sh", "-c", clean)  # fmt: skip
+        run(
+            "docker",
+            "run",
+            "--rm",
+            "--volume",
+            f"{plain_path(NETWORK)}:/net",
+            "--workdir",
+            "/net",
+            f"hyperledger/fabric-ca:{FABRIC_CA}",
+            "sh",
+            "-c",
+            clean,
+        )
 
 
 if __name__ == "__main__":
