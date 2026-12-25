@@ -1,0 +1,133 @@
+# Text of the Key Fact Statement PDF (OFR-02).
+demo:
+  en-IN: "DEMO: NOT A LOAN OFFER"
+  hi-IN: "डेमो: यह ऋण का प्रस्ताव नहीं है"
+  mr-IN: "डेमो: हा कर्जाचा प्रस्ताव नाही"
+demo_note:
+  en-IN: This document is part of a demonstration. There is no real loan, no money moves and disbursal is simulated. All names and figures are fictional.
+  hi-IN: यह दस्तावेज़ एक प्रदर्शन का हिस्सा है। कोई असली ऋण नहीं है, कोई पैसा नहीं दिया जाता और ऋण वितरण सिम्युलेटेड है। सभी नाम और आँकड़े काल्पनिक हैं।
+  mr-IN: हा दस्तऐवज एका प्रात्यक्षिकाचा भाग आहे. प्रत्यक्ष कर्ज नाही, कोणतेही पैसे दिले जात नाहीत आणि कर्ज वितरण सिम्युलेटेड आहे. सर्व नावे आणि आकडे काल्पनिक आहेत.
+title:
+  en-IN: Key Fact Statement (KFS)
+  hi-IN: मुख्य तथ्य विवरण (KFS)
+  mr-IN: मुख्य तथ्य विवरणपत्र (KFS)
+proposal_no:
+  en-IN: Proposal number
+  hi-IN: प्रस्ताव संख्या
+  mr-IN: प्रस्ताव क्रमांक
+issued_at:
+  en-IN: Issued on
+  hi-IN: जारी करने का समय
+  mr-IN: जारी केल्याची वेळ
+valid_until:
+  en-IN: Valid until
+  hi-IN: इस समय तक मान्य
+  mr-IN: या वेळेपर्यंत वैध
+lender:
+  en-IN: Lender
+  hi-IN: ऋणदाता
+  mr-IN: कर्ज देणारी संस्था
+borrower:
+  en-IN: Borrower
+  hi-IN: उधारकर्ता (आवेदक)
+  mr-IN: कर्जदार (अर्जदार)
+coapplicant:
+  en-IN: Co-applicant
+  hi-IN: सह-आवेदक
+  mr-IN: सह-अर्जदार
+terms:
+  en-IN: Loan terms
+  hi-IN: ऋण की शर्तें
+  mr-IN: कर्जाच्या अटी
+amount:
+  en-IN: Loan amount
+  hi-IN: ऋण राशि
+  mr-IN: कर्जाची रक्कम
+tenure:
+  en-IN: Tenure
+  hi-IN: अवधि
+  mr-IN: कालावधी
+months:
+  en-IN: "{months} months"
+  hi-IN: "{months} महीने"
+  mr-IN: "{months} महिने"
+rate:
+  en-IN: Interest rate per year (fixed)
+  hi-IN: वार्षिक ब्याज दर (स्थिर)
+  mr-IN: वार्षिक व्याजदर (स्थिर)
+emi:
+  en-IN: Monthly instalment (EMI)
+  hi-IN: मासिक किस्त (EMI)
+  mr-IN: मासिक हप्ता (EMI)
+final_instalment:
+  en-IN: Last instalment
+  hi-IN: अंतिम किस्त
+  mr-IN: शेवटचा हप्ता
+fee:
+  en-IN: Processing fee
+  hi-IN: प्रोसेसिंग शुल्क
+  mr-IN: प्रक्रिया शुल्क
+fee_tax:
+  en-IN: Tax on the processing fee
+  hi-IN: प्रोसेसिंग शुल्क पर कर
+  mr-IN: प्रक्रिया शुल्कावरील कर
+net:
+  en-IN: Net amount disbursed, after fees (simulated)
+  hi-IN: शुल्क काटने के बाद दी जाने वाली राशि (सिम्युलेटेड)
+  mr-IN: शुल्क वजा करून दिली जाणारी रक्कम (सिम्युलेटेड)
+total_interest:
+  en-IN: Total interest
+  hi-IN: कुल ब्याज
+  mr-IN: एकूण व्याज
+total_payable:
+  en-IN: Total payable
+  hi-IN: कुल देय राशि
+  mr-IN: एकूण देय रक्कम
+apr:
+  en-IN: Annual percentage rate (APR)
+  hi-IN: वार्षिक प्रतिशत दर (APR)
+  mr-IN: वार्षिक टक्केवारी दर (APR)
+apr_note:
+  en-IN: The APR is the yearly cost of the loan. It includes the interest, the processing fee and the tax on it.
+  hi-IN: APR ऋण की सालाना लागत है। इसमें ब्याज, प्रोसेसिंग शुल्क और उस पर लगने वाला कर शामिल है।
+  mr-IN: APR म्हणजे कर्जाचा वार्षिक खर्च. यात व्याज, प्रक्रिया शुल्क आणि त्यावरील कर यांचा समावेश आहे.
+cooling_off:
+  en-IN: Cooling-off period
+  hi-IN: कूलिंग-ऑफ़ अवधि
+  mr-IN: कूलिंग-ऑफ कालावधी
+cooling_off_note:
+  en-IN: "You can leave this loan without a penalty until the end of day {days} after disbursal. You pay back the loan amount plus the APR for the days used, on a 365-day basis. The day of disbursal counts and the day you leave does not. The processing fee and its tax are not returned."
+  hi-IN: "ऋण वितरण के बाद {days} दिन पूरे होने तक आप बिना किसी जुर्माने के इस ऋण से बाहर निकल सकते हैं। आपको ऋण राशि और इस्तेमाल किए गए दिनों का APR, 365 दिन के आधार पर, लौटाना होगा। वितरण का दिन गिना जाता है और बाहर निकलने का दिन नहीं गिना जाता। प्रोसेसिंग शुल्क और उस पर लगा कर वापस नहीं किया जाता।"
+  mr-IN: "कर्ज वितरणानंतर {days} दिवस पूर्ण होईपर्यंत तुम्ही कोणत्याही दंडाशिवाय या कर्जातून बाहेर पडू शकता. तुम्हाला कर्जाची रक्कम आणि वापरलेल्या दिवसांचा APR, 365 दिवसांच्या आधारे, परत करावा लागेल. वितरणाचा दिवस मोजला जातो आणि बाहेर पडण्याचा दिवस मोजला जात नाही. प्रक्रिया शुल्क आणि त्यावरील कर परत केला जात नाही."
+grievance:
+  en-IN: Grievance contact
+  hi-IN: शिकायत के लिए संपर्क
+  mr-IN: तक्रारीसाठी संपर्क
+schedule:
+  en-IN: Repayment schedule (in ₹)
+  hi-IN: भुगतान अनुसूची (₹ में)
+  mr-IN: परतफेडीचे वेळापत्रक (₹ मध्ये)
+number:
+  en-IN: No.
+  hi-IN: क्रम
+  mr-IN: क्र.
+opening:
+  en-IN: Opening balance
+  hi-IN: शुरुआती शेष
+  mr-IN: सुरुवातीची शिल्लक
+instalment:
+  en-IN: Instalment
+  hi-IN: किस्त
+  mr-IN: हप्ता
+principal:
+  en-IN: Principal
+  hi-IN: मूलधन
+  mr-IN: मुद्दल
+interest:
+  en-IN: Interest
+  hi-IN: ब्याज
+  mr-IN: व्याज
+closing:
+  en-IN: Closing balance
+  hi-IN: अंतिम शेष
+  mr-IN: अखेरची शिल्लक

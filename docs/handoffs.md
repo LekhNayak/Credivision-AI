@@ -20,3 +20,16 @@ Requests between tasks, notices about contract changes, and theme conflicts. New
 ## Provider change (SC-11) → T1-B, T1-D
 
 Claude and Sarvam are out. Groq and Gnani are in. Use `app/providers/groq.py` for every Groq call: `complete_json(api_key, model, messages, OutputModel)` raises `LLMError` on any failure.
+
+## From T1-C: decisions and offers
+
+**For T1-F (staff)**
+- Refuse `CREDIT_APPROVED` when `latest_decision(db, id)` has `terms_json` null or outcome `DECLINE`. Such a case can never get an offer: `issue_offer` raises 409 `NO_TERMS`, and the auditor's PASS would roll back.
+- A retry calls `decide(db, application, checks)` in `CREDIT_REVIEW`. It stores a new decision and leaves the state alone.
+- Call `issue_offer(db, application, actor)` after `transition(..., AUDIT_PASSED, ...)` in the same transaction.
+
+**For T1-A (web).** New 409 codes: `OFFER_NOT_ACKNOWLEDGED`, `OFFER_EXPIRED`, `COOLING_OFF_ENDED`. After accepting, `loan` is null until the next worker tick, so poll. The offer's `explanation` codes start with `OFFER_`.
+
+**For T0 (core), not changed by T1-C**
+- `advance_checking` always takes the oldest waiting case. If the checks or the decision raise for that case, it is retried forever and blocks every case behind it. It needs a way to skip a failing case.
+- `withdraw_consent` for `DATA_PROCESSING` returns 409 in `ACCEPTED` and `DISBURSED_SIMULATED`, because `WITHDRAWN` can't be reached from there, and the consent stays active. Decide what an applicant with a simulated loan should see.
