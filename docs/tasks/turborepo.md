@@ -1,6 +1,6 @@
 # Task: Turborepo for local development
 
-**Status:** waiting. Start it when Phases 1 to 6 are merged, before Phase 7, so the end-to-end journeys run on this setup.
+**Status:** started on 2026-12-26, after Phases 1 to 6 were merged.
 **Who:** one agent on Sonnet 5.6, in its own worktree. The lead reviews and merges.
 **Approved:** by the owner on 2026-12-26 (SC-13).
 
@@ -29,8 +29,8 @@ Check each point against the code. The code wins if it has changed.
 | Web | `apps/web` | `pnpm dev` | 3100 | The browser |
 | API | `apps/api` | `make dev-api` (uvicorn) | 8100 | Web proxy, voice agent, LiveKit webhooks |
 | Worker | `apps/api` (same code as the API) | `make dev-worker` (arq) | None | Nobody. It polls PostgreSQL |
-| Ledger service | `apps/ledger-service` | `pnpm dev` | 8200 | Worker and API, only when `LEDGER_BACKEND=fabric` |
-| Voice agent | `apps/voice-agent` | See `docs/progress/T1-B.md` | Check | LiveKit. It calls the API |
+| Ledger service | `apps/ledger-service` | `make dev-ledger` (`pnpm dev`) | 8200 | Worker and API, only when `LEDGER_BACKEND=fabric` |
+| Voice agent | `apps/voice-agent` | `make dev-voice` (`python -m agent.main start`) | Check: LiveKit agents open a small health port | LiveKit. It calls the API |
 | PostgreSQL, Redis | Docker Compose | `docker compose up -d --wait` | 15432, 16379 | API, worker |
 | LiveKit, egress | Docker Compose, `video` profile | `make video-up` | 7880 to 7882 | Web, voice agent |
 | Fabric network | `infra/fabric` | `make fabric-up`, `make fabric-deploy` | Its own | Ledger service |

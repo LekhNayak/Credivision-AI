@@ -72,3 +72,20 @@ Details and transaction IDs: `docs/progress/T1-E.md`.
 - **On the real two-organisation network:** both organisations endorsed a valid transaction, and transactions endorsed by only one were rejected (`ENDORSEMENT_POLICY_FAILURE`). Duplicates, conflicts, recovery after an outage and tamper detection all passed.
 - **`UNVERIFIED`:** the API and worker running against Fabric as processes (Phase 7), and Linux.
 - **On `main` after both merges (Phases 3 and 6):** 1737 API tests, 59 voice agent tests, 16 ledger service tests and the Go chaincode tests passed. The 8 ledger tests that need the real network passed on the branch and skip when it is down.
+
+## Phase 4: T1-A Applicant web (2026-12-26): gate passed, merged
+
+Details: `docs/progress/T1-A.md`.
+
+- **Done:** all applicant and co-applicant screens at 360 px in three languages. 57 browser tests on contract mocks passed, with axe on every main step and a keyboard-only journey.
+- **First run against the real stack:** one browser went from the secure link to the officer's queue (F1, chat) with the real API, worker, documents, checks and rules. It passed on the first try, in 33 s.
+- **`UNVERIFIED`:** a real LiveKit call, phone cameras, Safari, Firefox, screen readers, and a native speaker's check of the consent text.
+
+## Phase 5: T1-F Staff, KYC and audit (2026-12-26): gate passed, merged
+
+Details: `docs/progress/T1-F.md`.
+
+- **Done:** OFF-01 to OFF-07, KYC-01 to KYC-09, AUD-01 to AUD-04, all staff screens. 13 browser tests on contract mocks passed, with axe at 1280 and 768 px.
+- **Core fixes at the merge, tests first:** a pass needs the recording consent until the end of the call, and a second browser tab no longer drops a KYC call. The LiveKit webhook had no tests. It now has tests for its signature, the recording hash and lost calls.
+- **`UNVERIFIED`:** a real LiveKit call and an MP4 recording.
+- **On `main` with every phase merged:** 1,809 API tests and 195 web tests passed. ruff, mypy, ESLint and tsc are clean.
