@@ -1,0 +1,753 @@
+{
+ "provider": "groq",
+ "model": "openai/gpt-oss-120b",
+ "date": "2026-12-26",
+ "rows": [
+  {
+   "language": "en-IN",
+   "field": "applicant_name",
+   "outcome": "right",
+   "transcript": "en-01"
+  },
+  {
+   "language": "en-IN",
+   "field": "applicant_dob",
+   "outcome": "right",
+   "transcript": "en-01"
+  },
+  {
+   "language": "en-IN",
+   "field": "applicant_name",
+   "outcome": "right",
+   "transcript": "en-02"
+  },
+  {
+   "language": "en-IN",
+   "field": "course_name",
+   "outcome": "asked again",
+   "transcript": "en-02"
+  },
+  {
+   "language": "en-IN",
+   "field": "institution_name",
+   "outcome": "asked again",
+   "transcript": "en-02"
+  },
+  {
+   "language": "en-IN",
+   "field": "applicant_dob",
+   "outcome": "right",
+   "transcript": "en-02"
+  },
+  {
+   "language": "en-IN",
+   "field": "course_name",
+   "outcome": "wrong",
+   "transcript": "en-03"
+  },
+  {
+   "language": "en-IN",
+   "field": "course_duration_months",
+   "outcome": "asked again",
+   "transcript": "en-03"
+  },
+  {
+   "language": "en-IN",
+   "field": "course_cost_paise",
+   "outcome": "asked again",
+   "transcript": "en-03"
+  },
+  {
+   "language": "en-IN",
+   "field": "requested_amount_paise",
+   "outcome": "right",
+   "transcript": "en-04"
+  },
+  {
+   "language": "en-IN",
+   "field": "tenure_months",
+   "outcome": "right",
+   "transcript": "en-04"
+  },
+  {
+   "language": "en-IN",
+   "field": "coapplicant_name",
+   "outcome": "right",
+   "transcript": "en-05"
+  },
+  {
+   "language": "en-IN",
+   "field": "coapplicant_relation",
+   "outcome": "right",
+   "transcript": "en-05"
+  },
+  {
+   "language": "en-IN",
+   "field": "coapplicant_employment",
+   "outcome": "right",
+   "transcript": "en-05"
+  },
+  {
+   "language": "en-IN",
+   "field": "coapplicant_income_monthly_paise",
+   "outcome": "right",
+   "transcript": "en-05"
+  },
+  {
+   "language": "en-IN",
+   "field": "coapplicant_income_monthly_paise",
+   "outcome": "right",
+   "transcript": "en-06"
+  },
+  {
+   "language": "en-IN",
+   "field": "coapplicant_obligations_monthly_paise",
+   "outcome": "asked again",
+   "transcript": "en-06"
+  },
+  {
+   "language": "en-IN",
+   "field": "coapplicant_income_monthly_paise",
+   "outcome": "right",
+   "transcript": "en-07"
+  },
+  {
+   "language": "en-IN",
+   "field": "coapplicant_income_monthly_paise",
+   "outcome": "right",
+   "transcript": "en-07"
+  },
+  {
+   "language": "en-IN",
+   "field": "requested_amount_paise",
+   "outcome": "right",
+   "transcript": "en-08"
+  },
+  {
+   "language": "en-IN",
+   "field": "applicant_dob",
+   "outcome": "asked again",
+   "transcript": "en-09"
+  },
+  {
+   "language": "en-IN",
+   "field": "requested_amount_paise",
+   "outcome": "right",
+   "transcript": "en-15"
+  },
+  {
+   "language": "en-IN",
+   "field": "coapplicant_income_monthly_paise",
+   "outcome": "right",
+   "transcript": "en-16"
+  },
+  {
+   "language": "en-IN",
+   "field": "coapplicant_obligations_monthly_paise",
+   "outcome": "right",
+   "transcript": "en-16"
+  },
+  {
+   "language": "en-IN",
+   "field": "course_cost_paise",
+   "outcome": "right",
+   "transcript": "en-17"
+  },
+  {
+   "language": "en-IN",
+   "field": "requested_amount_paise",
+   "outcome": "right",
+   "transcript": "en-17"
+  },
+  {
+   "language": "en-IN",
+   "field": "applicant_dob",
+   "outcome": "right",
+   "transcript": "en-18"
+  },
+  {
+   "language": "en-IN",
+   "field": "tenure_months",
+   "outcome": "right",
+   "transcript": "en-18"
+  },
+  {
+   "language": "en-IN",
+   "field": "coapplicant_name",
+   "outcome": "right",
+   "transcript": "en-19"
+  },
+  {
+   "language": "en-IN",
+   "field": "coapplicant_relation",
+   "outcome": "right",
+   "transcript": "en-19"
+  },
+  {
+   "language": "en-IN",
+   "field": "coapplicant_employment",
+   "outcome": "right",
+   "transcript": "en-19"
+  },
+  {
+   "language": "en-IN",
+   "field": "course_name",
+   "outcome": "right",
+   "transcript": "en-20"
+  },
+  {
+   "language": "hi-IN",
+   "field": "applicant_name",
+   "outcome": "right",
+   "transcript": "hi-01"
+  },
+  {
+   "language": "hi-IN",
+   "field": "applicant_dob",
+   "outcome": "right",
+   "transcript": "hi-01"
+  },
+  {
+   "language": "hi-IN",
+   "field": "applicant_name",
+   "outcome": "right",
+   "transcript": "hi-02"
+  },
+  {
+   "language": "hi-IN",
+   "field": "course_name",
+   "outcome": "asked again",
+   "transcript": "hi-02"
+  },
+  {
+   "language": "hi-IN",
+   "field": "applicant_dob",
+   "outcome": "right",
+   "transcript": "hi-02"
+  },
+  {
+   "language": "hi-IN",
+   "field": "course_duration_months",
+   "outcome": "right",
+   "transcript": "hi-03"
+  },
+  {
+   "language": "hi-IN",
+   "field": "course_cost_paise",
+   "outcome": "asked again",
+   "transcript": "hi-03"
+  },
+  {
+   "language": "hi-IN",
+   "field": "requested_amount_paise",
+   "outcome": "right",
+   "transcript": "hi-04"
+  },
+  {
+   "language": "hi-IN",
+   "field": "tenure_months",
+   "outcome": "right",
+   "transcript": "hi-04"
+  },
+  {
+   "language": "hi-IN",
+   "field": "coapplicant_name",
+   "outcome": "right",
+   "transcript": "hi-05"
+  },
+  {
+   "language": "hi-IN",
+   "field": "coapplicant_relation",
+   "outcome": "right",
+   "transcript": "hi-05"
+  },
+  {
+   "language": "hi-IN",
+   "field": "coapplicant_employment",
+   "outcome": "right",
+   "transcript": "hi-05"
+  },
+  {
+   "language": "hi-IN",
+   "field": "coapplicant_income_monthly_paise",
+   "outcome": "right",
+   "transcript": "hi-05"
+  },
+  {
+   "language": "hi-IN",
+   "field": "coapplicant_income_monthly_paise",
+   "outcome": "right",
+   "transcript": "hi-06"
+  },
+  {
+   "language": "hi-IN",
+   "field": "coapplicant_obligations_monthly_paise",
+   "outcome": "asked again",
+   "transcript": "hi-06"
+  },
+  {
+   "language": "hi-IN",
+   "field": "coapplicant_income_monthly_paise",
+   "outcome": "right",
+   "transcript": "hi-07"
+  },
+  {
+   "language": "hi-IN",
+   "field": "coapplicant_income_monthly_paise",
+   "outcome": "right",
+   "transcript": "hi-07"
+  },
+  {
+   "language": "hi-IN",
+   "field": "requested_amount_paise",
+   "outcome": "asked again",
+   "transcript": "hi-08"
+  },
+  {
+   "language": "hi-IN",
+   "field": "requested_amount_paise",
+   "outcome": "asked again",
+   "transcript": "hi-09"
+  },
+  {
+   "language": "hi-IN",
+   "field": "requested_amount_paise",
+   "outcome": "right",
+   "transcript": "hi-15"
+  },
+  {
+   "language": "hi-IN",
+   "field": "coapplicant_income_monthly_paise",
+   "outcome": "right",
+   "transcript": "hi-16"
+  },
+  {
+   "language": "hi-IN",
+   "field": "coapplicant_obligations_monthly_paise",
+   "outcome": "right",
+   "transcript": "hi-16"
+  },
+  {
+   "language": "hi-IN",
+   "field": "course_cost_paise",
+   "outcome": "right",
+   "transcript": "hi-17"
+  },
+  {
+   "language": "hi-IN",
+   "field": "requested_amount_paise",
+   "outcome": "right",
+   "transcript": "hi-17"
+  },
+  {
+   "language": "hi-IN",
+   "field": "requested_amount_paise",
+   "outcome": "right",
+   "transcript": "hi-18"
+  },
+  {
+   "language": "hi-IN",
+   "field": "tenure_months",
+   "outcome": "right",
+   "transcript": "hi-18"
+  },
+  {
+   "language": "hi-IN",
+   "field": "coapplicant_name",
+   "outcome": "right",
+   "transcript": "hi-19"
+  },
+  {
+   "language": "hi-IN",
+   "field": "coapplicant_relation",
+   "outcome": "right",
+   "transcript": "hi-19"
+  },
+  {
+   "language": "hi-IN",
+   "field": "coapplicant_employment",
+   "outcome": "right",
+   "transcript": "hi-19"
+  },
+  {
+   "language": "hi-IN",
+   "field": "institution_name",
+   "outcome": "right",
+   "transcript": "hi-20"
+  },
+  {
+   "language": "mr-IN",
+   "field": "applicant_name",
+   "outcome": "wrong",
+   "transcript": "mr-01"
+  },
+  {
+   "language": "mr-IN",
+   "field": "applicant_dob",
+   "outcome": "right",
+   "transcript": "mr-01"
+  },
+  {
+   "language": "mr-IN",
+   "field": "applicant_name",
+   "outcome": "right",
+   "transcript": "mr-02"
+  },
+  {
+   "language": "mr-IN",
+   "field": "course_name",
+   "outcome": "asked again",
+   "transcript": "mr-02"
+  },
+  {
+   "language": "mr-IN",
+   "field": "applicant_dob",
+   "outcome": "right",
+   "transcript": "mr-02"
+  },
+  {
+   "language": "mr-IN",
+   "field": "course_duration_months",
+   "outcome": "right",
+   "transcript": "mr-03"
+  },
+  {
+   "language": "mr-IN",
+   "field": "course_cost_paise",
+   "outcome": "asked again",
+   "transcript": "mr-03"
+  },
+  {
+   "language": "mr-IN",
+   "field": "requested_amount_paise",
+   "outcome": "right",
+   "transcript": "mr-04"
+  },
+  {
+   "language": "mr-IN",
+   "field": "tenure_months",
+   "outcome": "right",
+   "transcript": "mr-04"
+  },
+  {
+   "language": "mr-IN",
+   "field": "coapplicant_name",
+   "outcome": "right",
+   "transcript": "mr-05"
+  },
+  {
+   "language": "mr-IN",
+   "field": "coapplicant_relation",
+   "outcome": "right",
+   "transcript": "mr-05"
+  },
+  {
+   "language": "mr-IN",
+   "field": "coapplicant_employment",
+   "outcome": "asked again",
+   "transcript": "mr-05"
+  },
+  {
+   "language": "mr-IN",
+   "field": "coapplicant_income_monthly_paise",
+   "outcome": "right",
+   "transcript": "mr-05"
+  },
+  {
+   "language": "mr-IN",
+   "field": "coapplicant_income_monthly_paise",
+   "outcome": "asked again",
+   "transcript": "mr-06"
+  },
+  {
+   "language": "mr-IN",
+   "field": "coapplicant_obligations_monthly_paise",
+   "outcome": "asked again",
+   "transcript": "mr-06"
+  },
+  {
+   "language": "mr-IN",
+   "field": "coapplicant_income_monthly_paise",
+   "outcome": "right",
+   "transcript": "mr-07"
+  },
+  {
+   "language": "mr-IN",
+   "field": "coapplicant_income_monthly_paise",
+   "outcome": "asked again",
+   "transcript": "mr-07"
+  },
+  {
+   "language": "mr-IN",
+   "field": "requested_amount_paise",
+   "outcome": "asked again",
+   "transcript": "mr-08"
+  },
+  {
+   "language": "mr-IN",
+   "field": "tenure_months",
+   "outcome": "asked again",
+   "transcript": "mr-09"
+  },
+  {
+   "language": "mr-IN",
+   "field": "requested_amount_paise",
+   "outcome": "right",
+   "transcript": "mr-15"
+  },
+  {
+   "language": "mr-IN",
+   "field": "coapplicant_income_monthly_paise",
+   "outcome": "right",
+   "transcript": "mr-16"
+  },
+  {
+   "language": "mr-IN",
+   "field": "coapplicant_obligations_monthly_paise",
+   "outcome": "right",
+   "transcript": "mr-16"
+  },
+  {
+   "language": "mr-IN",
+   "field": "course_cost_paise",
+   "outcome": "right",
+   "transcript": "mr-17"
+  },
+  {
+   "language": "mr-IN",
+   "field": "requested_amount_paise",
+   "outcome": "right",
+   "transcript": "mr-17"
+  },
+  {
+   "language": "mr-IN",
+   "field": "requested_amount_paise",
+   "outcome": "asked again",
+   "transcript": "mr-18"
+  },
+  {
+   "language": "mr-IN",
+   "field": "tenure_months",
+   "outcome": "right",
+   "transcript": "mr-18"
+  },
+  {
+   "language": "mr-IN",
+   "field": "coapplicant_name",
+   "outcome": "right",
+   "transcript": "mr-19"
+  },
+  {
+   "language": "mr-IN",
+   "field": "coapplicant_relation",
+   "outcome": "right",
+   "transcript": "mr-19"
+  },
+  {
+   "language": "mr-IN",
+   "field": "coapplicant_employment",
+   "outcome": "right",
+   "transcript": "mr-19"
+  },
+  {
+   "language": "mr-IN",
+   "field": "institution_name",
+   "outcome": "asked again",
+   "transcript": "mr-20"
+  }
+ ],
+ "unexpected": [],
+ "intents": [
+  true,
+  true,
+  true,
+  true,
+  true,
+  true,
+  true,
+  true,
+  true,
+  true,
+  true,
+  true,
+  true,
+  false,
+  true,
+  true,
+  true,
+  true,
+  true,
+  true,
+  true,
+  true,
+  true,
+  true,
+  true,
+  true,
+  true,
+  true,
+  true,
+  true,
+  true,
+  true,
+  true,
+  true,
+  true,
+  true,
+  true,
+  true,
+  true,
+  true,
+  true,
+  true,
+  true,
+  true,
+  false,
+  true,
+  true,
+  false,
+  true,
+  true,
+  true,
+  true,
+  true,
+  true,
+  true,
+  true,
+  true,
+  true,
+  true,
+  true,
+  true,
+  true,
+  true,
+  true,
+  true,
+  true,
+  true,
+  true,
+  true,
+  true,
+  true,
+  true,
+  true,
+  true,
+  true,
+  false,
+  true,
+  true,
+  false,
+  true,
+  true,
+  true,
+  true,
+  true,
+  true,
+  true,
+  true,
+  true,
+  true,
+  true,
+  true,
+  true,
+  true
+ ],
+ "failed_calls": 0,
+ "milliseconds": [
+  1180,
+  569,
+  324,
+  444,
+  324,
+  410,
+  318,
+  15804,
+  372,
+  408,
+  338,
+  15792,
+  412,
+  236,
+  15371,
+  231,
+  15366,
+  249,
+  15445,
+  271,
+  15475,
+  462,
+  15511,
+  469,
+  15539,
+  420,
+  15439,
+  443,
+  15773,
+  412,
+  16176,
+  1273,
+  16874,
+  686,
+  16043,
+  492,
+  15845,
+  779,
+  15850,
+  338,
+  15809,
+  340,
+  15421,
+  498,
+  15449,
+  294,
+  15435,
+  411,
+  15368,
+  300,
+  15391,
+  584,
+  15877,
+  464,
+  15622,
+  427,
+  15620,
+  732,
+  15913,
+  754,
+  15669,
+  424,
+  15496,
+  451,
+  15738,
+  552,
+  15640,
+  448,
+  15678,
+  444,
+  15960,
+  630,
+  15457,
+  318,
+  15720,
+  349,
+  15482,
+  228,
+  15899,
+  351,
+  15389,
+  240,
+  16691,
+  725,
+  15654,
+  516,
+  15618,
+  426,
+  15730,
+  555,
+  15639,
+  409,
+  15692
+ ],
+ "transcripts": 60,
+ "turns": 93
+}

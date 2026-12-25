@@ -44,3 +44,30 @@ Details: `docs/progress/T1-D.md`.
 - **Ran once, outside the repo:** InsightFace and MiniFASNet through the real adapters, on one public-domain portrait and cartoons. This shows that the adapters work, not how accurate they are.
 - **`UNVERIFIED`:** document reading through Groq, and every face, liveness, blur and light threshold. The thresholds need the owner's camera and consent (`eval/vision/README.md`).
 - **On `main` after the merge:** 1,103 API tests passed. ruff and mypy are clean. The first full run had one failure: the test setup read a real provider key from the developer's `.env`. The suite now ignores every provider setting in `.env`, and `test_settings_isolation.py` guards that.
+
+## Phase 3: T1-B Interview and voice (2026-12-26): merged
+
+Details: `docs/progress/T1-B.md`. Evaluation: `eval/interview/results/report.md`.
+
+- **Done:** INT-01 to INT-15, VOI-01 to VOI-09 (voice against stand-ins), the 7.4 number rules, 66 transcripts.
+- **Live, approved by the owner: 60 transcripts through each Groq model.** Critical fields saved correctly, 23 per language:
+
+| Model | English | Hindi | Marathi | Wrong critical values saved |
+|---|---:|---:|---:|---:|
+| `qwen/qwen3.8-27b` | 22 (96%) | 20 (87%) | 19 (83%) | 0 |
+| `openai/gpt-oss-120b` | 20 (87%) | 19 (83%) | 15 (65%) | 1 (a name) |
+
+- **The 95% target is met only by Qwen in English.** Every other critical miss was "asked again", which is safe but slower. The samples are small: one answer moves a cell by about four points.
+- **Live Gnani check, one sentence per language:** the amount ₹3,50,000 was read aloud and heard back correctly in English, Hindi and Marathi. First sound after 527 to 1,125 ms, words 510 to 846 ms after the end of speech.
+- **Live document reading (Qwen):** a synthetic PAN card and admission letter, 7 of 7 values right. The third document, with a hidden instruction, was not read: the daily limit was reached.
+- **Groq limits on this account:** 100 requests a day and 8,000 tokens a minute for each model. One interview needs about 15 requests.
+- **`UNVERIFIED`:** a spoken interview in each language (needs LiveKit, a microphone and the owner), the 2.5 s reply target, and a native speaker's check of the question bank.
+- **Core fixes at the merge, tests first:** the LiveKit room is created before its recording starts, and withdrawing recording consent stops a recording at once.
+
+## Phase 6: T1-E Ledger (2026-12-26): gate passed, merged
+
+Details and transaction IDs: `docs/progress/T1-E.md`.
+
+- **Done:** LED-01 to LED-06, sections 12.4 to 12.7.
+- **On the real two-organisation network:** both organisations endorsed a valid transaction, and transactions endorsed by only one were rejected (`ENDORSEMENT_POLICY_FAILURE`). Duplicates, conflicts, recovery after an outage and tamper detection all passed.
+- **`UNVERIFIED`:** the API and worker running against Fabric as processes (Phase 7), and Linux.

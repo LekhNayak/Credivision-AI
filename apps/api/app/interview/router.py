@@ -1,10 +1,8 @@
 """Interview endpoints (SDD section 7)."""
 
 import uuid
-from collections.abc import AsyncIterator
-from contextlib import asynccontextmanager
 
-from fastapi import APIRouter, Depends, FastAPI
+from fastapi import APIRouter, Depends
 
 from app.core.auth import ApplicantMe, require_service_token
 from app.core.db import Db
@@ -20,17 +18,8 @@ from app.core.schemas import (
 )
 from app.entry.router import Adapters
 from app.interview import engine, service
-from app.providers.registry import get_providers
 
-
-@asynccontextmanager
-async def _check_adapters(_: FastAPI) -> AsyncIterator[None]:
-    """A missing key stops the API at start-up, not at the first answer."""
-    get_providers()
-    yield
-
-
-router = APIRouter(tags=["interview"], lifespan=_check_adapters)
+router = APIRouter(tags=["interview"])
 internal_router = APIRouter(
     prefix="/internal", tags=["internal"], dependencies=[Depends(require_service_token)]
 )

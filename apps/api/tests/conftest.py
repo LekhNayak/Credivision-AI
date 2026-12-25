@@ -90,8 +90,22 @@ def _admin_exec(statement: str, name: str, **names: str) -> None:
 
 
 def pytest_configure(config: pytest.Config) -> None:
-    if not hasattr(config, "workerinput") and not config.option.collectonly:
-        manage.init_db(TEMPLATE, recreate=True)
+    if hasattr(config, "workerinput") or config.option.collectonly:
+        return
+    # Two runs in one checkout would share databases and break each other's tests.
+    guard = psycopg.connect(
+        host=_ADMIN.host,
+        port=_ADMIN.port,
+        user=_ADMIN.username,
+        password=str(_ADMIN.password),
+        dbname="postgres",
+        autocommit=True,
+    )
+    locked = guard.execute("SELECT pg_try_advisory_lock(%s)", (int(CHECKOUT, 16),)).fetchone()
+    if not locked or not locked[0]:
+        pytest.exit("Another test run is using this checkout. Wait for it to finish.", 3)
+    config.add_cleanup(guard.close)  # closing the connection releases the lock
+    manage.init_db(TEMPLATE, recreate=True)
 
 
 @pytest.fixture(scope="session", autouse=True)

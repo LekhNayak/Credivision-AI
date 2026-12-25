@@ -43,6 +43,7 @@ from app.providers.fakes import FakeLLM as FAKE  # noqa: E402
 
 FILES = {Language.EN: "en.yaml", Language.HI: "hi.yaml", Language.MR: "mr.yaml"}
 FIELDS = {f.key: f for f in load_product().fields}
+WAIT_SECONDS = 15  # after a rate limit
 TARGET = 95  # percent, critical fields (SDD 1.7)
 Outcome = Literal["right", "asked again", "wrong", "no answer"]
 
@@ -202,6 +203,7 @@ class Result:
     milliseconds: list[int] = field(default_factory=list)
     transcripts: int = 0
     turns: int = 0
+    missed: list[dict[str, object]] = field(default_factory=list)  # what the model returned
 
 
 class StopEarly:
@@ -249,13 +251,12 @@ def extraction(provider: LLMProvider, transcripts: list[Transcript]) -> Result:
                 last_turns=[*before, question][-2:],
                 confirmed_values=confirmed,
             )
-            started = time.perf_counter()
-            answer = _ask(provider, turn.said, context)
+            answer, milliseconds = _ask(provider, turn.said, context)
             saved: dict[str, str | int] = {}
             if answer is None:
                 result.failed_calls += 1
             else:
-                result.milliseconds.append(round((time.perf_counter() - started) * 1000))
+                result.milliseconds.append(milliseconds)
                 result.intents.append(answer.intent == turn.intent)
                 for candidate in answer.candidates:
                     judged = judge(turn.said, candidate)
@@ -272,6 +273,9 @@ def extraction(provider: LLMProvider, transcripts: list[Transcript]) -> Result:
                     else "wrong"
                 )
                 result.rows.append(Row(t.language.value, key, outcome, t.id))
+                if outcome != "right" and answer is not None:
+                    returned = [c.model_dump() for c in answer.candidates if c.field_key == key]
+                    result.missed.append({"transcript": t.id, "field": key, "returned": returned})
             result.unexpected += [
                 [t.id, key, t.language.value] for key in saved if key not in turn.expect
             ]
@@ -280,20 +284,24 @@ def extraction(provider: LLMProvider, transcripts: list[Transcript]) -> Result:
     return result
 
 
-def _ask(provider: LLMProvider, said: str, context: ExtractionContext):  # type: ignore[no-untyped-def]
+def _ask(
+    provider: LLMProvider, said: str, context: ExtractionContext
+) -> tuple[ExtractionResult | None, int]:
     """One retry, as in the interview. Rate limits are waited out, because they aren't errors of
-    the model."""
+    the model. The time covers only the call that worked."""
     attempts, waits = 0, 0
     while attempts < 2:
+        started = time.perf_counter()
         try:
-            return provider.extract(said, context)
+            answer = provider.extract(said, context)
+            return answer, round((time.perf_counter() - started) * 1000)
         except LLMError as error:
             if "429" in str(error) and waits < 10:
                 waits += 1
-                time.sleep(15)
+                time.sleep(WAIT_SECONDS)
                 continue
             attempts += 1
-    return None
+    return None, 0
 
 
 def save(result: Result, provider: str, model: str, folder: Path) -> None:
@@ -328,7 +336,8 @@ def _table(rows: list[Row], keys: Iterable[str]) -> list[str]:
 
 def _model_section(data: dict) -> list[str]:  # type: ignore[type-arg]
     rows = [Row(**row) for row in data["rows"]]
-    times = sorted(data["milliseconds"])
+    # The first stored runs timed the waits for rate limits too. Leave those calls out.
+    times = sorted(ms for ms in data["milliseconds"] if ms < WAIT_SECONDS * 1000)
     lines = [
         f"### `{data['model']}` on {data['provider']}, {data['date']}",
         "",
@@ -350,7 +359,10 @@ def _model_section(data: dict) -> list[str]:  # type: ignore[type-arg]
     lines += ["", "Every field:", "", *_table(rows, FIELDS), ""]
     if times:
         p95 = times[min(len(times) - 1, round(0.95 * len(times)))]
-        lines.append(f"- Time per call: median {times[len(times) // 2]} ms, p95 {p95} ms.")
+        lines.append(
+            f"- Time per call: median {times[len(times) // 2]} ms, p95 {p95} ms, over "
+            f"{len(times)} calls that did not wait for a rate limit."
+        )
     right = sum(data["intents"])
     lines += [
         f"- Intent recognised: {right} of {len(data['intents'])} turns.",
