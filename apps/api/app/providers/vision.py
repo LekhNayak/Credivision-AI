@@ -6,19 +6,24 @@ download their weights on first use. InsightFace's weights are for non-commercia
 
 from functools import cache
 from importlib.metadata import version
+from itertools import islice
 from pathlib import Path
 from typing import Any
 
 import cv2
 import numpy as np
 import yaml
+from PIL import Image
 from pydantic import BaseModel, ConfigDict
+from pypdf import PdfReader
 
 from app.core.enums import FaceResult, LivenessOutcome
 from app.core.interfaces import FaceMatchResult, LivenessResult, QualityIssue
 
 CPU = ["CPUExecutionProvider"]
 QUALITY_SIDE = 1000
+MAX_IMAGES_PER_PAGE = 10
+SCAN_MIN_SIDE = 400  # smaller pictures in a PDF are logos, not scans
 
 
 class _Config(BaseModel):
@@ -52,6 +57,14 @@ class VisionLimits(_Config):
 def limits() -> VisionLimits:
     path = Path(__file__).with_name("vision.yaml")
     return VisionLimits.model_validate(yaml.safe_load(path.read_text("utf-8")))
+
+
+def scans(reader: PdfReader) -> list[Image.Image]:
+    """The page-sized pictures in a PDF, in page order."""
+    found = (
+        item.image for page in reader.pages for item in islice(page.images, MAX_IMAGES_PER_PAGE)
+    )
+    return [image for image in found if image and min(image.size) >= SCAN_MIN_SIDE]
 
 
 def _pixels(image: bytes, mode: int = cv2.IMREAD_COLOR) -> Any:

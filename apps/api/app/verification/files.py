@@ -7,20 +7,17 @@ rebuilt from their pages, so metadata and hidden second files disappear.
 from dataclasses import dataclass
 from enum import StrEnum
 from io import BytesIO
-from itertools import islice
 from typing import Any
 
 from PIL import Image, ImageOps
 from pypdf import PdfReader, PdfWriter, apply_configuration
 from pypdf.generic import ArrayObject, DictionaryObject, IndirectObject
 
-from app.providers.vision import limits, quality_issue
+from app.providers.vision import limits, quality_issue, scans
 
 MAX_BYTES = 10 * 1024 * 1024
 MAX_PAGES = 10
 MAX_PDF_OBJECTS = 20_000
-MAX_IMAGES_PER_PAGE = 10
-SCAN_MIN_SIDE = 400  # smaller pictures in a PDF are logos, not scans
 Image.MAX_IMAGE_PIXELS = 20_000_000  # Pillow refuses more than twice this before decoding
 PDF_LIMITS: dict[str, Any] = {
     "zlib_maximum_output_length": 30_000_000,
@@ -117,11 +114,12 @@ def _clean_pdf(data: bytes) -> CleanFile:
             raise Rejected(RejectCode.TOO_MANY_PAGES)
         if _has_active_content(reader):
             raise Rejected(RejectCode.ACTIVE_CONTENT)
-        picture = largest_picture(reader)
-        if picture is None and not any(page.extract_text().strip() for page in reader.pages):
+        largest = max(scans(reader), key=lambda i: i.width * i.height, default=None)
+        if largest is None and not any(page.extract_text().strip() for page in reader.pages):
             raise Rejected(RejectCode.UNREADABLE)
         out = BytesIO()
         PdfWriter(clone_from=reader).write(out)
+        picture = _encode(largest.convert("RGB"), "JPEG") if largest else None
     return CleanFile(out.getvalue(), "application/pdf", picture)
 
 
@@ -148,18 +146,3 @@ def _has_active_content(reader: PdfReader) -> bool:
         elif isinstance(item, ArrayObject):
             queue += list(item)
     return False
-
-
-def largest_picture(reader: PdfReader) -> bytes | None:
-    """The biggest scan in the file, as a clean image."""
-    best: Image.Image | None = None
-    for page in reader.pages:
-        for found in islice(page.images, MAX_IMAGES_PER_PAGE):
-            image = found.image
-            if (
-                image is not None
-                and min(image.size) >= SCAN_MIN_SIDE
-                and (best is None or image.width * image.height > best.width * best.height)
-            ):
-                best = image
-    return _encode(best.convert("RGB"), "JPEG") if best else None
