@@ -89,3 +89,23 @@ Details: `docs/progress/T1-F.md`.
 - **Core fixes at the merge, tests first:** a pass needs the recording consent until the end of the call, and a second browser tab no longer drops a KYC call. The LiveKit webhook had no tests. It now has tests for its signature, the recording hash and lost calls.
 - **`UNVERIFIED`:** a real LiveKit call and an MP4 recording.
 - **On `main` with every phase merged:** 1,809 API tests and 195 web tests passed. ruff, mypy, ESLint and tsc are clean.
+
+## Phase 7: T2 Integration (2026-12-26): all ten journeys pass
+
+Through the real screens, API, worker and database, on the built-in fakes unless noted. Commands: `pnpm e2e` in `apps/web`, and `E2E_FABRIC=1 pnpm e2e ledger` for journey 9.
+
+| Journey | Result |
+|---|---|
+| 1 Happy path to simulated disbursal | Passed |
+| 2 Counter-offer of ₹6,66,000 with the reason | Passed |
+| 3 Decline with `OFFER_BELOW_MIN` explained | Passed |
+| 4 Referral, credit review, KYC, audit | Passed |
+| 5 Income corrected from ₹50,000 to ₹15,000 | Passed |
+| 6 Bureau timeout refers, never declines | Passed |
+| 7 Dropped call needs a new session | Passed |
+| 8 The KYC officer can't audit, even after a change of role | Passed |
+| 9 Ledger offline, then anchored after recovery | Passed on the real Fabric network: 17 events with real transaction IDs |
+| 10 Edited event detected | Passed |
+
+**Found by the journeys and fixed, tests first:** a crash when a page loaded while a call dropped, raw tracebacks in the crash log, and an auditor page that never left "Pending".
+
