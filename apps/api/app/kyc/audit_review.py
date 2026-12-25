@@ -54,7 +54,11 @@ def review(
             .order_by(KycSession.created_at.desc())
             .limit(1)
         ).one_or_none()
-        if session is None or session.recording_sha256 is None:
+        if session is None or session.egress_id is None:
+            raise conflict(
+                "RECORDING_MISSING", "This call has no recording. Return the case for a new call."
+            )
+        if session.recording_sha256 is None:
             raise conflict("RECORDING_PENDING", "The recording is not stored yet. Try again soon.")
     elif not body.notes:
         raise validation("Add notes to explain the return.", field="notes")

@@ -164,7 +164,9 @@ function SessionCard({ session }: { session: Schemas["KycSessionView"] }) {
       )}
       <div className="mt-3 flex flex-col items-start gap-2">
         <NoticeBar notice={notice} />
-        {recording.status !== "STORED" ? (
+        {recording.status === "NOT_RECORDED" ? (
+          <Alert tone="danger" title="This call has no recording. Return the case for a new call." />
+        ) : recording.status === "IN_PROGRESS" ? (
           <Alert tone="warning" title="The recording is not ready, so this case can't pass yet." />
         ) : url ? (
           <video controls src={url} aria-label="KYC call recording" className="w-full rounded-md" />

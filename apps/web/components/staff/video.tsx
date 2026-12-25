@@ -13,6 +13,7 @@ export function CallVideo({
   applicantVideo: RefObject<HTMLVideoElement | null>;
 }) {
   const [problem, setProblem] = useState<string>();
+  const [recording, setRecording] = useState(false);
   // Each poll brings a fresh token. The first one is enough for this room.
   const [first] = useState(join);
 
@@ -29,8 +30,10 @@ export function CallVideo({
             track.attach(applicantVideo.current);
           } else if (track.kind === Track.Kind.Audio) track.attach();
         });
+        room.on(RoomEvent.RecordingStatusChanged, setRecording);
         room.on(RoomEvent.Disconnected, () => setProblem("The call disconnected."));
         await room.connect(first.url, first.token);
+        setRecording(room.isRecording);
         leave = () => {
           room.removeAllListeners();
           void room.disconnect();
@@ -66,6 +69,11 @@ export function CallVideo({
         aria-label="Applicant's live video"
         className="aspect-video w-full rounded-md bg-stage"
       />
+      {!recording && !problem && (
+        <Alert tone="warning" title="The recording hasn't started yet.">
+          It starts after the applicant joins. Wait for it, or the call can&apos;t be audited.
+        </Alert>
+      )}
       {problem && <Alert tone="danger" title={problem} />}
     </div>
   );

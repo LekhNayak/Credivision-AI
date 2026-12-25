@@ -32,6 +32,10 @@ test("KYC-07: a real call is seen, captured, recorded, hashed and audited", asyn
   await expect(officer.getByText("Captured", { exact: true })).toHaveCount(1);
   await capture.last().click();
   await expect(officer.getByText("Captured", { exact: true })).toHaveCount(2);
+  // The recorder needs a while to start, and the officer's page says when it has.
+  await expect(officer.getByText("The recording hasn't started yet.")).toHaveCount(0, {
+    timeout: 90_000,
+  });
   await officer.waitForTimeout(6_000); // a few seconds of call to record
   for (const box of await officer.getByRole("checkbox").all()) await box.check();
   await officer.getByRole("button", { name: "Pass KYC" }).click();

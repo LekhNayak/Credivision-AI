@@ -18,6 +18,7 @@ from app.kyc.rooms import on_room_event
 from app.providers.storage import LocalStorage
 
 router = APIRouter(tags=["public"])
+USABLE = (api.EgressStatus.EGRESS_COMPLETE, api.EgressStatus.EGRESS_LIMIT_REACHED)
 
 
 @router.get("/files/{token}", response_class=FileResponse)
@@ -62,7 +63,8 @@ def livekit_webhook(
     except Exception:
         raise unauthenticated() from None
     if event.event == "egress_ended":
-        recordings.finish(db, event.egress_info.egress_id, providers)
+        info = event.egress_info
+        recordings.finish(db, info.egress_id, info.status in USABLE, providers)
     elif event.participant.disconnect_reason != DisconnectReason.DUPLICATE_IDENTITY:
         # A second tab takes over from the first. The person is still in the call.
         on_room_event(db, event.room.name, event.event, event.participant.identity, providers)

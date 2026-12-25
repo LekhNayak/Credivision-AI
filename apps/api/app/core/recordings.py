@@ -1,6 +1,7 @@
 """Start, stop and fingerprint call recordings (VOI-09, KYC-07)."""
 
 import hashlib
+import logging
 import uuid
 
 from sqlalchemy import select
@@ -12,6 +13,7 @@ from app.core.enums import AuditEventType
 from app.core.models import InterviewSession, KycSession
 from app.providers.registry import Providers
 
+log = logging.getLogger(__name__)
 type Recorded = InterviewSession | KycSession
 
 
@@ -34,12 +36,17 @@ def stop(db: Session, row: Recorded, providers: Providers) -> None:
         _store_hash(db, row, providers)
 
 
-def finish(db: Session, egress_id: str, providers: Providers) -> bool:
+def finish(db: Session, egress_id: str, completed: bool, providers: Providers) -> bool:
     """Handle LiveKit's egress_ended webhook. Safe to repeat."""
     row: Recorded | None = db.scalar(
         select(KycSession).where(KycSession.egress_id == egress_id)
     ) or db.scalar(select(InterviewSession).where(InterviewSession.egress_id == egress_id))
     if row is None or row.recording_sha256 is not None:
+        return False
+    if not completed:
+        # There is no usable file. Say so, or everyone would wait for it forever.
+        log.warning("recording failed", extra={"data": {"session_id": str(row.id)}})
+        row.egress_id = row.recording_key = None
         return False
     _store_hash(db, row, providers)
     return True
