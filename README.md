@@ -1,6 +1,36 @@
 # Credivision AI
 
-A demo education-loan application with an AI interview. All data is fictional, and this is not a lending service.
+Apply for an education loan by talking instead of filling in forms. An AI assistant interviews the applicant in English, Hindi or Marathi, by chat or video. Fixed rules decide, and people complete the identity check.
+
+> **Demo only.** This is a personal project, not a lending service. All data is fictional, and no real money, KYC or credit report is involved. It makes no claim to be RBI compliant.
+
+## How it works
+
+```mermaid
+flowchart LR
+    A[Applicant opens a secure link] --> B[AI interview]
+    B --> C[Confirms every answer]
+    C --> D[Documents and selfie]
+    D --> E[Co-applicant consents]
+    E --> F[Simulated checks and fixed rules]
+    F --> G[Officer's KYC call]
+    G --> H[Independent auditor]
+    H --> I[Offer and simulated loan]
+```
+
+- **The AI only extracts answers.** Python checks every value against the applicant's own words, and the applicant confirms it. The AI never sets eligibility, amounts, rates or verdicts.
+- **Rules decide, with reasons.** The policy is one versioned file, and each decision stores its inputs. The numbers are invented for this demo.
+- **Two people check each case.** The auditor can't be the officer who ran the call.
+- **Tampering shows.** Every step joins a hash chain, and key events are anchored on a Hyperledger Fabric network that needs both organisations to sign.
+
+| Part | Built with |
+|---|---|
+| Web | Next.js, TypeScript, Tailwind CSS |
+| API and worker | Python, FastAPI, SQLAlchemy, PostgreSQL, Redis |
+| Interview | Groq (Qwen), Gnani speech, LiveKit |
+| Ledger | Hyperledger Fabric, Go chaincode, a Node.js gateway service |
+
+Without keys, the app runs on built-in stand-ins for the AI, video, face checks and ledger, and labels what is simulated.
 
 ## Requirements
 
@@ -82,3 +112,30 @@ In the list, a cross marks a service that stopped. The others keep running.
 - **Ctrl+C takes about 25 seconds** when the voice agent cannot reach its LiveKit server. It is finishing its own shutdown.
 - **Turborepo collects anonymous usage data.** To turn that off for your user account, run `pnpm turbo telemetry disable`.
 - **Running `turbo` yourself on Windows:** add `--ui=tui`, as the pnpm scripts do. Without it, Turborepo's launcher also reads the keyboard, and the terminal may not return after Ctrl+C.
+
+## Try the demo
+
+[docs/runbook.md](docs/runbook.md) has a ten-minute walkthrough with four ready-made cases, and explains how to turn on the real services.
+
+## Tests
+
+```sh
+make check                      # lint, types and every test. No keys needed
+cd apps/web && pnpm e2e         # the end-to-end journeys, while pnpm dev is running
+```
+
+## What is proven, and what isn't
+
+- **Proven:** all ten end-to-end journeys, a real recorded KYC call on a local LiveKit server, and both organisations signing on a real local Fabric network.
+- **Extraction accuracy:** 60 fictional transcripts through Qwen gave 96% in English, 87% in Hindi and 83% in Marathi for critical answers. The target is 95%. Each figure rests on 23 answers. See the [report](eval/interview/results/report.md).
+- **Not proven yet:** a spoken interview with a real person, face and liveness accuracy, and the Hindi and Marathi wording.
+
+## Documents
+
+| File | What it holds |
+|---|---|
+| [credivision_ai_SDD.md](credivision_ai_SDD.md) | The specification |
+| [docs/spec-changes.md](docs/spec-changes.md) | Every change to it, with the reason |
+| [docs/progress.md](docs/progress.md) | What was built, tested and left open |
+| [docs/security-review.md](docs/security-review.md) | Security findings and known limits |
+| [docs/runbook.md](docs/runbook.md) | Demo, real services and troubleshooting |

@@ -24,6 +24,9 @@ Date: 2026-12-26. Scope: the whole repository at the end of Phase 7. It was done
 3. **Reveal reasons were free text. Fixed before the build.** They would have put personal data into the permanent audit log (SC-14).
 4. **An officer could pass a call after recording consent was withdrawn. Fixed.**
 
+5. **The development web server was open to the local network. Fixed.** It now listens on this machine only.
+6. **A failed recording left a case waiting forever. Fixed.** The auditor now sees that there is no recording and can only return the case.
+
 ## Scans (SEC-10)
 
 | Scan | Result |
