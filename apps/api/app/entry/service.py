@@ -31,6 +31,7 @@ from app.core.models import (
     DecisionRow,
     DeviceCheck,
     Document,
+    FieldSnapshot,
     InterviewSession,
     KycSession,
     Person,
@@ -192,12 +193,27 @@ def person_of(db: Session, application: Application, role: PersonRole) -> Person
     ).one_or_none()
 
 
+def latest_snapshot(db: Session, application_id: uuid.UUID) -> FieldSnapshot | None:
+    """The fields the applicant confirmed: {field_key: value}, as in fields.schema.json."""
+    return db.scalars(
+        select(FieldSnapshot)
+        .where(FieldSnapshot.application_id == application_id)
+        .order_by(FieldSnapshot.version.desc())
+        .limit(1)
+    ).one_or_none()
+
+
 def invite_coapplicant(db: Session, me: Me) -> LinkIssued:
     if me.application.state != State.COAPPLICANT_PENDING:
         raise invalid_transition(me.application.state.value, "INVITE_COAPPLICANT")
     person = person_of(db, me.application, PersonRole.COAPPLICANT)
     if person is None:
-        person = Person(application_id=me.application.id, role=PersonRole.COAPPLICANT)
+        snapshot = latest_snapshot(db, me.application.id)
+        person = Person(
+            application_id=me.application.id,
+            role=PersonRole.COAPPLICANT,
+            full_name=snapshot.fields_json["coapplicant_name"] if snapshot else None,
+        )
         db.add(person)
         db.flush()
     return issue_link(db, me.application, person, me.actor)

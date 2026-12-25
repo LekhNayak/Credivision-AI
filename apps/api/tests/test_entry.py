@@ -9,7 +9,15 @@ from sqlalchemy import select
 
 from app.core.clock import now
 from app.core.crypto import token_hash
-from app.core.models import AccessLink, Application, AuditEvent, Consent, DeviceCheck, Person
+from app.core.models import (
+    AccessLink,
+    Application,
+    AuditEvent,
+    Consent,
+    DeviceCheck,
+    FieldSnapshot,
+    Person,
+)
 from tests.conftest import Client
 
 APPLICANT = ["DATA_PROCESSING", "AI_INTERVIEW", "VIDEO_RECORDING", "LOCATION", "FACE_CHECK"]
@@ -357,6 +365,18 @@ def test_COA_01_the_two_sessions_do_not_mix(coapplicant, applicant):
     assert coapplicant.post("/me/withdraw").status_code == 403
     coapplicant.role = "applicant"
     assert coapplicant.get("/me/application").status_code == 401
+
+
+def test_COA_01_the_confirmed_name_reaches_the_coapplicant_record(applicant, db):
+    consent(applicant)
+    application = db.scalars(select(Application)).one()
+    application.state = "COAPPLICANT_PENDING"
+    snapshot = {"coapplicant_name": "Ravi Rao"}
+    db.add(FieldSnapshot(application_id=application.id, version=1, fields_json=snapshot))
+    db.commit()
+    applicant.post("/me/coapplicant-link")
+    names = {p.role.value: p.full_name for p in db.scalars(select(Person))}
+    assert names["COAPPLICANT"] == "Ravi Rao"
 
 
 def test_COA_01_a_second_invitation_replaces_the_first(coapplicant, applicant):
