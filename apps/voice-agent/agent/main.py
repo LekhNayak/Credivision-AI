@@ -9,11 +9,15 @@ The web app reads the agent's `cv_status` participant attribute:
   listening    it is waiting for an answer
   unavailable  voice doesn't work: offer chat now (VOI-08)
   ended        the interview is over: load the application again
-Captions arrive as LiveKit transcriptions (the `lk.transcription` text stream).
+If the agent isn't in the room 10 s after joining, the worker isn't running: offer chat too.
+
+Captions arrive as LiveKit text streams on the topic `lk.transcription`. The sender's identity says
+who spoke. Applicant captions come twice with the same `lk.segment_id`, so key them by it.
 """
 
 import asyncio
 import logging
+import math
 import sys
 from collections.abc import Callable, Coroutine
 from functools import partial
@@ -266,6 +270,11 @@ def main() -> None:
         api_key=settings.livekit_api_key,
         api_secret=settings.livekit_api_secret.get_secret_value(),
         log_level="INFO",
+        # v1 runs on one machine (OD-06). LiveKit's defaults keep eight idle workers and refuse
+        # calls above 70% CPU, so on a busy laptop the agent would never join.
+        num_idle_processes=1,
+        load_threshold=math.inf,
+        initialize_process_timeout=60,
     )
     server.rtc_session(run_interview, on_request=choose_room)
     cli.run_app(server)

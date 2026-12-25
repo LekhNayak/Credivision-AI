@@ -8,6 +8,7 @@ import asyncio
 import base64
 import json
 import logging
+import math
 from contextlib import asynccontextmanager, suppress
 from functools import partial
 from types import SimpleNamespace
@@ -302,6 +303,16 @@ def test_section_7_5_the_worker_refuses_to_start_without_keys(monkeypatch):
     with pytest.raises(SystemExit) as error:
         worker.main()
     assert "GNANI_API_KEY" in str(error.value)
+
+
+def test_OD_06_a_busy_machine_still_answers_calls(monkeypatch):
+    """LiveKit's defaults refuse calls above 70% CPU. v1 has only this one machine."""
+    servers = []
+    monkeypatch.setattr(worker, "load_settings", lambda: Settings(livekit_url="ws://x"))
+    monkeypatch.setattr(worker.cli, "run_app", servers.append)
+    worker.main()
+    assert servers[0]._load_threshold == math.inf
+    assert servers[0]._num_idle_processes == 1
 
 
 def test_D_05_the_agent_has_no_model_and_no_instructions():
