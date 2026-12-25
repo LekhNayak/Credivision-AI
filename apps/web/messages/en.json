@@ -1,0 +1,11 @@
+{
+  "common": {
+    "demoNotice": "Demo: use fictional data only",
+    "skip": "Skip to content"
+  },
+  "home": {
+    "title": "Apply by talking, not by filling forms",
+    "body": "Open the secure link you were given to start or continue your education loan application.",
+    "staff": "Staff sign-in"
+  }
+}

@@ -2,12 +2,12 @@
 
 | | |
 |---|---|
-| **Version** | 1.0 |
+| **Version** | 1.1. Changes since 1.0 are in `docs/spec-changes.md` |
 | **Date** | 2026-12-25 |
 | **Status** | Ready for build. Open decisions are in section 20, and each has a default |
 | **Project type** | Personal project. Not a live lending service |
 | **Audience** | Coding agents and the project owner |
-| **Companion file** | `theme.md` in the repo root, supplied by the owner (section 13) |
+| **Companion file** | `THEME.md` in the repo root, supplied by the owner (section 13) |
 
 > **Promise:** Loans shouldn't be guessed from forms. They should be understood through real conversations.
 
@@ -39,6 +39,8 @@ An AI agent interviews the applicant in a video call, in their own language. It 
 
 ### 1.3 First loan product
 **Education loan with one co-applicant.** All later products are out of scope for v1.
+
+`applications.product_code` records the product, and `EDUCATION` is the only allowed value. Interview fields, required documents and policy rules live in per-product config. There is no product picker and no generic product framework.
 
 ### 1.4 Users
 
@@ -206,8 +208,8 @@ flowchart LR
 
 ```text
 credivision-ai/
-├── Credivision AI SDD.md
-├── theme.md
+├── credivision_ai_SDD.md
+├── THEME.md
 ├── AGENTS.md                 # short pointer to section 0
 ├── docker-compose.yml
 ├── Makefile
@@ -228,12 +230,15 @@ credivision-ai/
 │   │   └── styles/tokens.css
 │   ├── api/
 │   │   ├── app/core/         # config, auth, db, state machine
+│   │   ├── app/entry/        # links, consent, location, contact, sign-in (T0)
+│   │   ├── app/products/     # per-product fields and documents
 │   │   ├── app/interview/
 │   │   ├── app/decision/
-│   │   ├── app/verification/
+│   │   ├── app/verification/ # confirmation, documents, checks
 │   │   ├── app/kyc/
 │   │   ├── app/offers/
 │   │   ├── app/audit/
+│   │   ├── app/ledger/       # ledger client and outbox worker (T1-E)
 │   │   ├── app/providers/    # adapters and mocks
 │   │   ├── migrations/
 │   │   └── tests/
@@ -261,6 +266,8 @@ Each external dependency MUST sit behind an interface with a deterministic fake.
 | `DocumentReader` | `read(file, type) -> DocumentResult` | Vision model or OCR | Fixture lookup |
 | `PanProvider`, `BureauProvider`, `AccountAggregatorProvider`, `DigiLockerProvider` | `fetch(ref) -> typed result` | None in v1 | **The v1 implementation** |
 | `LedgerClient` | `anchor(event)`, `get(event_id)` | Ledger service | In-memory ledger |
+| `VideoProvider` | `join`, `start_recording`, `stop_recording`, `close_room` | LiveKit | Simulated call and recording, labelled |
+| `IpCountryProvider` | `country(ip)` | None in v1 | Unknown for private addresses |
 
 ---
 
@@ -270,28 +277,29 @@ Use UUIDv7 or UUIDv4 primary keys. Store timestamps in UTC. Show them in Asia/Ko
 
 | Table | Key columns |
 |---|---|
-| `applications` | `id`, `public_ref`, `state`, `language`, `version`, `created_at`, `expires_at` |
-| `access_links` | `id`, `application_id`, `role` (`APPLICANT`/`COAPPLICANT`), `token_hash`, `expires_at`, `used_at` |
+| `applications` | `id`, `public_ref`, `product_code`, `state`, `state_changed_at`, `language`, `scenario_id`, `flags`, `claimed_by`, `claimed_at`, `version`, `created_at`, `expires_at` |
+| `access_links` | `id`, `application_id`, `person_id`, `role` (`APPLICANT`/`COAPPLICANT`), `token_hash`, `expires_at`, `used_at`, `revoked_at` |
 | `people` | `id`, `application_id`, `role`, `full_name`, `dob`, `phone_enc`, `email_enc`, `pan_enc`, `pan_last4` |
 | `consents` | `id`, `application_id`, `person_id`, `purpose`, `text_version`, `language`, `method`, `granted`, `created_at`, `withdrawn_at` |
 | `device_checks` | `id`, `application_id`, `session_type`, `lat`, `lng`, `accuracy_m`, `ip_country`, `result`, `created_at` |
-| `interview_sessions` | `id`, `application_id`, `mode` (`VIDEO`/`CHAT`), `room_name`, `status`, `current_field`, `started_at`, `ended_at` |
-| `transcript_turns` | `id`, `session_id`, `client_turn_id`, `speaker`, `text`, `language`, `started_at`, `ended_at` |
+| `interview_sessions` | `id`, `application_id`, `mode` (`VIDEO`/`CHAT`), `room_name`, `status`, `current_field`, `state_json`, `egress_id`, `recording_key`, `recording_sha256`, `started_at`, `ended_at` |
+| `transcript_turns` | `id`, `session_id`, `seq`, `client_turn_id`, `response_json`, `speaker`, `text`, `language`, `started_at`, `ended_at` |
 | `field_values` | `id`, `application_id`, `field_key`, `value_json`, `status`, `source`, `source_turn_id`, `evidence_quote`, `confidence`, `version` |
-| `documents` | `id`, `application_id`, `person_id`, `type`, `storage_key`, `sha256`, `mime`, `size`, `status`, `extracted_json` |
-| `checks` | `id`, `application_id`, `type`, `provider`, `status`, `result_json`, `created_at` |
+| `field_snapshots` | `id`, `application_id`, `version`, `fields_json`, `created_at` |
+| `documents` | `id`, `application_id`, `person_id`, `type`, `storage_key`, `sha256`, `mime`, `size`, `status`, `reject_code`, `extracted_json`, `created_at` |
+| `checks` | `id`, `application_id`, `type`, `subject_role`, `provider`, `status`, `result_json`, `created_at` |
 | `decisions` | `id`, `application_id`, `policy_version`, `input_snapshot_json`, `outcome`, `reason_codes`, `terms_json`, `created_at` |
-| `reviews` | `id`, `application_id`, `type` (`CREDIT`/`KYC`/`AUDIT`), `reviewer_id`, `outcome`, `checklist_json`, `notes`, `created_at` |
-| `kyc_sessions` | `id`, `application_id`, `officer_id`, `room_name`, `status`, `challenge_json`, `recording_key`, `recording_sha256` |
-| `offers` | `id`, `application_id`, `proposal_no`, `terms_json`, `kfs_json`, `valid_until`, `acknowledged_at`, `accepted_at` |
+| `reviews` | `id`, `application_id`, `type` (`CREDIT`/`KYC`/`AUDIT`), `reviewer_id`, `outcome`, `reason_codes`, `checklist_json`, `notes`, `created_at` |
+| `kyc_sessions` | `id`, `application_id`, `officer_id`, `room_name`, `status`, `challenge_json`, `location_json`, `egress_id`, `recording_key`, `recording_sha256`, `created_at`, `started_at`, `ended_at` |
+| `offers` | `id`, `application_id`, `decision_id`, `proposal_no`, `terms_json`, `kfs_json`, `valid_until`, `acknowledged_at`, `accepted_at` |
 | `loans` | `id`, `offer_id`, `disbursed_at`, `cooling_off_until`, `exited_at`, `exit_amount_paise` |
 | `audit_events` | `id`, `application_id`, `seq`, `event_type`, `actor_type`, `actor_id`, `payload_json`, `nonce`, `prev_hash`, `event_hash`, `occurred_at` |
 | `ledger_outbox` | `event_id`, `status`, `attempts`, `next_attempt_at`, `tx_id`, `last_error` |
-| `staff_users` | `id`, `email`, `password_hash`, `role`, `active` |
+| `staff_users` | `id`, `email`, `display_name`, `password_hash`, `role`, `active`, `session_epoch` |
 | `idempotency_keys` | `key`, `actor`, `route`, `request_hash`, `response_json`, `expires_at` |
 
 **Constraints**
-- `audit_events`: unique `(application_id, seq)`. The app's database role MUST NOT have `UPDATE` or `DELETE` on this table.
+- `audit_events`: unique `(application_id, seq)`. The app's database role MUST NOT have `UPDATE` or `DELETE` on this table. It also has no `UPDATE` on `field_snapshots`.
 - `transcript_turns`: unique `(session_id, client_turn_id)`.
 - `field_values`: changes add a new version. Old versions stay.
 - `applications.version` provides optimistic locking.
@@ -874,9 +882,10 @@ A real launch would need a regulated lender, legal review, security audit, appro
 ## 15. API contracts
 
 ### 15.1 Conventions
-- Base path: `/api/v1`. JSON uses `snake_case`.
+- Base path: `/api/v1`. JSON uses `snake_case`. `/internal/*` and `/health/*` sit at the server root, so the web proxy never exposes them.
+- `/me` endpoints read the applicant cookie. `X-Session-Role: COAPPLICANT` selects the co-applicant cookie.
 - Money fields end in `_paise`. Rates end in `_bps`.
-- State-changing POST requests require `Idempotency-Key`.
+- State-changing POST requests require `Idempotency-Key`. Sign-in, sign-out, link exchange, internal routes and webhooks don't.
 - Wave 0 turns this section into the complete `openapi.yaml`.
 
 **Error shape**
@@ -933,17 +942,29 @@ Standard codes: `UNAUTHENTICATED` 401, `FORBIDDEN` 403, `NOT_FOUND` 404, `INVALI
 | `POST /internal/interviews/{id}/turns` | Voice worker |
 | `POST /webhooks/livekit` | LiveKit, signature verified |
 | `GET /health/live` / `GET /health/ready` | Infrastructure |
+| `GET /me/consents`, `PUT /me/language` | Applicant, co-applicant (language: applicant) |
+| `GET /me/interviews/current`, `POST /me/fields/manual-entry` | Applicant |
+| `GET /me/offer/kfs.pdf` | Applicant |
+| `GET /files/{token}` | Signed link |
+| `GET /staff/me` | Staff |
+| `GET /staff/applications` | Admin |
+| `POST /staff/applications/{id}/release`, `/checks/retry`, `/reveal` | Officer |
+| `GET /staff/documents/{id}/url` | Officer, auditor |
+| `GET /staff/kyc-sessions/{id}`, `GET /staff/kyc-sessions/{id}/recording` | Officer, auditor |
+| `POST /staff/kyc-sessions/{id}/captures` | Officer |
+| `GET /internal/interviews/{id}` | Voice worker |
 
 ### 15.3 Environment variables
 
 ```text
-APP_ENV  APP_BASE_URL  DATABASE_URL  REDIS_URL
+APP_ENV  APP_BASE_URL  API_INTERNAL_URL  DATABASE_URL  DATABASE_ADMIN_URL  REDIS_URL
+POSTGRES_ADMIN_PASSWORD  SEED_STAFF_PASSWORD
 SESSION_SECRET  FIELD_ENCRYPTION_KEY  LEDGER_HMAC_KEY  INTERNAL_SERVICE_TOKEN
 LIVEKIT_URL  LIVEKIT_API_KEY  LIVEKIT_API_SECRET
 SARVAM_API_KEY  SARVAM_SPEAKER_EN  SARVAM_SPEAKER_HI  SARVAM_SPEAKER_MR
 LLM_PROVIDER  LLM_MODEL  LLM_API_KEY
 STORAGE_BACKEND  STORAGE_LOCAL_PATH  S3_BUCKET  S3_REGION=ap-south-1
-LEDGER_BACKEND=fake|fabric  LEDGER_SERVICE_URL
+LEDGER_BACKEND=fake|fabric  LEDGER_SERVICE_URL  LEDGER_SERVICE_TOKEN
 FACE_BACKEND=fake|insightface  LIVENESS_BACKEND=fake|minifasnet
 DEMO_LOCATION_OVERRIDE=false  POLICY_VERSION=edu-demo-1.0
 ```
@@ -1013,7 +1034,7 @@ Run Wave 0 with **one agent**. Run Wave 1 with up to six agents, each on its own
 
 #### T0: Foundation
 - **Read:** all sections.
-- **Owns:** root files, `contracts/`, `apps/api/app/core/`, `apps/api/app/audit/`, migrations, shared UI shell and CI.
+- **Owns:** root files, `contracts/`, `apps/api/app/core/`, `apps/api/app/entry/`, `apps/api/app/products/`, `apps/api/app/audit/`, migrations, shared UI shell and CI.
 - **Build:** repo, Compose, complete contracts, full schema, state machine, authentication, local hash chain, outbox table, adapter interfaces, all fakes, seed users and generated types.
 - **Done when:** `make setup`, `make dev` and `make test` work from a clean clone without API keys. The hash vectors pass. Every section 15 endpoint exists or returns a typed 501.
 
@@ -1035,12 +1056,12 @@ Run Wave 0 with **one agent**. Run Wave 1 with up to six agents, each on its own
 
 #### T1-D: Verification
 - **Read:** 8, 14, 16.4.
-- **Owns:** `apps/api/app/verification/`, `apps/api/app/providers/`, `eval/vision/`.
+- **Owns:** `apps/api/app/verification/` (including CNF-01 to CNF-05), `apps/api/app/providers/`, `eval/vision/`.
 - **Done when:** uploads, document reading, face, liveness and mock scenarios pass. Real models can be turned on by config.
 
 #### T1-E: Ledger
 - **Read:** 5, 12, 14.
-- **Owns:** `chaincode/`, `apps/ledger-service/`, `infra/fabric/`, outbox worker.
+- **Owns:** `chaincode/`, `apps/ledger-service/`, `infra/fabric/`, `apps/api/app/ledger/` (client and outbox worker).
 - **Done when:** both organisations endorse a real local transaction. Duplicate, offline recovery and tamper tests pass.
 
 #### T1-F: Staff, KYC and audit
@@ -1062,7 +1083,7 @@ Run Wave 0 with **one agent**. Run Wave 1 with up to six agents, each on its own
 ```text
 You are implementing task <TASK ID> of Credivision AI.
 
-Read "Credivision AI SDD.md" sections 0–5 and the sections listed on your
+Read "credivision_ai_SDD.md" sections 0–5 and the sections listed on your
 task card. Follow the contracts exactly. Edit only the paths your card owns.
 
 1. List the requirement IDs you will implement.
@@ -1133,7 +1154,7 @@ Agents use the default until the owner changes it.
 | OD-02 | LiveKit hosting | LiveKit Cloud for development if available, otherwise self-hosted |
 | OD-03 | First loan product | Education loan |
 | OD-04 | Launch languages | English, Hindi and Marathi |
-| OD-05 | Visual theme | Neutral tokens until `theme.md` arrives |
+| OD-05 | Visual theme | `THEME.md` has arrived and is applied through tokens |
 | OD-06 | Deployment | Local only for v1 |
 
 ---

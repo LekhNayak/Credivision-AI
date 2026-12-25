@@ -1,0 +1,72 @@
+/* The only file with raw style values. Source: THEME.md. Conflicts: docs/handoffs.md. */
+:root {
+  /* color */
+  --cv-bg: #ffffff;
+  --cv-surface: #f9f9f9;
+  --cv-surface-raised: #ffffff;
+  --cv-surface-sunken: #f3f4f6;
+  --cv-stage: #000000; /* video stage only */
+  --cv-text: #101828;
+  --cv-text-muted: #4a5565;
+  --cv-text-subtle: #6a7282; /* use on bg, surface and surface-raised only */
+  --cv-border: #e5e7eb;
+  --cv-border-control: #868e9c;
+  --cv-primary: #252525;
+  --cv-primary-hover: #000000;
+  --cv-on-primary: #ffffff;
+  --cv-accent: #eaeaea; /* hover and selected fill */
+  --cv-focus: #252525;
+  --cv-success: #007a55;
+  --cv-success-soft: #ecfdf5;
+  --cv-success-line: #a4f4cf;
+  --cv-warning: #bb4d00;
+  --cv-warning-soft: #fffbeb;
+  --cv-warning-line: #fee685;
+  --cv-danger: #c10007;
+  --cv-danger-soft: #fef2f2;
+  --cv-danger-line: #ffc9c9;
+  --cv-info: #1447e6;
+  --cv-info-soft: #eff6ff;
+  --cv-info-line: #90c5ff;
+  --cv-scrim: rgb(0 0 0 / 0.45);
+
+  /* type */
+  --cv-font-body:
+    -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", "Noto Sans",
+    "Noto Sans Devanagari", "Nirmala UI", Arial, sans-serif;
+  --cv-font-display: var(--cv-font-body);
+  --cv-font-mono: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace;
+  --cv-size-xs: 0.75rem;
+  --cv-size-sm: 0.875rem;
+  --cv-size-base: 1rem;
+  --cv-size-lg: 1.125rem;
+  --cv-size-xl: 1.25rem;
+  --cv-size-2xl: 1.5rem;
+  --cv-size-3xl: 1.875rem;
+  --cv-weight-regular: 400;
+  --cv-weight-medium: 500;
+  --cv-weight-semibold: 600;
+  --cv-weight-bold: 700;
+
+  /* shape */
+  --cv-radius-sm: 8px;
+  --cv-radius-md: 12px;
+  --cv-radius-lg: 16px;
+  --cv-radius-full: 9999px;
+  --cv-border-width: 1px;
+
+  /* space */
+  --cv-space: 4px;
+  --cv-content-max-width: 40rem;
+  --cv-page-max-width: 90rem;
+  --cv-sidebar-width: 248px;
+
+  /* depth: only for selected, hovered or floating things */
+  --cv-shadow-sm: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+  --cv-shadow-md: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+
+  /* motion */
+  --cv-duration-fast: 150ms;
+  --cv-duration-normal: 200ms;
+  --cv-easing-standard: cubic-bezier(0.4, 0, 0.2, 1);
+}

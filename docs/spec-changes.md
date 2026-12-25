@@ -82,3 +82,16 @@ These settle points the SDD left open. None changes a stated requirement.
 6. **`Idempotency-Key`** is not required for sign-in, sign-out, link exchange, internal routes or webhooks.
 7. **Decline after a retry.** A retried check may produce a hard decline. The officer can then only reject.
 8. **IP country.** v1 is local only, so real IP lookup has no provider. The adapter returns "unknown" for private addresses, and the officer sees that.
+
+## SC-08: Only fictional PANs are accepted (AGENT-APPROVED)
+
+Section 14.1 forbids real PANs. The fourth letter of a real PAN is a holder type and is never `Z`. The API therefore accepts only `AAAZA9999A` shapes, for example `ABCZE1234F`, so a real PAN can't be stored by mistake.
+
+## SC-09: Two more adapters in section 4.3 (AGENT-APPROVED)
+
+- `VideoProvider`: LiveKit is an external dependency, and the suite must run without it. With no `LIVEKIT_URL`, calls and recordings are simulated and labelled.
+- `IpCountryProvider`: used by LOC-02 and KYC-02. See SC-07, point 8.
+
+## SC-10: Ports (AGENT-APPROVED)
+
+Web 3100, API 8100, ledger service 8200, PostgreSQL 15432, Redis 16379. These avoid other local projects and the port ranges Windows reserves.

@@ -1,0 +1,127 @@
+@import "tailwindcss";
+@import "./tokens.css";
+
+/* Tailwind only knows these names, so an off-theme class such as bg-red-500 does nothing. */
+@theme inline {
+  --*: initial;
+
+  --breakpoint-sm: 40rem;
+  --breakpoint-md: 48rem;
+  --breakpoint-lg: 64rem;
+  --breakpoint-xl: 80rem;
+
+  --spacing: var(--cv-space);
+  --container-content: var(--cv-content-max-width);
+  --container-page: var(--cv-page-max-width);
+  --container-sidebar: var(--cv-sidebar-width);
+
+  --color-transparent: transparent;
+  --color-current: currentColor;
+  --color-bg: var(--cv-bg);
+  --color-surface: var(--cv-surface);
+  --color-surface-raised: var(--cv-surface-raised);
+  --color-surface-sunken: var(--cv-surface-sunken);
+  --color-stage: var(--cv-stage);
+  --color-text: var(--cv-text);
+  --color-text-muted: var(--cv-text-muted);
+  --color-text-subtle: var(--cv-text-subtle);
+  --color-border: var(--cv-border);
+  --color-border-control: var(--cv-border-control);
+  --color-primary: var(--cv-primary);
+  --color-primary-hover: var(--cv-primary-hover);
+  --color-on-primary: var(--cv-on-primary);
+  --color-accent: var(--cv-accent);
+  --color-focus: var(--cv-focus);
+  --color-success: var(--cv-success);
+  --color-success-soft: var(--cv-success-soft);
+  --color-success-line: var(--cv-success-line);
+  --color-warning: var(--cv-warning);
+  --color-warning-soft: var(--cv-warning-soft);
+  --color-warning-line: var(--cv-warning-line);
+  --color-danger: var(--cv-danger);
+  --color-danger-soft: var(--cv-danger-soft);
+  --color-danger-line: var(--cv-danger-line);
+  --color-info: var(--cv-info);
+  --color-info-soft: var(--cv-info-soft);
+  --color-info-line: var(--cv-info-line);
+  --color-scrim: var(--cv-scrim);
+
+  --font-body: var(--cv-font-body);
+  --font-display: var(--cv-font-display);
+  --font-mono: var(--cv-font-mono);
+  --text-xs: var(--cv-size-xs);
+  --text-xs--line-height: 1.5;
+  --text-sm: var(--cv-size-sm);
+  --text-sm--line-height: 1.5;
+  --text-base: var(--cv-size-base);
+  --text-base--line-height: 1.5;
+  --text-lg: var(--cv-size-lg);
+  --text-lg--line-height: 1.5;
+  --text-xl: var(--cv-size-xl);
+  --text-xl--line-height: 1.4;
+  --text-2xl: var(--cv-size-2xl);
+  --text-2xl--line-height: 1.35;
+  --text-3xl: var(--cv-size-3xl);
+  --text-3xl--line-height: 1.25;
+  --font-weight-regular: var(--cv-weight-regular);
+  --font-weight-medium: var(--cv-weight-medium);
+  --font-weight-semibold: var(--cv-weight-semibold);
+  --font-weight-bold: var(--cv-weight-bold);
+
+  --radius-sm: var(--cv-radius-sm);
+  --radius-md: var(--cv-radius-md);
+  --radius-lg: var(--cv-radius-lg);
+  --radius-full: var(--cv-radius-full);
+  --shadow-sm: var(--cv-shadow-sm);
+  --shadow-md: var(--cv-shadow-md);
+
+  --default-transition-duration: var(--cv-duration-fast);
+  --default-transition-timing-function: var(--cv-easing-standard);
+  --animate-spin: spin 1s linear infinite;
+  --animate-pulse: pulse 2s var(--cv-easing-standard) infinite;
+
+  @keyframes spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+  @keyframes pulse {
+    50% {
+      opacity: 0.5;
+    }
+  }
+}
+
+@layer base {
+  *,
+  ::before,
+  ::after {
+    border-color: var(--cv-border);
+  }
+  html {
+    font-family: var(--cv-font-body);
+    color: var(--cv-text);
+    background: var(--cv-bg);
+  }
+  :focus-visible {
+    outline: 3px solid var(--cv-focus);
+    outline-offset: 2px;
+  }
+  ::selection {
+    background: var(--cv-primary);
+    color: var(--cv-on-primary);
+  }
+  dialog::backdrop {
+    background: var(--cv-scrim);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
