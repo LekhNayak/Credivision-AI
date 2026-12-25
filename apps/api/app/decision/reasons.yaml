@@ -1,0 +1,140 @@
+# What applicants read for each reason code (DEC-05). Say what happened. Never give advice on
+# raising a score, and never name a threshold (UX-08).
+
+# --- Policy rules (app/decision/policy.py) ---
+AGE_BELOW_18:
+  en-IN: The applicant must be at least 18 years old for this loan.
+  hi-IN: इस ऋण के लिए आवेदक की उम्र कम से कम 18 साल होनी चाहिए।
+  mr-IN: या कर्जासाठी अर्जदाराचे वय किमान 18 वर्षे असणे आवश्यक आहे.
+SCORE_BELOW_MIN:
+  en-IN: The co-applicant's credit score is below the minimum for this loan.
+  hi-IN: सह-आवेदक का क्रेडिट स्कोर इस ऋण के लिए तय न्यूनतम स्तर से कम है।
+  mr-IN: सह-अर्जदाराचा क्रेडिट स्कोअर या कर्जासाठी ठरवलेल्या किमान पातळीपेक्षा कमी आहे.
+OFFER_BELOW_MIN:
+  en-IN: Based on the co-applicant's verified income and monthly payments, and the course cost, the amount we could offer is below our smallest loan.
+  hi-IN: सह-आवेदक की सत्यापित आय, मासिक किस्तों और कोर्स की लागत के आधार पर, हम जितनी राशि दे सकते हैं वह हमारे सबसे छोटे ऋण से कम है।
+  mr-IN: सह-अर्जदाराचे पडताळलेले उत्पन्न, मासिक हप्ते आणि अभ्यासक्रमाचा खर्च पाहता, आम्ही देऊ शकतो ती रक्कम आमच्या सर्वात लहान कर्जापेक्षा कमी आहे.
+SCORE_BORDERLINE:
+  en-IN: The co-applicant's credit score needs a closer look, so an officer reviews the application.
+  hi-IN: सह-आवेदक के क्रेडिट स्कोर को और ध्यान से देखना ज़रूरी है, इसलिए एक अधिकारी आवेदन की समीक्षा करते हैं।
+  mr-IN: सह-अर्जदाराचा क्रेडिट स्कोअर अधिक बारकाईने पाहणे आवश्यक आहे, म्हणून अधिकारी अर्जाचा आढावा घेतात.
+NO_CREDIT_HISTORY:
+  en-IN: We found no credit history for the co-applicant, so an officer reviews the application.
+  hi-IN: सह-आवेदक का कोई क्रेडिट इतिहास नहीं मिला, इसलिए एक अधिकारी आवेदन की समीक्षा करते हैं।
+  mr-IN: सह-अर्जदाराचा क्रेडिट इतिहास सापडला नाही, म्हणून अधिकारी अर्जाचा आढावा घेतात.
+INCOME_MISMATCH:
+  en-IN: The co-applicant's income you told us and the income we verified are quite different.
+  hi-IN: सह-आवेदक की बताई गई आय और सत्यापित आय में काफ़ी अंतर है।
+  mr-IN: सह-अर्जदाराचे सांगितलेले उत्पन्न आणि पडताळलेले उत्पन्न यांत मोठा फरक आहे.
+OBLIGATION_MISMATCH:
+  en-IN: The co-applicant's monthly loan payments you told us and those in the credit report are quite different.
+  hi-IN: सह-आवेदक की बताई गई मासिक किस्तों और क्रेडिट रिपोर्ट में दर्ज किस्तों में काफ़ी अंतर है।
+  mr-IN: सह-अर्जदाराचे सांगितलेले मासिक हप्ते आणि क्रेडिट अहवालातील हप्ते यांत मोठा फरक आहे.
+PAN_MISMATCH:
+  en-IN: An officer needs to check the name or date of birth on a PAN record.
+  hi-IN: पैन रिकॉर्ड में दर्ज नाम या जन्मतिथि की जाँच एक अधिकारी को करनी होगी।
+  mr-IN: पॅन नोंदीतील नाव किंवा जन्मतारीख अधिकाऱ्यांनी तपासणे आवश्यक आहे.
+DOCUMENT_MISMATCH:
+  en-IN: We could not match the admission or fee details in your documents with what you told us.
+  hi-IN: आपके दस्तावेज़ों में दी गई प्रवेश या फ़ीस की जानकारी का मिलान आपकी बताई जानकारी से नहीं हो सका।
+  mr-IN: तुमच्या कागदपत्रांतील प्रवेश किंवा शुल्काचा तपशील तुम्ही सांगितलेल्या माहितीशी जुळला नाही.
+INCOME_UNVERIFIED:
+  en-IN: We could not verify the co-applicant's income yet, so we can't work out an amount.
+  hi-IN: हम अभी सह-आवेदक की आय सत्यापित नहीं कर पाए, इसलिए राशि तय नहीं की जा सकी।
+  mr-IN: सह-अर्जदाराच्या उत्पन्नाची पडताळणी अद्याप होऊ शकली नाही, त्यामुळे रक्कम ठरवता आली नाही.
+BUREAU_UNAVAILABLE:
+  en-IN: We could not get the co-applicant's credit report yet. This does not count against you.
+  hi-IN: हमें अभी सह-आवेदक की क्रेडिट रिपोर्ट नहीं मिल पाई। इसे आपके ख़िलाफ़ नहीं माना जाता।
+  mr-IN: सह-अर्जदाराचा क्रेडिट अहवाल अद्याप मिळू शकला नाही. ही बाब तुमच्या विरोधात धरली जात नाही.
+
+# --- Officer's credit review (CreditReason) ---
+INCOME_ACCEPTED:
+  en-IN: An officer accepted the co-applicant's income details.
+  hi-IN: एक अधिकारी ने सह-आवेदक की आय का विवरण स्वीकार किया।
+  mr-IN: अधिकाऱ्यांनी सह-अर्जदाराच्या उत्पन्नाचा तपशील स्वीकारला.
+DOCUMENTS_ACCEPTED:
+  en-IN: An officer accepted the documents.
+  hi-IN: एक अधिकारी ने दस्तावेज़ स्वीकार किए।
+  mr-IN: अधिकाऱ्यांनी कागदपत्रे स्वीकारली.
+IDENTITY_ACCEPTED:
+  en-IN: An officer accepted the identity details.
+  hi-IN: एक अधिकारी ने पहचान का विवरण स्वीकार किया।
+  mr-IN: अधिकाऱ्यांनी ओळखीचा तपशील स्वीकारला.
+CREDIT_PROFILE_ACCEPTED:
+  en-IN: An officer accepted the co-applicant's credit record.
+  hi-IN: एक अधिकारी ने सह-आवेदक का क्रेडिट रिकॉर्ड स्वीकार किया।
+  mr-IN: अधिकाऱ्यांनी सह-अर्जदाराची क्रेडिट नोंद स्वीकारली.
+AFFORDABILITY:
+  en-IN: An officer found that the monthly payments would be too high for the co-applicant's income.
+  hi-IN: एक अधिकारी ने पाया कि सह-आवेदक की आय के हिसाब से मासिक किस्तें बहुत ज़्यादा होंगी।
+  mr-IN: सह-अर्जदाराच्या उत्पन्नाच्या तुलनेत मासिक हप्ते खूप जास्त होतील, असे अधिकाऱ्यांना आढळले.
+UNRESOLVED_MISMATCH:
+  en-IN: Some details did not match, and an officer could not resolve the difference.
+  hi-IN: कुछ जानकारी मेल नहीं खाई और अधिकारी इस अंतर को सुलझा नहीं सके।
+  mr-IN: काही तपशील जुळले नाहीत आणि अधिकाऱ्यांना हा फरक दूर करता आला नाही.
+DOCUMENTS_NOT_ACCEPTED:
+  en-IN: An officer could not accept one or more of your documents.
+  hi-IN: एक अधिकारी आपके एक या अधिक दस्तावेज़ स्वीकार नहीं कर सके।
+  mr-IN: अधिकारी तुमची एक किंवा अधिक कागदपत्रे स्वीकारू शकले नाहीत.
+POLICY_DECLINE:
+  en-IN: The application does not meet the rules for this loan.
+  hi-IN: यह आवेदन इस ऋण के नियमों को पूरा नहीं करता।
+  mr-IN: हा अर्ज या कर्जाच्या नियमांची पूर्तता करत नाही.
+
+# --- Video KYC (KycReason) ---
+CHECKLIST_COMPLETE:
+  en-IN: The video call check was completed.
+  hi-IN: वीडियो कॉल की जाँच पूरी हो गई।
+  mr-IN: व्हिडिओ कॉलवरील तपासणी पूर्ण झाली.
+CALL_DROPPED:
+  en-IN: The video call ended before the check was complete. A new call is needed.
+  hi-IN: जाँच पूरी होने से पहले वीडियो कॉल कट गई। नई कॉल करनी होगी।
+  mr-IN: तपासणी पूर्ण होण्यापूर्वी व्हिडिओ कॉल खंडित झाला. नवीन कॉल करावा लागेल.
+PROMPTING_OBSERVED:
+  en-IN: During the video call, it appeared that someone else was helping with the answers.
+  hi-IN: वीडियो कॉल के दौरान ऐसा लगा कि कोई और जवाब देने में मदद कर रहा था।
+  mr-IN: व्हिडिओ कॉलदरम्यान उत्तरे देण्यासाठी दुसरे कोणी मदत करत असल्याचे दिसले.
+IDENTITY_MISMATCH:
+  en-IN: The officer could not match the person on the video call with the identity documents.
+  hi-IN: अधिकारी वीडियो कॉल पर मौजूद व्यक्ति का मिलान पहचान दस्तावेज़ों से नहीं कर सके।
+  mr-IN: व्हिडिओ कॉलवरील व्यक्ती आणि ओळखपत्रे यांची जुळणी अधिकाऱ्यांना करता आली नाही.
+SUSPECTED_SPOOF:
+  en-IN: The officer could not confirm that a live person was on the video call.
+  hi-IN: अधिकारी यह पुष्टि नहीं कर सके कि वीडियो कॉल पर कोई व्यक्ति सचमुच मौजूद था।
+  mr-IN: व्हिडिओ कॉलवर व्यक्ती प्रत्यक्ष उपस्थित असल्याची खात्री अधिकाऱ्यांना करता आली नाही.
+LOCATION_NOT_ACCEPTABLE:
+  en-IN: The video call must be made from inside India, and we could not confirm that.
+  hi-IN: वीडियो कॉल भारत के भीतर से होनी चाहिए और हम इसकी पुष्टि नहीं कर सके।
+  mr-IN: व्हिडिओ कॉल भारतातूनच होणे आवश्यक आहे आणि आम्ही त्याची खात्री करू शकलो नाही.
+APPLICANT_REFUSED:
+  en-IN: The video call check was not completed because the applicant chose not to continue.
+  hi-IN: आवेदक ने आगे न बढ़ने का फ़ैसला किया, इसलिए वीडियो कॉल की जाँच पूरी नहीं हुई।
+  mr-IN: अर्जदाराने पुढे न जाण्याचा निर्णय घेतल्याने व्हिडिओ कॉलवरील तपासणी पूर्ण झाली नाही.
+OTHER:
+  en-IN: An officer recorded another reason. Contact the grievance desk to ask about it.
+  hi-IN: एक अधिकारी ने कोई अन्य कारण दर्ज किया है। इसके बारे में पूछने के लिए शिकायत निवारण डेस्क से संपर्क करें।
+  mr-IN: अधिकाऱ्यांनी इतर कारण नोंदवले आहे. त्याबद्दल विचारण्यासाठी तक्रार निवारण कक्षाशी संपर्क साधा.
+
+# --- Why an offer is lower than the amount requested (OfferLimit) ---
+OFFER_LIMITED_BY_CAPACITY:
+  en-IN: This is less than you asked for. It is the most we can offer with the co-applicant's verified income and existing monthly payments.
+  hi-IN: यह राशि आपकी माँगी गई राशि से कम है। सह-आवेदक की सत्यापित आय और मौजूदा मासिक किस्तों को देखते हुए, हम अधिकतम इतनी ही राशि दे सकते हैं।
+  mr-IN: ही रक्कम तुम्ही मागितलेल्या रकमेपेक्षा कमी आहे. सह-अर्जदाराचे पडताळलेले उत्पन्न आणि सध्याचे मासिक हप्ते पाहता, आम्ही जास्तीत जास्त एवढीच रक्कम देऊ शकतो.
+OFFER_LIMITED_BY_COURSE_COST:
+  en-IN: This is less than you asked for. We don't lend more than the course costs.
+  hi-IN: यह राशि आपकी माँगी गई राशि से कम है। हम कोर्स की लागत से ज़्यादा ऋण नहीं देते।
+  mr-IN: ही रक्कम तुम्ही मागितलेल्या रकमेपेक्षा कमी आहे. आम्ही अभ्यासक्रमाच्या खर्चापेक्षा जास्त कर्ज देत नाही.
+OFFER_LIMITED_BY_PRODUCT_MAX:
+  en-IN: This is less than you asked for. It is the largest education loan we give.
+  hi-IN: यह राशि आपकी माँगी गई राशि से कम है। शिक्षा ऋण में हम अधिकतम इतनी ही राशि देते हैं।
+  mr-IN: ही रक्कम तुम्ही मागितलेल्या रकमेपेक्षा कमी आहे. शैक्षणिक कर्जात आम्ही जास्तीत जास्त एवढीच रक्कम देतो.
+OFFER_ROUNDED_DOWN:
+  en-IN: This is slightly less than you asked for, because loan amounts are rounded down to whole thousands of rupees.
+  hi-IN: यह राशि आपकी माँगी गई राशि से थोड़ी कम है, क्योंकि ऋण की राशि पूरे हज़ार रुपयों में रखी जाती है।
+  mr-IN: ही रक्कम तुम्ही मागितलेल्या रकमेपेक्षा थोडी कमी आहे, कारण कर्जाची रक्कम पूर्ण हजार रुपयांमध्ये ठेवली जाते.
+
+# Used for any code that is not in this file.
+UNKNOWN:
+  en-IN: We can't show this reason here. Contact the grievance desk to ask about it.
+  hi-IN: यह कारण यहाँ नहीं दिखाया जा सकता। इसके बारे में पूछने के लिए शिकायत निवारण डेस्क से संपर्क करें।
+  mr-IN: हे कारण येथे दाखवता येत नाही. त्याबद्दल विचारण्यासाठी तक्रार निवारण कक्षाशी संपर्क साधा.
