@@ -26,6 +26,14 @@
     "body": "Open the secure link you were given to start or continue your education loan application.",
     "staff": "Staff sign-in"
   },
+  "crash": {
+    "title": "Something went wrong on this page",
+    "body": "Your saved answers are safe. Try again, or open your link again."
+  },
+  "notFound": {
+    "title": "We can't find this page",
+    "body": "Check the address, or open the link you were given."
+  },
   "titles": {
     "link": "Opening your application",
     "consent": "Your consent",

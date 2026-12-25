@@ -1,11 +1,14 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { NextIntlClientProvider } from "next-intl";
 import { describe, expect, it, vi } from "vitest";
+import CrashPage from "@/app/error";
 import { ApplicantShell } from "@/components/shell/applicant-shell";
 import { StaffShell } from "@/components/shell/staff-shell";
 import { Button } from "@/components/ui/button";
 import { Checkbox, TextField } from "@/components/ui/field";
 import { Alert, Badge } from "@/components/ui/status";
+import hi from "@/messages/hi.json";
 
 vi.mock("next/navigation", () => ({ usePathname: () => "/staff/queue" }));
 
@@ -19,6 +22,19 @@ describe("UX-07: the demo notice is on every screen", () => {
       </ApplicantShell>,
     );
     expect(screen.getByText(notice)).toBeVisible();
+  });
+
+  it("UX-02: stays on a crash page, which offers another try", async () => {
+    const reset = vi.fn();
+    render(
+      <NextIntlClientProvider locale="hi" messages={hi} timeZone="Asia/Kolkata">
+        <CrashPage reset={reset} />
+      </NextIntlClientProvider>,
+    );
+    expect(screen.getByText(hi.common.demoNotice)).toBeVisible();
+    expect(screen.getByRole("alert")).toHaveTextContent(hi.crash.title);
+    await userEvent.click(screen.getByRole("button", { name: hi.common.retry }));
+    expect(reset).toHaveBeenCalledOnce();
   });
 
   it("frames every staff page", () => {

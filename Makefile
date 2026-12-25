@@ -51,7 +51,7 @@ dev: up
 	$(MAKE) -j3 dev-api dev-worker dev-web
 
 dev-api:
-	$(API) uv run uvicorn app.main:app --port 8100 --reload --no-access-log
+	$(API) uv run uvicorn app.main:app --port 8100 --reload --no-access-log --no-proxy-headers
 
 dev-worker:
 	$(API) uv run arq app.worker.WorkerSettings
