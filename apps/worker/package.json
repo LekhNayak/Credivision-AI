@@ -1,0 +1,8 @@
+{
+  "name": "@credivision/worker",
+  "private": true,
+  "description": "Wrapper only: the worker's code is in apps/api. A package of its own gives it its own log.",
+  "scripts": {
+    "dev": "uv run --directory ../api arq app.worker.WorkerSettings"
+  }
+}

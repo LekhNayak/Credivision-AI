@@ -4,9 +4,9 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
-    "dev": "next dev --port 3100",
+    "dev": "next dev --port 3100 --hostname localhost",
     "build": "next build",
-    "start": "next start --port 3100",
+    "start": "next start --port 3100 --hostname localhost",
     "lint": "eslint . --max-warnings 0",
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",

@@ -25,7 +25,7 @@ from app.core.logs import JsonFormatter, setup_logging
 from app.core.states import Event
 from app.core.transitions import transition
 from app.ledger.records import app_ref, ledger_record
-from tests.conftest import PASSWORD, Client
+from tests.conftest import PASSWORD, ROOT, Client
 from tests.test_entry import consent, create, open_link
 
 
@@ -471,3 +471,14 @@ def test_SEC_04_the_web_server_never_prints_raw_tracebacks(capsys):
         logging.getLogger("uvicorn").removeHandler(own)
     assert '"error": "ValueError"' in printed
     assert "9000000001" not in printed and "Traceback" not in printed
+
+
+def test_SEC_06_the_start_command_ignores_forwarded_addresses():
+    """A client could fake X-Forwarded-For and get a fresh rate limit for every try."""
+    package = json.loads((ROOT / "apps/api/package.json").read_text("utf-8"))
+    assert "--no-proxy-headers" in package["scripts"]["dev"]
+
+
+def test_OD_06_the_web_app_listens_on_this_machine_only():
+    scripts = json.loads((ROOT / "apps/web/package.json").read_text("utf-8"))["scripts"]
+    assert all("--hostname localhost" in scripts[name] for name in ("dev", "start"))

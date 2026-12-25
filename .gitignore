@@ -27,3 +27,7 @@ test-results/
 /eval/vision/local/
 # worktrees
 /.worktrees/
+# turbo
+.turbo/
+# written by `next dev` (Next.js 16) on every start
+/apps/web/AGENTS.md
