@@ -71,9 +71,13 @@ def give_consents(body: ConsentRequest, me: AnyMe, db: Db, idem: Idem) -> Consen
 
 
 @router.post("/me/consents/{consent_id}/withdraw")
-def withdraw_consent(consent_id: uuid.UUID, me: AnyMe, db: Db, idem: Idem) -> ConsentList:
+def withdraw_consent(
+    consent_id: uuid.UUID, me: AnyMe, db: Db, providers: Adapters, idem: Idem
+) -> ConsentList:
     return idem.run(
-        str(me.person.id), ConsentList, lambda: consent.withdraw_consent(db, me, consent_id)
+        str(me.person.id),
+        ConsentList,
+        lambda: consent.withdraw_consent(db, me, consent_id, providers),
     )
 
 

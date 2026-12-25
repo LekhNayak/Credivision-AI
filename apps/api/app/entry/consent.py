@@ -1,19 +1,24 @@
 """Consent records (CON-01 to CON-06, COA-01)."""
 
+import logging
 import uuid
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.audit.service import append_event
+from app.core import recordings
 from app.core.auth import Me
 from app.core.clock import now
 from app.core.enums import AuditEventType, Flag, Language, PersonRole, Purpose, State
 from app.core.errors import ApiError, conflict, not_found, validation
-from app.core.models import Consent, Person
+from app.core.models import Consent, InterviewSession, KycSession, Person
 from app.core.schemas import ConsentItem, ConsentList, ConsentView
 from app.core.states import Event, next_state
 from app.core.transitions import transition
+from app.providers.registry import Providers
+
+log = logging.getLogger(__name__)
 
 # Change this whenever the wording in apps/web/messages changes.
 TEXT_VERSION = "2026-12-26"
@@ -130,7 +135,21 @@ def record_consents(
     return list_consents(db, me)
 
 
-def withdraw_consent(db: Session, me: Me, consent_id: uuid.UUID) -> ConsentList:
+def _stop_recordings(db: Session, application_id: uuid.UUID, providers: Providers) -> None:
+    """Stop at once. A LiveKit problem is logged and never blocks the withdrawal."""
+    for table in (InterviewSession, KycSession):
+        for row in db.scalars(select(table).where(table.application_id == application_id)):
+            try:
+                recordings.stop(db, row, providers)
+            except Exception as error:
+                log.warning(
+                    "recording not stopped", extra={"data": {"error": type(error).__name__}}
+                )
+
+
+def withdraw_consent(
+    db: Session, me: Me, consent_id: uuid.UUID, providers: Providers
+) -> ConsentList:
     row = db.get(Consent, consent_id)
     if row is None or row.person_id != me.person.id:
         raise not_found()
@@ -143,6 +162,8 @@ def withdraw_consent(db: Session, me: Me, consent_id: uuid.UUID) -> ConsentList:
             me.actor,
             {"consent_id": str(row.id), "purpose": row.purpose.value, "role": me.role.value},
         )
+        if row.purpose in (Purpose.VIDEO_RECORDING, *REQUIRED):
+            _stop_recordings(db, me.application.id, providers)
         if row.purpose in REQUIRED:
             # After acceptance the simulated loan stays on record. Only the consent ends.
             if next_state(me.application.state, Event.WITHDRAWN):

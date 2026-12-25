@@ -81,6 +81,8 @@ class LiveKitVideo:
     def start_recording(self, room_name: str, key: str) -> str:
         async def call() -> str:
             async with self._client() as client:
+                # LiveKit refuses to record a room that doesn't exist, and nobody has joined yet.
+                await client.room.create_room(api.CreateRoomRequest(name=room_name))
                 info = await client.egress.start_room_composite_egress(
                     api.RoomCompositeEgressRequest(
                         room_name=room_name,

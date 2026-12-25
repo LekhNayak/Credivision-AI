@@ -18,6 +18,7 @@ from app.core.interfaces import (
     StorageProvider,
 )
 from app.core.redis import redis_client
+from app.interview.llm import GroqExtractor
 from app.providers import fakes, mocks
 from app.providers.reader import GroqDocumentReader
 from app.providers.storage import LocalStorage, S3Storage
@@ -44,7 +45,9 @@ class Providers:
 def _llm(settings: Settings) -> LLMProvider:
     if settings.llm_provider == "fake":
         return fakes.FakeLLM()
-    raise NotImplementedError("LLM_PROVIDER=groq arrives with task T1-B")
+    if settings.groq_api_key is None:
+        raise ValueError("LLM_PROVIDER=groq needs GROQ_API_KEY in .env. Or set LLM_PROVIDER=fake")
+    return GroqExtractor(settings.groq_api_key.get_secret_value(), settings.groq_model)
 
 
 def _face(settings: Settings) -> FaceProvider:

@@ -21,10 +21,16 @@ from app.core.interfaces import (
     LivenessResult,
 )
 from app.core.redis import prefixed
+from app.interview import phrases
+from app.interview.normalise import normalise
 
 
 class FakeLLM:
-    """Returns scripted results. Unscripted text becomes the answer to the current question."""
+    """Not AI. Returns scripted results, or reads the turn with fixed words and Python rules.
+
+    That is enough for a demo interview without a key. It says nothing about how well a real
+    model extracts answers.
+    """
 
     def __init__(self, script: dict[str, ExtractionResult | Exception] | None = None) -> None:
         self.script = script or {}
@@ -37,16 +43,24 @@ class FakeLLM:
             if isinstance(result, Exception):
                 raise result
             return result
-        if context.current_field is None:
+        intent = phrases.intent(turn)
+        if intent not in (None, Intent.CORRECTION):
+            return ExtractionResult(intent=intent)
+        field = context.current_field
+        if intent == Intent.CORRECTION or field is None:
+            field = phrases.mentioned_field(turn) or field
+        value = normalise(field, turn) if field else None
+        if field is None or (value is None and intent is None):
             return ExtractionResult(intent=Intent.UNCLEAR)
+        quote = value if isinstance(value, str) and value in turn else turn
         return ExtractionResult(
-            intent=Intent.ANSWER,
+            intent=intent or Intent.ANSWER,
             candidates=[
                 ExtractionCandidate(
-                    field_key=context.current_field,
-                    raw_value=turn,
-                    normalized_value=None,
-                    evidence_quote=turn,
+                    field_key=field,
+                    raw_value=quote,
+                    normalized_value=value,
+                    evidence_quote=quote,
                     confidence=0.95,
                 )
             ],

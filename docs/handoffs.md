@@ -65,3 +65,28 @@ Claude and Sarvam are out. Groq and Gnani are in. Use `app/providers/groq.py` fo
 - For KYC captures, reuse `app.verification.files.clean_file`, `app.verification.faces.match_faces` and `check_liveness`.
 
 **T2:** the generator in `docs/progress/T1-D.md` makes the files for the journeys. Stored copies have no embedded facts, so always upload the original generated file.
+
+## From T1-B
+
+The three changes T1-B asked for in core code (create the LiveKit room before recording, stop a recording when consent is withdrawn, `make dev-voice`) were made at the merge.
+
+**For T1-A (web)**
+
+- `POST /me/interviews` starts, resumes and switches. A switch returns a new `id`, so always use the one in the reply. Repeating the same `Idempotency-Key` gives 409 `ALREADY_PROCESSED`, because the reply holds a room token. Then call `GET /me/interviews/current`.
+- 403 `CONSENT_REQUIRED` with `details.purpose = VIDEO_RECORDING`, or 503 `PROVIDER_UNAVAILABLE`: offer chat. With `AI_INTERVIEW`: offer `POST /me/fields/manual-entry`.
+- `reply_key` families: `ask.*`, `clarify.*`, `readback.*` (show Yes and No buttons that send those words), `ask.change`, `error.extraction` (offer manual entry), `handoff`, `stopped`, `closing`. Show `reply_text` as it is.
+- 409 `INTERVIEW_ENDED`: load the application again.
+- Turns are limited to 30 a minute per session.
+- Video: read the agent participant's `cv_status` attribute: `ready`, `listening`, `speaking`, `unavailable` (offer chat), `ended` (load the application again). Offer chat too if no agent joins within 10 s of connecting.
+- Captions: text streams on topic `lk.transcription`. The applicant's arrive twice with the same `lk.segment_id`, so key them by it.
+- `PUT /me/language` changes chat at the next reply. In a call, the agent's voice changes after the applicant's next sentence.
+
+**For T1-D (confirmation)**
+
+- `field_values` rows from the interview: `CANDIDATE` has a value and a quote. `MANUAL` has `{"value": null}` and must be typed.
+- The interview needs state `CONSENTED`, `INTERVIEWING` or `CONFIRMING`. Going back to talk from `CONFIRMING` reopens it.
+
+**For T1-F (officer)**
+
+- "Talk to a human" sets `Flag.HUMAN_REQUESTED`, the session status `HANDED_OFF` and the event `INTERVIEW_HANDED_OFF`. The application state stays `INTERVIEWING`.
+- The voice worker rejects every room whose name doesn't start with `interview-`, so no AI joins KYC rooms.

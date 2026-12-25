@@ -13,13 +13,14 @@ HAS_CHAINCODE := $(if $(wildcard chaincode/credivision-anchor/go.mod),yes)
 TESTS := test-api test-web $(if $(HAS_VOICE),test-voice) $(if $(HAS_LEDGER),test-ledger) $(if $(HAS_CHAINCODE),test-chaincode)
 LINTS := lint-api lint-web $(if $(HAS_VOICE),lint-voice) $(if $(HAS_LEDGER),lint-ledger)
 
-.PHONY: help setup up down reset dev dev-api dev-worker dev-web test check lint types \
+.PHONY: help setup up down reset dev dev-api dev-worker dev-web dev-voice test check lint types \
 	test-api test-web test-voice test-ledger test-chaincode lint-api lint-web lint-voice lint-ledger \
 	video-up fabric-up fabric-deploy fabric-down
 
 help:
 	@echo setup          First run: .env, dependencies, database, demo staff
 	@echo dev            API, worker and web app on http://localhost:3100
+	@echo dev-voice      Voice interviewer. Needs LiveKit and Gnani keys
 	@echo test           Every test suite, in parallel. Needs no API keys
 	@echo check          Lint, types and tests
 	@echo types          Rebuild the OpenAPI file and the generated clients
@@ -57,6 +58,9 @@ dev-worker:
 dev-web:
 	$(WEB) pnpm dev
 
+dev-voice:
+	cd apps/voice-agent && uv run python -m agent.main start
+
 test: up
 	$(MAKE) -j3 $(TESTS)
 
@@ -68,6 +72,7 @@ check: lint test
 types:
 	$(API) uv run python -m app.manage export-openapi
 	$(WEB) pnpm types
+	cd apps/voice-agent && uv run datamodel-codegen
 
 test-api:
 	$(API) uv run pytest -n 4
