@@ -90,3 +90,13 @@ The three changes T1-B asked for in core code (create the LiveKit room before re
 
 - "Talk to a human" sets `Flag.HUMAN_REQUESTED`, the session status `HANDED_OFF` and the event `INTERVIEW_HANDED_OFF`. The application state stays `INTERVIEWING`.
 - The voice worker rejects every room whose name doesn't start with `interview-`, so no AI joins KYC rooms.
+
+## From T1-F (staff)
+
+**For T1-A (applicant KYC page).** `POST /me/kyc/join` answers 409 `KYC_NOT_READY` with `details.reason` (`LOCATION_NEEDED` or `LOCATION_REVIEW`), 409 `APPLICANT_CONSENT_MISSING` with `details.purposes`, 409 `INVALID_TRANSITION` before the officer starts, and 503 if recording can't start. Save a `KYC` device check after the officer starts, then join. A repeated `Idempotency-Key` gives `ALREADY_PROCESSED`, so use a new one to rejoin. A dropped call returns to `KYC_QUEUED`.
+
+**For T1-E.** `GET /staff/metrics` and the admin page already show the outbox counts. The retry button calls `POST /staff/ledger/retry`.
+
+**For T0 (core), not changed by T1-F**
+- `app/entry/public_router.py` should pass LiveKit's participant disconnect reason to `on_room_event`, so `DUPLICATE_IDENTITY` does not drop a KYC call.
+- `apps/web/playwright.config.ts` matches every file in `e2e/`, so `pnpm e2e` also runs `staff*.spec.ts` in the mobile project against port 3100. Give it a `testIgnore`.
