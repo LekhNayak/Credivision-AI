@@ -18,11 +18,19 @@ const NAV_LABEL: Record<Role, string> = {
 export const homeFor = (role: Role): string => HOME[role];
 export const navFor = (role: Role) => [{ href: HOME[role], label: NAV_LABEL[role] }];
 
-const WORDS: Record<string, string> = { KYC: "KYC", PAN: "PAN", EMI: "EMI" };
+const WORDS: Record<string, string> = {
+  COAPPLICANT: "co-applicant",
+  DOB: "DOB",
+  EMI: "EMI",
+  KYC: "KYC",
+  LAST4: "last 4",
+  OK: "OK",
+  PAN: "PAN",
+};
 
 /** A code such as KYC_IN_CALL as words: "KYC in call". */
 export function humanize(code: string): string {
-  const words = code.split("_").map((w) => WORDS[w] ?? w.toLowerCase());
+  const words = code.split("_").map((w) => WORDS[w.toUpperCase()] ?? w.toLowerCase());
   const text = words.join(" ");
   return text.charAt(0).toUpperCase() + text.slice(1);
 }

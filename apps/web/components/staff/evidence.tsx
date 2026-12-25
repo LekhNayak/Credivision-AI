@@ -121,7 +121,7 @@ export function People({ view }: { view: Case }) {
   return (
     <Card aria-label="People">
       <CardHeader title="People" />
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-1 2xl:grid-cols-2">
         {view.people.map((person) => (
           <div key={person.role}>
             <h3 className="mb-1 text-sm font-semibold">{humanize(person.role)}</h3>

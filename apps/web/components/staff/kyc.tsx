@@ -204,14 +204,14 @@ function Live({
           <CardHeader
             title="Call"
             aside={
-              <Badge tone={recording ? "danger" : "neutral"}>
-                {recording && <Circle aria-hidden className="size-2 fill-current" />}
-                {recording
-                  ? session.recording.simulated
-                    ? "Recording (simulated)"
-                    : "Recording"
-                  : "Not recording yet"}
-              </Badge>
+              recording ? (
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-danger-line bg-danger-soft px-2.5 py-0.5 text-xs font-medium text-danger">
+                  <Circle aria-hidden className="size-2.5 fill-current" />
+                  {session.recording.simulated ? "Recording (simulated)" : "Recording"}
+                </span>
+              ) : (
+                <Badge>Not recording yet</Badge>
+              )
             }
           />
           {session.livekit ? (
@@ -439,7 +439,7 @@ function Capture({
         </Button>
       )}
       <label htmlFor={id} className="text-xs text-text-subtle">
-        Or upload a {title.toLowerCase()}
+        Or upload: {title}
       </label>
       <input
         id={id}
