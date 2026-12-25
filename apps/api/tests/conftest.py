@@ -11,6 +11,7 @@ from pathlib import Path
 
 import psycopg
 import pytest
+from dotenv import dotenv_values
 from fastapi.testclient import TestClient
 from psycopg import sql
 from sqlalchemy import create_engine, event, make_url, text
@@ -19,7 +20,24 @@ from sqlalchemy.orm import Session
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(Path(__file__).parent))
 
-# The suite must run without keys, whatever the developer's .env says.
+from app.core.config import Settings, get_settings  # noqa: E402
+
+# Only local infrastructure and generated secrets come from .env. Real provider keys never do.
+LOCAL = (
+    "DATABASE_URL",
+    "DATABASE_ADMIN_URL",
+    "REDIS_URL",
+    "SESSION_SECRET",
+    "FIELD_ENCRYPTION_KEY",
+    "LEDGER_HMAC_KEY",
+    "INTERNAL_SERVICE_TOKEN",
+)
+for _name in {field.upper() for field in Settings.model_fields} - set(LOCAL):
+    os.environ.pop(_name, None)
+for _name, _value in dotenv_values(ROOT / ".env").items():
+    if _name in LOCAL and _value:
+        os.environ.setdefault(_name, _value)
+Settings.model_config["env_file"] = None
 FAKES = {
     "APP_ENV": "test",
     "LLM_PROVIDER": "fake",
@@ -27,7 +45,6 @@ FAKES = {
     "LEDGER_BACKEND": "fake",
     "FACE_BACKEND": "fake",
     "LIVENESS_BACKEND": "fake",
-    "LIVEKIT_URL": "",
     "DEMO_LOCATION_OVERRIDE": "false",
     "POLICY_VERSION": "edu-demo-1.0",
     "APP_BASE_URL": "https://testserver",
@@ -40,8 +57,6 @@ WORKER = os.environ.get("PYTEST_XDIST_WORKER", "main")
 DATABASE = f"cv_test_{CHECKOUT}_{WORKER}"
 os.environ["REDIS_PREFIX"] = f"cvtest:{CHECKOUT}:{WORKER}:"
 os.environ["STORAGE_LOCAL_PATH"] = str(Path(tempfile.gettempdir()) / f"cv-test-{CHECKOUT}-{WORKER}")
-
-from app.core.config import get_settings  # noqa: E402
 
 _ADMIN = make_url(get_settings().database_admin_url.get_secret_value())
 _APP = make_url(get_settings().database_url.get_secret_value())

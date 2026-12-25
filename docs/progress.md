@@ -35,7 +35,7 @@ Details: `docs/progress/T1-C.md`.
 - **`UNVERIFIED`:** Annex B of RBI's 2024 circular itself (behind a CAPTCHA; the same example in RBI's 2025 draft matches at 17.07%), and a native speaker's check of the Hindi and Marathi texts.
 - **Gap:** the holiday list has fixed-date holidays only.
 
-## Phase 2: T1-D Verification (2026-12-26): merged
+## Phase 2: T1-D Verification (2026-12-26): gate passed, merged
 
 Details: `docs/progress/T1-D.md`.
 
@@ -43,3 +43,4 @@ Details: `docs/progress/T1-D.md`.
 - **Added at the merge:** real checks feeding the real engine. F1 to F4 match section 10.7 from checks to stored decision, and seven provider problems all refer the case and never decline it.
 - **Ran once, outside the repo:** InsightFace and MiniFASNet through the real adapters, on one public-domain portrait and cartoons. This shows that the adapters work, not how accurate they are.
 - **`UNVERIFIED`:** document reading through Groq, and every face, liveness, blur and light threshold. The thresholds need the owner's camera and consent (`eval/vision/README.md`).
+- **On `main` after the merge:** 1,103 API tests passed. ruff and mypy are clean. The first full run had one failure: the test setup read a real provider key from the developer's `.env`. The suite now ignores every provider setting in `.env`, and `test_settings_isolation.py` guards that.
