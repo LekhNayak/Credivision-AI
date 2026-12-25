@@ -19,8 +19,10 @@ from app.core.interfaces import (
 )
 from app.core.redis import redis_client
 from app.providers import fakes, mocks
+from app.providers.reader import GroqDocumentReader
 from app.providers.storage import LocalStorage, S3Storage
 from app.providers.video import FakeVideo, LiveKitVideo, VideoProvider
+from app.providers.vision import InsightFaceMatcher, MiniFasNetLiveness
 
 
 @dataclass
@@ -48,17 +50,21 @@ def _llm(settings: Settings) -> LLMProvider:
 def _face(settings: Settings) -> FaceProvider:
     if settings.face_backend == "fake":
         return fakes.FakeFace()
-    raise NotImplementedError("FACE_BACKEND=insightface arrives with task T1-D")
+    return InsightFaceMatcher()
 
 
 def _liveness(settings: Settings) -> LivenessProvider:
     if settings.liveness_backend == "fake":
         return fakes.FakeLiveness()
-    raise NotImplementedError("LIVENESS_BACKEND=minifasnet arrives with task T1-D")
+    return MiniFasNetLiveness()
 
 
 def _documents(settings: Settings) -> DocumentReader:
-    return fakes.FakeDocumentReader()
+    if settings.llm_provider == "fake":
+        return fakes.FakeDocumentReader()
+    if settings.groq_api_key is None:
+        raise ValueError("LLM_PROVIDER=groq needs GROQ_API_KEY")
+    return GroqDocumentReader(settings.groq_api_key.get_secret_value())
 
 
 def _ledger(settings: Settings) -> LedgerClient:

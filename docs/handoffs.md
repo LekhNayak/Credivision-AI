@@ -33,3 +33,35 @@ Claude and Sarvam are out. Groq and Gnani are in. Use `app/providers/groq.py` fo
 **For T0 (core), not changed by T1-C**
 - `advance_checking` always takes the oldest waiting case. If the checks or the decision raise for that case, it is retried forever and blocks every case behind it. It needs a way to skip a failing case.
 - `withdraw_consent` for `DATA_PROCESSING` returns 409 in `ACCEPTED` and `DISBURSED_SIMULATED`, because `WITHDRAWN` can't be reached from there, and the consent stays active. Decide what an applicant with a simulated loan should see.
+
+## Verification (T1-D) → T1-A, T1-C, T1-F, T2
+
+**T1-A: upload answers.** `POST /me/documents` returns 201 with `status: REJECTED` and one of these `reject_code` values. Each needs a translated, actionable message:
+
+| Code | What to tell the applicant |
+|---|---|
+| `UNSUPPORTED_TYPE` | Use a JPEG, PNG or PDF. For a selfie, a photo |
+| `UNREADABLE` | The file is damaged, blank or too small. Send it again |
+| `TOO_MANY_PAGES` | Send 10 pages or fewer |
+| `PASSWORD_PROTECTED` | Remove the password and send it again |
+| `ACTIVE_CONTENT` | This PDF contains scripts or attachments. Send a scan or a photo |
+| `BLURRED` | Hold the camera steady and try again |
+| `POOR_LIGHT` | Move somewhere brighter |
+| `NO_FACE` (selfie) | Keep your face inside the frame |
+| `MULTIPLE_FACES` (selfie) | Only you should be in the picture |
+
+- Request errors: `FILE_TOO_LARGE` (413, over 10 MB), `RATE_LIMITED` (429, over 10 uploads a minute), `CONSENT_REQUIRED` (403), `INVALID_TRANSITION` (409).
+- `POST /me/documents/submit` and `POST /me/income-link`: `CONTACT_REQUIRED` (409) and `DOCUMENTS_REQUIRED` (409, with `details.missing`).
+- `POST /me/fields/confirm`: 422 with `details.invalid` (missing or bad values) or `details.missing` (critical fields not confirmed at their current version).
+- A selfie may bring up to 8 extra `frames`, about 5 MB in total.
+- **Officer-assisted route (FAC-05):** if a selfie keeps failing, offer "continue with an officer". Withdraw the `FACE_CHECK` consent, then upload again. The models are skipped and the case is flagged for an officer.
+
+**T1-C:** `CheckResults.pan` also covers the PAN cards. A card whose name, date of birth or PAN disagrees counts as a PAN problem, because section 10.2 words `DOCUMENT_MISMATCH` as admission and fee details. Anything except `OK` in `pan` or `documents` needs an officer, including `UNAVAILABLE`.
+
+**T1-F:**
+- `documents.extracted_json` holds `reader` plus `name`, `dob`, `pan_last4`, `pan_enc`, `institution`, `course`, `fee_paise`. `pan_enc` is ciphertext (SEC-03): leave it out of `CaseDocument.extracted`.
+- `checks.result_json` always has `simulated`. Face rows also have `calibrated`, and `result`, `score` and `model_version`, or a `reason` when nothing ran. Show `result` for liveness: `LIKELY_SPOOF` has status `REVIEW`, because it is only a signal.
+- A retry adds new rows. Show the newest row per `type` and `subject_role`.
+- For KYC captures, reuse `app.verification.files.clean_file`, `app.verification.faces.match_faces` and `check_liveness`.
+
+**T2:** the generator in `docs/progress/T1-D.md` makes the files for the journeys. Stored copies have no embedded facts, so always upload the original generated file.

@@ -1,8 +1,13 @@
 """Deterministic fakes (SDD 4.3). They need no keys, camera or network."""
 
 import ipaddress
+import json
+from io import BytesIO
+from typing import Any
 
 import redis
+from PIL import Image
+from pypdf import PdfReader
 
 from app.core.enums import DocumentType, FaceResult, Intent, LivenessOutcome
 from app.core.interfaces import (
@@ -68,14 +73,38 @@ class FakeLiveness:
         return self.result
 
 
+FACTS_KEY = "credivision-facts"
+
+
+def embedded_facts(file: bytes, mime: str) -> dict[str, Any] | None:
+    """What app.verification.synthetic wrote into its own file, or None for any other file."""
+    try:
+        if mime == "application/pdf":
+            info = PdfReader(BytesIO(file)).metadata
+            text = info.get("/Keywords") if info else None
+        else:
+            with Image.open(BytesIO(file), formats=["PNG"]) as image:
+                text = image.info.get(FACTS_KEY)
+        facts = json.loads(str(text))
+    except Exception:  # any other file, or a hostile one
+        return None
+    return facts if isinstance(facts, dict) else None
+
+
 class FakeDocumentReader:
-    """Looks results up by document type. Tests replace the table."""
+    """Looks up the facts inside a synthetic file. Tests can replace the result for a type."""
+
+    version = "fake-reader-1"
 
     def __init__(self, results: dict[DocumentType, DocumentResult] | None = None) -> None:
         self.results = results or {}
 
     def read(self, file: bytes, type: DocumentType, mime: str) -> DocumentResult:
-        return self.results.get(type, DocumentResult(readable=True, reader_version="fake-reader-1"))
+        if type in self.results:
+            return self.results[type]
+        facts = embedded_facts(file, mime) or {}
+        fields = {key: value for key, value in facts.items() if isinstance(value, str | int)}
+        return DocumentResult(readable=True, fields=fields, reader_version=self.version)
 
 
 class FakeIpCountry:

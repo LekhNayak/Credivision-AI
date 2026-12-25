@@ -46,6 +46,9 @@ dev = [
 
 [tool.uv]
 package = false
+# The vision packages ask for opencv-python. It overwrites opencv-python-headless, and removing it
+# later deletes the shared cv2 files. The headless build already covers everything they use.
+override-dependencies = ["opencv-python ; sys_platform == 'never'"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
