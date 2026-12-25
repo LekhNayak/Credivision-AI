@@ -73,3 +73,8 @@ def apr_bps(net_disbursed: int, instalments: list[int]) -> int:
             value = (value + instalment) / (1 + rate)
         low, high = (rate, high) if value > net_disbursed else (low, rate)
     return half_up(low * 12 * 10000)
+
+
+def exit_amount(principal: int, apr: int, days_used: int) -> int:
+    """OFR-08: principal plus the APR for the days used, on a 365-day basis."""
+    return principal + half_up(Decimal(principal) * apr * days_used / 10000 / 365)
