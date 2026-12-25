@@ -596,16 +596,14 @@ def test_INT_13_a_repeat_after_the_end_still_returns_the_first_response(chat):
 class Flaky:
     """Fails a number of times, then answers like the fake."""
 
-    def __init__(self, failures: int, error: Exception | None = None, seconds: float = 0) -> None:
-        self.failures, self.error, self.seconds = failures, error, seconds
+    def __init__(self, failures: int, error: Exception) -> None:
+        self.failures, self.error = failures, error
         self.calls, self.fake = 0, FakeLLM()
 
     def extract(self, turn, context):
         self.calls += 1
         if self.calls <= self.failures:
-            time.sleep(self.seconds)
-            if self.error:
-                raise self.error
+            raise self.error
         return self.fake.extract(turn, context)
 
 
@@ -631,10 +629,22 @@ def test_INT_14_two_failures_offer_manual_entry_and_lose_nothing(chat, providers
 def test_INT_14_a_slow_llm_is_stopped_at_the_limit(chat, providers, monkeypatch):
     assert engine.LLM_SECONDS == 8
     monkeypatch.setattr(engine, "LLM_SECONDS", 0.05)
-    providers.llm = Flaky(2, seconds=0.4)
+    answered, calls = threading.Event(), []
+
+    class Stuck:
+        def extract(self, turn, context):
+            calls.append(turn)
+            answered.wait(30)
+            raise LLMError("too late")
+
+    providers.llm = Stuck()
     started = time.perf_counter()
-    assert chat.say("My name is Asha Rao")["reply_key"] == "error.extraction"
-    assert time.perf_counter() - started < 0.4
+    try:
+        assert chat.say("My name is Asha Rao")["reply_key"] == "error.extraction"
+        assert time.perf_counter() - started < 15  # one attempt alone would take 30 s
+        assert len(calls) == 2
+    finally:
+        answered.set()
 
 
 def test_INT_15_the_llm_sees_only_the_allowed_context(chat, providers):
