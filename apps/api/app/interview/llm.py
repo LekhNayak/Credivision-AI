@@ -11,8 +11,8 @@ from app.providers.groq import complete_json
 _FIELDS = {
     "applicant_name": "the applicant's own full name. Write it in Latin letters, as on an ID card",
     "applicant_dob": "the applicant's date of birth, as YYYY-MM-DD. Numbers are day first",
-    "course_name": "the course they will study",
-    "institution_name": "the college or university",
+    "course_name": "the course they will study, in the words they used",
+    "institution_name": "the college or university, in the words they used",
     "course_duration_months": "how long the course is, in months",
     "course_cost_paise": "the total cost of the whole course, in paise",
     "requested_amount_paise": "the loan amount they ask for, in paise",

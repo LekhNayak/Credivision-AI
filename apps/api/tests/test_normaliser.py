@@ -164,6 +164,7 @@ def test_section_7_4_fifteen_and_fifty_thousand_stay_apart():
         "-50000",
         "5000 per month",  # a total was asked for
         "2 lakh per year",
+        "दर वर्षी दोन लाख",
         "12 LPA",
     ],
 )

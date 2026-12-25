@@ -303,7 +303,7 @@ _THAN_AFTER = re.compile(
 )
 _YEAR = re.compile(
     r" (?:(?:per|a|every|each|one) (?:year|yr|annum)|annual|annually|yearly|pa|सालाना|वार्षिक"
-    r"|(?:हर|प्रति) (?:साल|वर्ष)|प्रतिवर्ष|दरवर्षी|वर्षाला|वर्षाकाठी|वर्षाचे|वर्षाचं"
+    r"|(?:हर|प्रति|दर) (?:साल|वर्ष|वर्षी)|प्रतिवर्ष|दरवर्षी|वर्षाला|वर्षाकाठी|वर्षाचे|वर्षाचं"
     r"|(?:साल|वर्ष) (?:में|का|के|की|भर)|saalana|salana|(?:har|per) saal"
     r"|saal (?:mein|me|ka|ke|ki)|varshala|varshik|darvarshi) "
 )
