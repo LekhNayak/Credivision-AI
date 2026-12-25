@@ -1,0 +1,21 @@
+# Education loan with one co-applicant (SDD 7.1 and 8.2). The only product in v1.
+product_code: EDUCATION
+fields:
+  - {key: applicant_name, type: string, critical: true, min: 2, max: 100}
+  - {key: applicant_dob, type: date, critical: true}
+  - {key: course_name, type: string, min: 2, max: 150}
+  - {key: institution_name, type: string, min: 2, max: 150}
+  - {key: course_duration_months, type: integer, min: 1, max: 72}
+  - {key: course_cost_paise, type: integer, critical: true, min: 1}
+  - {key: requested_amount_paise, type: integer, critical: true, min: 10000000, max: 200000000}
+  - {key: tenure_months, type: integer, critical: true, min: 12, max: 120}
+  - {key: coapplicant_name, type: string, critical: true, min: 2, max: 100}
+  - {key: coapplicant_relation, type: enum, options: [PARENT, SPOUSE, SIBLING, GUARDIAN, OTHER]}
+  - {key: coapplicant_employment, type: enum, options: [SALARIED, SELF_EMPLOYED, RETIRED, OTHER]}
+  - {key: coapplicant_income_monthly_paise, type: integer, critical: true, min: 0}
+  - {key: coapplicant_obligations_monthly_paise, type: integer, critical: true, min: 0}
+documents:
+  - {person: APPLICANT, type: PAN_CARD}
+  - {person: APPLICANT, type: ADMISSION_LETTER}
+  - {person: APPLICANT, type: SELFIE}
+  - {person: COAPPLICANT, type: PAN_CARD}

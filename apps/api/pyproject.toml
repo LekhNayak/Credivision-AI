@@ -1,0 +1,76 @@
+[project]
+name = "credivision-api"
+version = "0.1.0"
+description = "Credivision AI API and background worker (demo only)"
+requires-python = "==3.12.*"
+dependencies = [
+  "alembic",
+  "anthropic",
+  "argon2-cffi",
+  "arq",
+  "cryptography",
+  "fastapi",
+  "fpdf2",
+  "httpx",
+  "livekit-api",
+  "numpy",
+  "opencv-python-headless",
+  "pillow",
+  "psycopg[binary]",
+  "pydantic-settings",
+  "pypdf",
+  "python-multipart",
+  "pyyaml",
+  "rfc8785",
+  "sqlalchemy",
+  "tzdata>=2026.6",
+  "uharfbuzz",
+  "uvicorn",
+]
+
+[project.optional-dependencies]
+# Real model and storage backends. The fakes need none of these.
+vision = ["insightface", "onnxruntime", "uniface"]
+s3 = ["boto3"]
+
+[dependency-groups]
+dev = [
+    "jsonschema",
+    "mypy",
+    "pytest",
+    "pytest-xdist",
+    "ruff",
+    "time-machine>=3.6.0",
+    "types-pyyaml",
+]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-q --strict-markers"
+filterwarnings = ["error::sqlalchemy.exc.SAWarning"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+extend-exclude = ["migrations/versions"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "S", "C4", "SIM", "RUF"]
+ignore = ["RUF001", "RUF002", "RUF003", "B008"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "S105", "S106", "S311", "S608"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+plugins = ["pydantic.mypy"]
+exclude = ["migrations/", "tests/"]
+
+[[tool.mypy.overrides]]
+module = ["livekit.*", "insightface.*", "uniface.*", "onnxruntime.*", "boto3.*", "botocore.*", "cv2.*", "fpdf.*"]
+ignore_missing_imports = true

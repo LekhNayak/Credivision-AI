@@ -1,0 +1,7 @@
+packages:
+  - "apps/web"
+  - "apps/ledger-service"
+# Both ship prebuilt binaries, so their install scripts are not needed.
+allowBuilds:
+  "@parcel/watcher": false
+  "@swc/core": false

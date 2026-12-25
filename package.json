@@ -1,0 +1,6 @@
+{
+  "name": "credivision-ai",
+  "private": true,
+  "packageManager": "pnpm@11.10.0",
+  "engines": {"node": ">=22"}
+}

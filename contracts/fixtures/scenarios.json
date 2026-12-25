@@ -1,0 +1,16 @@
+{
+  "note": "Simulated provider behaviour. Every value is fictional. Outcomes: OK, MISMATCH, NOT_FOUND, TIMEOUT, ERROR.",
+  "scenarios": {
+    "F1": {"label": "Approve in full", "pan": "OK", "digilocker": "OK", "bureau": {"outcome": "OK", "score": 780, "obligations_monthly_paise": 500000}, "account_aggregator": {"outcome": "OK", "income_monthly_paise": 6000000}},
+    "F2": {"label": "Approve a lower amount", "pan": "OK", "digilocker": "OK", "bureau": {"outcome": "OK", "score": 720, "obligations_monthly_paise": 1000000}, "account_aggregator": {"outcome": "OK", "income_monthly_paise": 5000000}},
+    "F3": {"label": "Decline: offer below minimum", "pan": "OK", "digilocker": "OK", "bureau": {"outcome": "OK", "score": 760, "obligations_monthly_paise": 900000}, "account_aggregator": {"outcome": "OK", "income_monthly_paise": 2000000}},
+    "F4": {"label": "Refer: borderline score", "pan": "OK", "digilocker": "OK", "bureau": {"outcome": "OK", "score": 680, "obligations_monthly_paise": 0}, "account_aggregator": {"outcome": "OK", "income_monthly_paise": 8000000}},
+    "PAN_MISMATCH": {"label": "Refer: PAN name mismatch", "pan": "MISMATCH", "digilocker": "OK", "bureau": {"outcome": "OK", "score": 780, "obligations_monthly_paise": 500000}, "account_aggregator": {"outcome": "OK", "income_monthly_paise": 6000000}},
+    "PAN_NOT_FOUND": {"label": "Refer: PAN not found", "pan": "NOT_FOUND", "digilocker": "NOT_FOUND", "bureau": {"outcome": "OK", "score": 780, "obligations_monthly_paise": 500000}, "account_aggregator": {"outcome": "OK", "income_monthly_paise": 6000000}},
+    "NO_CREDIT_HISTORY": {"label": "Refer: no credit history", "pan": "OK", "digilocker": "OK", "bureau": {"outcome": "NOT_FOUND"}, "account_aggregator": {"outcome": "OK", "income_monthly_paise": 6000000}},
+    "BUREAU_TIMEOUT": {"label": "Refer: bureau timeout", "pan": "OK", "digilocker": "OK", "bureau": {"outcome": "TIMEOUT"}, "account_aggregator": {"outcome": "OK", "income_monthly_paise": 6000000}},
+    "BUREAU_ERROR": {"label": "Refer: bureau error", "pan": "OK", "digilocker": "OK", "bureau": {"outcome": "ERROR"}, "account_aggregator": {"outcome": "OK", "income_monthly_paise": 6000000}},
+    "INCOME_TIMEOUT": {"label": "Refer: income not verified", "pan": "OK", "digilocker": "OK", "bureau": {"outcome": "OK", "score": 780, "obligations_monthly_paise": 500000}, "account_aggregator": {"outcome": "TIMEOUT"}},
+    "INCOME_MISMATCH": {"label": "Refer: income mismatch", "pan": "OK", "digilocker": "OK", "bureau": {"outcome": "OK", "score": 780, "obligations_monthly_paise": 500000}, "account_aggregator": {"outcome": "OK", "income_monthly_paise": 4000000}}
+  }
+}
