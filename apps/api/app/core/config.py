@@ -33,8 +33,8 @@ class Settings(BaseSettings):
     livekit_api_secret: SecretStr | None = None
 
     llm_provider: Literal["fake", "groq"] = "fake"
-    llm_model: str | None = None
-    llm_api_key: SecretStr | None = None
+    groq_api_key: SecretStr | None = None
+    groq_model: str = "openai/gpt-oss-120b"
 
     storage_backend: Literal["local", "s3"] = "local"
     storage_local_path: Path = REPO_ROOT / ".data" / "storage"

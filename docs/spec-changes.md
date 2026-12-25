@@ -105,12 +105,14 @@ The owner replaced Claude with Groq (Qwen or GPT-OSS 120B) and Sarvam with Gnani
 | Answer extraction | Groq `openai/gpt-oss-120b` | A Groq production model with strict JSON schema output |
 | Reading documents | Groq `qwen/qwen3.8-27b` | It accepts images; GPT-OSS does not. It is not on Groq's production list, so Groq may withdraw it at short notice |
 | Speech to text | Gnani `prisma-v3.0`, streaming, format `verbatim` | Hindi, Marathi, English and mixed speech. `verbatim` keeps amounts as spoken, so Python still checks them itself (INT-05) |
-| Text to speech | Gnani `timbre-v3.0`, voice `Sunaina` | One documented voice that Gnani recommends for all three languages. `GNANI_VOICE` changes it |
+| Text to speech | Gnani `timbre-v3.0`, voice `Sunaina` | One documented voice that Gnani recommends for all three languages. `GNANI_TTS_VOICE` changes it |
 | Plugin | `livekit-plugins-gnani`, published by LiveKit | Same version as `livekit-agents` |
 
-- `LLM_MODEL` switches extraction to `qwen/qwen3.8-27b`. The evaluation set (16.3) should pick the winner once there is a key.
+- `GROQ_MODEL` switches extraction to `qwen/qwen3.8-27b`. The evaluation set (16.3) should pick the winner once there is a key.
 - **VOI-03 stays:** the plugin sends start and end of speech, so no separate voice detector is needed.
 - **VOI-05:** Gnani sends final transcripts only. Captions of the applicant appear after each sentence, not word by word.
 - **VOI-07 is reworded:** the plugin reconnects by itself after an idle close. A failed stream still needs a new stream and a repeated question.
-- Environment: `SARVAM_API_KEY` and `SARVAM_SPEAKER_*` are replaced by `GNANI_API_KEY` and `GNANI_VOICE`. `LLM_PROVIDER` is `fake` or `groq`.
+- Environment: `SARVAM_API_KEY` and `SARVAM_SPEAKER_*` are replaced by `GNANI_API_KEY`, `GNANI_STT_MODEL`, `GNANI_TTS_MODEL` and `GNANI_TTS_VOICE`. `LLM_API_KEY` and `LLM_MODEL` become `GROQ_API_KEY` and `GROQ_MODEL`. `LLM_PROVIDER` is `fake` or `groq`.
 - SDD: 4, 4.1, 7.5, 15.3, 17.5, 20, 21. Affects: T1-B, T1-D, T3.
+- One Groq key is used. Groq counts rate limits per organisation, so extra keys from the same organisation add no quota, and the app does not rotate keys.
+- Checked live on 2026-12-26 without sending any audio or text: Groq accepts the key and offers both models. Gnani accepts the key and opens `prisma-v3.0` streams for `hi-IN`, `mr-IN` and `en-IN`. Its raw socket refuses `hi-IN,en-IN` in `language_code`; the LiveKit plugin sends `indic-auto` with candidate languages instead, so the list in 7.5 is correct.
