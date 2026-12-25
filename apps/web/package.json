@@ -10,8 +10,9 @@
     "lint": "eslint . --max-warnings 0",
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
-    "e2e": "playwright test",
+    "e2e": "playwright test -c e2e/full/full.config.ts",
     "e2e:applicant": "playwright test -c e2e/applicant.config.ts",
+    "e2e:staff": "playwright test -c e2e/staff.config.ts",
     "types": "openapi-typescript ../../contracts/openapi.yaml -o lib/api/schema.d.ts"
   },
   "dependencies": {

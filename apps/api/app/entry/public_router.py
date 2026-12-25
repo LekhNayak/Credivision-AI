@@ -5,6 +5,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, Header, Request
 from fastapi.responses import FileResponse
 from livekit import api
+from livekit.protocol.models import DisconnectReason
 
 from app.core import recordings
 from app.core.config import get_settings
@@ -62,6 +63,7 @@ def livekit_webhook(
         raise unauthenticated() from None
     if event.event == "egress_ended":
         recordings.finish(db, event.egress_info.egress_id, providers)
-    else:
+    elif event.participant.disconnect_reason != DisconnectReason.DUPLICATE_IDENTITY:
+        # A second tab takes over from the first. The person is still in the call.
         on_room_event(db, event.room.name, event.event, event.participant.identity, providers)
     return Ok()

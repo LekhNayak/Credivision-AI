@@ -126,3 +126,11 @@ The core changes T1-E asked for (`make dev-ledger`, the two `FABRIC_*` names, ad
 - `messages/messages.d.ts` makes unknown text keys a compile error in the whole web app.
 
 **T2.** `e2e/applicant-mock.ts` is a typed stand-in for the API. `e2e/applicant.config.ts` starts its own server on port 3110.
+
+## From T1-F (staff)
+
+**For T1-A (applicant KYC page).** `POST /me/kyc/join` answers 409 `KYC_NOT_READY` with `details.reason` (`LOCATION_NEEDED` or `LOCATION_REVIEW`), 409 `APPLICANT_CONSENT_MISSING` with `details.purposes`, 409 `INVALID_TRANSITION` before the officer starts, and 503 if recording can't start. Save a `KYC` device check after the officer starts, then join. A repeated `Idempotency-Key` gives `ALREADY_PROCESSED`, so use a new one to rejoin. A dropped call returns to `KYC_QUEUED`.
+
+**For T1-E.** `GET /staff/metrics` and the admin page already show the outbox counts. The retry button calls `POST /staff/ledger/retry`.
+
+The core changes T1-F asked for (a second tab no longer drops a KYC call, separate commands for each browser test set) were made at the merge.
