@@ -1,7 +1,10 @@
 packages:
   - "apps/web"
   - "apps/ledger-service"
-# Both ship prebuilt binaries, so their install scripts are not needed.
+# Their install scripts are not needed: two ship prebuilt binaries, pkcs11js is only for hardware
+# keys, and protobufjs only prints a version warning.
 allowBuilds:
   "@parcel/watcher": false
   "@swc/core": false
+  pkcs11js: false
+  protobufjs: false

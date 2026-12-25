@@ -201,7 +201,7 @@ flowchart LR
 | Images | OpenCV | Quality checks and frame handling |
 | Ledger | Hyperledger Fabric 2.5 LTS | Go chaincode |
 | Ledger client | Node.js and TypeScript with `@hyperledger/fabric-gateway` | The Fabric Gateway client has **no Python version** |
-| Runtime | Docker Compose, plus the Fabric test network | On Windows, use WSL2 |
+| Runtime | Docker Compose, plus the Fabric test network | On Windows, Docker Desktop and Git Bash are enough |
 | Tests | pytest, Vitest, Playwright | |
 
 ### 4.2 Repository layout
@@ -734,7 +734,7 @@ Names, phone numbers, PANs, amounts, transcripts, file hashes without a nonce an
 
 | Function | Behaviour |
 |---|---|
-| `AnchorEvent(recordJSON)` | Validates and stores. Same ID with identical content returns the existing record. Same ID with different content fails |
+| `AnchorEvent(recordJSON)` | Validates and stores. Same ID with identical content returns the existing record. Same ID with different content fails. A second event for a sequence number that this application already anchored also fails |
 | `GetAnchor(eventId)` | Returns one record |
 | `ListByApplication(appRef)` | Returns records ordered by `seq`, using a composite key |
 
@@ -965,6 +965,7 @@ GNANI_API_KEY  GNANI_STT_MODEL  GNANI_TTS_MODEL  GNANI_TTS_VOICE
 LLM_PROVIDER=fake|groq  GROQ_API_KEY  GROQ_MODEL
 STORAGE_BACKEND  STORAGE_LOCAL_PATH  S3_BUCKET  S3_REGION=ap-south-1
 LEDGER_BACKEND=fake|fabric  LEDGER_SERVICE_URL  LEDGER_SERVICE_TOKEN
+FABRIC_ORG_PATH  FABRIC_PEER_ENDPOINT
 FACE_BACKEND=fake|insightface  LIVENESS_BACKEND=fake|minifasnet
 DEMO_LOCATION_OVERRIDE=false  POLICY_VERSION=edu-demo-1.0
 ```

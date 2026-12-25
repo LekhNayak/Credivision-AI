@@ -90,3 +90,14 @@ The three changes T1-B asked for in core code (create the LiveKit room before re
 
 - "Talk to a human" sets `Flag.HUMAN_REQUESTED`, the session status `HANDED_OFF` and the event `INTERVIEW_HANDED_OFF`. The application state stays `INTERVIEWING`.
 - The voice worker rejects every room whose name doesn't start with `interview-`, so no AI joins KYC rooms.
+
+## From T1-E: ledger
+
+**For T2 (integration)**
+- **Turn Fabric on:** `make fabric-up`, `make fabric-deploy`, start the ledger service (`cd apps/ledger-service && pnpm dev`), set `LEDGER_BACKEND=fabric` in `.env`, then restart the API and the worker. The service reads `LEDGER_SERVICE_URL` and `LEDGER_SERVICE_TOKEN` from the same `.env`.
+- **Restart the ledger service after `fabric-down` and `fabric-up`.** The network then has new certificates, and the service reads them only at start.
+- **Anchors go out one at a time**, and each one takes about 2.2 seconds, because the test network's orderer waits two seconds for each block. A case with 15 anchored events needs about 35 seconds.
+- `dispatch(db, providers)` opens its own short transactions, so commit test rows before calling it. It does nothing while another call runs in the same process.
+- Fabric lives inside one checkout (`infra/fabric/fabric-samples/`, ignored by git), but its container names are shared by the whole machine. Run it from one checkout at a time. Moving that folder to another checkout while the network is down saves the 170 MB download.
+
+The core changes T1-E asked for (`make dev-ledger`, the two `FABRIC_*` names, adapters checked at start-up, the extra rule in SDD 12.5) were made at the merge.

@@ -134,3 +134,7 @@ The owner asked for one command that starts every local service on its own port,
 ## SC-14: Reveal reasons are codes (AGENT-APPROVED)
 
 OFF-07 asks for a reason and an audit event when an officer reveals a masked value. The contract took free text. Section 14.3 says audit payloads hold references and codes only, and free text could carry personal data into a permanent record. `POST /staff/applications/{id}/reveal` now takes `CONTACT_APPLICANT`, `VERIFY_IDENTITY`, `RESOLVE_MISMATCH` or `APPLICANT_REQUEST`. Affects: T1-F.
+
+## SC-15: One anchored event per sequence number (AGENT-APPROVED)
+
+The chaincode also refuses a second event for a sequence number that an application has already anchored. Without this, someone with database access could replace an event, give it a new ID and have the replacement anchored as if it were real. `FABRIC_ORG_PATH` and `FABRIC_PEER_ENDPOINT` are added as optional settings. SDD: 4.1, 12.5, 15.3.

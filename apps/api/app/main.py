@@ -1,6 +1,8 @@
 """The API. Section 15 of the SDD, exported to contracts/openapi.yaml."""
 
 import logging
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 
 from fastapi import APIRouter, FastAPI, Request
 from fastapi.exceptions import RequestValidationError
@@ -22,6 +24,7 @@ from app.interview.router import internal_router
 from app.interview.router import router as interview_router
 from app.kyc.router import router as kyc_router
 from app.offers.router import router as offers_router
+from app.providers.registry import get_providers
 from app.verification.router import router as verification_router
 
 log = logging.getLogger(__name__)
@@ -32,7 +35,14 @@ def _operation_id(route: APIRoute) -> str:
     return route.name
 
 
+@asynccontextmanager
+async def _lifespan(app: FastAPI) -> AsyncIterator[None]:
+    get_providers()  # a bad adapter setting stops the API here, not on the first request
+    yield
+
+
 app = FastAPI(
+    lifespan=_lifespan,
     title="Credivision AI API",
     version="1.0.0",
     description="Demo only. Not a lending service. Use fictional data.",

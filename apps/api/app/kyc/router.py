@@ -25,6 +25,7 @@ from app.core.schemas import (
     SignedUrl,
 )
 from app.entry.router import Adapters
+from app.ledger.outbox import requeue_failed
 
 router = APIRouter(tags=["staff"])
 
@@ -153,7 +154,9 @@ def review_audit(
 
 @router.post("/staff/ledger/retry")
 def retry_ledger(staff: AdminOnly, db: Db, idem: Idem) -> LedgerRetryView:
-    raise not_implemented("T1-E")
+    return idem.run(
+        str(staff.user.id), LedgerRetryView, lambda: LedgerRetryView(requeued=requeue_failed(db))
+    )
 
 
 @router.get("/staff/metrics")

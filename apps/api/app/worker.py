@@ -44,6 +44,7 @@ def _job(name: str, work: Callable[[Session], object]) -> WorkerCoroutine:
 
 async def _startup(ctx: dict[Any, Any]) -> None:
     setup_logging()
+    get_providers()  # a bad adapter setting stops the worker here
 
 
 class WorkerSettings:

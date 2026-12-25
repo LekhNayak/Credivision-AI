@@ -19,6 +19,7 @@ from app.core.interfaces import (
 )
 from app.core.redis import redis_client
 from app.interview.llm import GroqExtractor
+from app.ledger.client import HttpLedger
 from app.providers import fakes, mocks
 from app.providers.reader import GroqDocumentReader
 from app.providers.storage import LocalStorage, S3Storage
@@ -73,7 +74,9 @@ def _documents(settings: Settings) -> DocumentReader:
 def _ledger(settings: Settings) -> LedgerClient:
     if settings.ledger_backend == "fake":
         return fakes.FakeLedger(redis_client())
-    raise NotImplementedError("LEDGER_BACKEND=fabric arrives with task T1-E")
+    if not settings.ledger_service_url or not settings.ledger_service_token:
+        raise ValueError("LEDGER_BACKEND=fabric needs LEDGER_SERVICE_URL and LEDGER_SERVICE_TOKEN")
+    return HttpLedger(settings.ledger_service_url, settings.ledger_service_token.get_secret_value())
 
 
 def build(settings: Settings) -> Providers:
