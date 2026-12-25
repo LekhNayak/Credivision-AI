@@ -1,4 +1,4 @@
-# Needs: Docker, uv, Node 22+ with pnpm, and make. Run `make` for the list.
+# Needs: Docker, uv, Node 22+ with pnpm, and make (only for the targets here). Run `make` for the list.
 # Recipes use only commands that work in both sh and Windows cmd.
 
 .DEFAULT_GOAL := help
@@ -13,7 +13,7 @@ HAS_CHAINCODE := $(if $(wildcard chaincode/credivision-anchor/go.mod),yes)
 TESTS := test-api test-web $(if $(HAS_VOICE),test-voice) $(if $(HAS_LEDGER),test-ledger) $(if $(HAS_CHAINCODE),test-chaincode)
 LINTS := lint-api lint-web $(if $(HAS_VOICE),lint-voice) $(if $(HAS_LEDGER),lint-ledger)
 
-.PHONY: help setup up down reset dev dev-api dev-worker dev-web dev-voice dev-ledger test check lint types \
+.PHONY: help setup up down reset dev dev-api dev-worker dev-web dev-voice dev-ledger dev-all test check lint types \
 	test-api test-web test-voice test-ledger test-chaincode lint-api lint-web lint-voice lint-ledger \
 	video-up fabric-up fabric-deploy fabric-down
 
@@ -22,6 +22,7 @@ help:
 	@echo dev            API, worker and web app on http://localhost:3100
 	@echo dev-voice      Voice interviewer. Needs LiveKit and Gnani keys
 	@echo dev-ledger     Ledger service. Needs fabric-up and fabric-deploy first
+	@echo dev-all        Everything above together
 	@echo test           Every test suite, in parallel. Needs no API keys
 	@echo check          Lint, types and tests
 	@echo types          Rebuild the OpenAPI file and the generated clients
@@ -29,14 +30,9 @@ help:
 	@echo fabric-up / fabric-deploy / fabric-down    Local two-organisation ledger
 	@echo down / reset   Stop the containers / stop them and delete the demo database
 
+# Each of these calls the script in package.json, so there is one way to do each thing.
 setup:
-	uv run --no-project python scripts/setup_env.py
-	uv sync --project apps/api
-	pnpm install --frozen-lockfile
-	$(if $(HAS_VOICE),uv sync --project apps/voice-agent)
-	docker compose up -d --wait
-	$(API) uv run python -m app.manage init-db
-	$(API) uv run python -m app.manage seed
+	pnpm setup:all
 
 up:
 	docker compose up -d --wait
@@ -47,23 +43,26 @@ down:
 reset:
 	docker compose --profile video down --volumes
 
-dev: up
-	$(MAKE) -j3 dev-api dev-worker dev-web
+dev:
+	pnpm dev
 
 dev-api:
-	$(API) uv run uvicorn app.main:app --port 8100 --reload --no-access-log
+	pnpm dev:api
 
 dev-worker:
-	$(API) uv run arq app.worker.WorkerSettings
+	pnpm dev:worker
 
 dev-web:
-	$(WEB) pnpm dev
+	pnpm dev:web
 
 dev-voice:
-	cd apps/voice-agent && uv run python -m agent.main start
+	pnpm dev:voice
 
 dev-ledger:
-	cd apps/ledger-service && pnpm dev
+	pnpm dev:ledger
+
+dev-all:
+	pnpm dev:all
 
 test: up
 	$(MAKE) -j3 $(TESTS)
