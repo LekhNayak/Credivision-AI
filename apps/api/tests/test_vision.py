@@ -120,14 +120,18 @@ def test_FAC_01_the_photo_is_found_inside_a_pdf_card(case, db, models):
     assert Image.open(BytesIO(card)).size == (1000, 630)
 
 
-def test_FAC_01_a_card_without_a_picture_goes_to_the_officer(case, db, models):
+def text_card() -> bytes:
     from fpdf import FPDF
 
     pdf = FPDF()
     pdf.add_page()
     pdf.set_font("Helvetica", size=14)
     pdf.cell(text="FICTIONAL card without a photo")
-    upload(case.client, "PAN_CARD", bytes(pdf.output()))
+    return bytes(pdf.output())
+
+
+def test_FAC_01_a_card_without_a_picture_goes_to_the_officer(case, db, models):
+    upload(case.client, "PAN_CARD", text_card())
     assert upload(case.client, "SELFIE", SELFIE).json()["status"] == "ACCEPTED"
     check = checks(db, case)["FACE_MATCH"]
     assert (check.status, check.result_json["reason"]) == ("REVIEW", "NO_DOCUMENT_PHOTO")
@@ -259,6 +263,27 @@ def test_CON_03_without_face_consent_no_model_runs(staff, db, models, selfie_fir
     }
     assert rows["LIVENESS"].result_json["reason"] == "NO_CONSENT"
     assert models.face.seen == models.liveness.seen == []
+
+
+def test_CON_03_no_consent_wins_over_a_card_without_a_photo(staff, db, models):
+    empty_storage()
+    case = _open_case(staff, db, e.State.DOCUMENTS, refuse=["FACE_CHECK"])
+    upload(case.client, "PAN_CARD", text_card())
+    upload(case.client, "SELFIE", SELFIE)
+    assert checks(db, case)["FACE_MATCH"].status == "NOT_RUN"
+
+
+def test_FAC_05_an_officer_can_take_over_when_a_selfie_never_works(case, db, models):
+    """Withdrawing face consent skips the models and marks the case for an officer."""
+    models.liveness = Spy(live("REVIEW", 0, "NO_FACE"))
+    assert upload(case.client, "SELFIE", SELFIE).json()["reject_code"] == "NO_FACE"
+    items = case.client.get("/me/consents").json()["items"]
+    [consent_id] = [i["id"] for i in items if i["purpose"] == "FACE_CHECK"]
+    assert case.client.post(f"/me/consents/{consent_id}/withdraw").status_code == 200
+    assert upload(case.client, "SELFIE", SELFIE).json()["status"] == "ACCEPTED"
+    db.expire_all()
+    assert case.application.flags == ["OFFICER_HANDLING"]
+    assert checks(db, case)["LIVENESS"].status == "NOT_RUN"
 
 
 def test_section_14_3_scoring_frames_are_not_kept(case, db, models):

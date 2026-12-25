@@ -57,7 +57,9 @@ def check_liveness(
     db: Session, application: Application, frames: list[bytes], providers: Providers
 ) -> Finding:
     model = providers.liveness
-    return _run(db, application, CheckType.LIVENESS, model, lambda: model.score(frames))
+    return _refused(db, application, CheckType.LIVENESS, model) or _run(
+        CheckType.LIVENESS, model, lambda: model.score(frames)
+    )
 
 
 def match_faces(
@@ -67,29 +69,35 @@ def match_faces(
     card_picture: bytes | None,
     providers: Providers,
 ) -> Finding:
-    model, kind = providers.face, CheckType.FACE_MATCH
+    model = providers.face
+    if refused := _refused(db, application, CheckType.FACE_MATCH, model):
+        return refused
     if card_picture is None:
-        reason = {"calibrated": False, "simulated": False, "reason": "NO_DOCUMENT_PHOTO"}
-        return Finding(kind, model, CheckStatus.REVIEW, reason)
-    return _run(db, application, kind, model, lambda: model.match(selfie, card_picture))
+        return _without_score(CheckType.FACE_MATCH, model, CheckStatus.REVIEW, "NO_DOCUMENT_PHOTO")
+    return _run(CheckType.FACE_MATCH, model, lambda: model.match(selfie, card_picture))
+
+
+def _refused(
+    db: Session, application: Application, kind: CheckType, provider: object
+) -> Finding | None:
+    if has_consent(db, application.id, Purpose.FACE_CHECK):
+        return None
+    return _without_score(kind, provider, CheckStatus.NOT_RUN, "NO_CONSENT")
+
+
+def _without_score(kind: CheckType, provider: object, status: CheckStatus, reason: str) -> Finding:
+    result = {"calibrated": False, "simulated": False, "reason": reason}
+    return Finding(kind, provider, status, result)
 
 
 def _run(
-    db: Session,
-    application: Application,
-    kind: CheckType,
-    provider: object,
-    call: Callable[[], FaceMatchResult | LivenessResult],
+    kind: CheckType, provider: object, call: Callable[[], FaceMatchResult | LivenessResult]
 ) -> Finding:
-    if not has_consent(db, application.id, Purpose.FACE_CHECK):
-        reason = {"calibrated": False, "simulated": False, "reason": "NO_CONSENT"}
-        return Finding(kind, provider, CheckStatus.NOT_RUN, reason)
     try:
         found = call()
     except Exception as error:  # a model problem must not stop the applicant
         log.warning("face check failed", extra={"data": {"error": type(error).__name__}})
-        reason = {"calibrated": False, "simulated": False, "reason": "MODEL_ERROR"}
-        return Finding(kind, provider, CheckStatus.UNAVAILABLE, reason)
+        return _without_score(kind, provider, CheckStatus.UNAVAILABLE, "MODEL_ERROR")
     simulated = found.model_version.startswith("fake")
     result = {**found.model_dump(mode="json"), "simulated": simulated}
     return Finding(kind, provider, STATUS[found.result], result)
