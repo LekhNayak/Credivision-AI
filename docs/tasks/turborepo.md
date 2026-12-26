@@ -1,6 +1,6 @@
 # Task: Turborepo for local development
 
-**Status:** done on 2026-12-26, waiting for review. See `docs/progress/turborepo.md`.
+**Status:** done and merged on 2026-12-26. See `docs/progress/turborepo.md`.
 **Who:** one agent on Sonnet 5.6, in its own worktree. The lead reviews and merges.
 **Approved:** by the owner on 2026-12-26 (SC-13).
 
