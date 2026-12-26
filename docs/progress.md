@@ -109,3 +109,14 @@ Through the real screens, API, worker and database, on the built-in fakes unless
 
 **Found by the journeys and fixed, tests first:** a crash when a page loaded while a call dropped, raw tracebacks in the crash log, and an auditor page that never left "Pending".
 
+## Turborepo (2026-12-26): merged
+
+`pnpm dev` starts the web app, API and worker with a log each. Evidence: `docs/progress/turborepo.md`.
+
+## Phase 8: T3 Evaluation, security review, README and demo (2026-12-26): done, with open items
+
+- **Checklist, line by line:** `docs/definition-of-done.md`. Eleven items passed. A real voice interview in each language is `UNVERIFIED`.
+- **Real video:** a KYC call through a local LiveKit server, with stills from the live picture, a recorded MP4, its hash stored through the signed webhook, and playback for the auditor.
+- **Final run on the final code:** 1,816 API, 200 web, 59 voice, 16 ledger service and the chaincode tests from a clean clone without keys; 70 screen tests on a mock API; nine journeys from the clean clone; journey 9 and 28 ledger tests on the real Fabric network.
+- **Found and fixed in this phase, tests first where a test was possible:** rate limits that a faked address could dodge, a failed recording that left a case waiting forever, a recording label shown too early, missing crash and not-found pages, and a development server that was open to the local network.
+- **Not met:** the 95% extraction target in Hindi (87%) and Marathi (83%).
