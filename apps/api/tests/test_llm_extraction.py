@@ -21,15 +21,15 @@ CONTEXT = ExtractionContext(
     language=Language.HI,
     current_field="requested_amount_paise",
     last_turns=[PriorTurn(speaker=Speaker.AGENT, text="आपको कितने रुपये का लोन चाहिए?")],
-    confirmed_values={"applicant_name": "Asha Rao"},
+    confirmed_values={"applicant_name": "Asha Rao", "course_cost_paise": 80_000_000},
 )
 REPLY = {
     "intent": "ANSWER",
     "candidates": [
         {
-            "field_key": "requested_amount_paise",
+            "field_key": "requested_amount_rupees",
             "raw_value": "साढ़े तीन लाख",
-            "normalized_value": 35000000,
+            "normalized_value": 350000,
             "evidence_quote": "साढ़े तीन लाख",
             "confidence": 0.96,
         }
@@ -53,7 +53,26 @@ def test_section_7_2_a_reply_becomes_an_extraction_result():
     llm, _ = extractor()
     result = llm.extract("मुझे साढ़े तीन लाख चाहिए", CONTEXT)
     assert result.intent == Intent.ANSWER
+    assert result.candidates[0].field_key == "requested_amount_paise"
     assert result.candidates[0].normalized_value == 35_000_000
+
+
+def test_D_12_the_model_works_in_rupees_and_python_makes_the_paise():
+    """Live, the model turned "8 Lakh rupees" into 8000000 paise, one zero short."""
+    llm, sent = extractor()
+    llm.extract("8 Lakh rupees", CONTEXT)
+    request = json.dumps(sent[0]["messages"], ensure_ascii=False)
+    assert "paise" not in request
+    user = json.loads(sent[0]["messages"][1]["content"])
+    assert user["confirmed_values"]["course_cost_rupees"] == 800_000
+
+
+@pytest.mark.parametrize("value", ["350000", None])
+def test_D_12_only_whole_numbers_are_converted(value):
+    reply = json.loads(json.dumps(REPLY))
+    reply["candidates"][0]["normalized_value"] = value
+    llm, _ = extractor(reply)
+    assert llm.extract("साढ़े तीन लाख", CONTEXT).candidates[0].normalized_value == value
 
 
 def test_INT_15_the_request_holds_only_the_allowed_context():
@@ -63,9 +82,9 @@ def test_INT_15_the_request_holds_only_the_allowed_context():
     assert (system["role"], user["role"]) == ("system", "user")
     assert json.loads(user["content"]) == {
         "language": "hi-IN",
-        "current_field": "requested_amount_paise",
+        "current_field": "requested_amount_rupees",
         "last_turns": [{"speaker": "AGENT", "text": "आपको कितने रुपये का लोन चाहिए?"}],
-        "confirmed_values": {"applicant_name": "Asha Rao"},
+        "confirmed_values": {"applicant_name": "Asha Rao", "course_cost_rupees": 800_000},
         "turn": "मुझे साढ़े तीन लाख चाहिए",
     }
 
@@ -87,7 +106,7 @@ def test_section_7_1_the_instructions_name_every_field_and_option():
     llm.extract("hello", CONTEXT)
     system = sent[0]["messages"][0]["content"]
     for field in load_product().fields:
-        assert field.key in system
+        assert field.key.replace("_paise", "_rupees") in system
         assert all(option in system for option in field.options or [])
     for intent in Intent:
         assert intent.value in system
