@@ -8,7 +8,6 @@ import asyncio
 import base64
 import json
 import logging
-import math
 from contextlib import asynccontextmanager, suppress
 from functools import partial
 from types import SimpleNamespace
@@ -311,7 +310,12 @@ def test_OD_06_a_busy_machine_still_answers_calls(monkeypatch):
     monkeypatch.setattr(worker, "load_settings", lambda: Settings(livekit_url="ws://x"))
     monkeypatch.setattr(worker.cli, "run_app", servers.append)
     worker.main()
-    assert servers[0]._load_threshold == math.inf
+    # LiveKit offers calls only to workers below 0.7, whatever the worker itself would accept.
+    # So the load counts calls. A busy laptop must still get its first few.
+    assert servers[0].load_fnc is worker.load
+    assert worker.load(SimpleNamespace(active_jobs=[])) == 0
+    assert worker.load(SimpleNamespace(active_jobs=[1, 2, 3])) < 0.7
+    assert worker.load(SimpleNamespace(active_jobs=[1, 2, 3, 4])) > 0.7
     assert servers[0]._num_idle_processes == 1
 
 

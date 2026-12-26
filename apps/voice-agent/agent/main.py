@@ -17,7 +17,6 @@ who spoke. Applicant captions come twice with the same `lk.segment_id`, so key t
 
 import asyncio
 import logging
-import math
 import sys
 from collections.abc import Callable, Coroutine
 from functools import partial
@@ -260,6 +259,13 @@ async def run_interview(ctx: JobContext) -> None:
     ctx.shutdown()
 
 
+def load(server: AgentServer) -> float:
+    """LiveKit offers a call only to workers below 0.7. The default is CPU use, so on a busy
+    laptop the agent would never join. Counting calls allows four at a time.
+    """
+    return 0.2 * len(server.active_jobs)
+
+
 def main() -> None:
     try:
         settings = load_settings()
@@ -270,10 +276,8 @@ def main() -> None:
         api_key=settings.livekit_api_key,
         api_secret=settings.livekit_api_secret.get_secret_value(),
         log_level="INFO",
-        # v1 runs on one machine (OD-06). LiveKit's defaults keep eight idle workers and refuse
-        # calls above 70% CPU, so on a busy laptop the agent would never join.
-        num_idle_processes=1,
-        load_threshold=math.inf,
+        num_idle_processes=1,  # v1 runs on one machine (OD-06). The default keeps eight
+        load_fnc=load,
         initialize_process_timeout=60,
     )
     server.rtc_session(run_interview, on_request=choose_room)
