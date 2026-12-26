@@ -585,15 +585,20 @@ _OPTIONS = {
         r"|dhanda|dukan|kheti|sheti|व्यवसाय|धंधा|धंदा|कारोबार|दुकान\S*|खेती|किसान|शेती|शेतकरी"
         r"|बिजनेस|बिझनेस|स्वरोजगार",
         "RETIRED": r"retired|pension|pensioner|nivrutt|रिटायर\S*|सेवानिवृत्त|निवृत्त|पेंशन|पेन्शन",
-        "OTHER": r"homemaker|housewife|unemployed|student|गृहिणी|हाउसवाइफ|बेरोजगार",
+        "OTHER": r"homemaker|housewife|unemployed|nothing|student|गृहिणी|हाउसवाइफ|बेरोजगार",
     },
 }  # fmt: skip
 _NOT = re.compile(r" (?:not|no|\S+n't|नहीं|नाही|nahi|nahin) ")
 _LEADING_NO = re.compile(r"^ (?:no|नहीं|नाही|nahi) ")
+# "Not working" is an answer about work, so it must not count as a denial.
+_NO_WORK = re.compile(
+    r" (?:(?:not|\S+n't) work(?:ing)?|(?:कुछ|काम) (?:भी )?नहीं(?: कर\S*)?"
+    r"|(?:काही|काम)(?: काम)?(?: करत)? नाही\S*) "
+)
 
 
 def _option(key: str, text: str) -> str | None:
-    said = _LEADING_NO.sub(" ", words(text))
+    said = _NO_WORK.sub(" nothing ", _LEADING_NO.sub(" ", words(text)))
     if _NOT.search(said):
         return None
     hits = [
