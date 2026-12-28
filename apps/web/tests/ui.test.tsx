@@ -30,6 +30,18 @@ describe("UX-03: shared controls are accessible", () => {
     expect(input).toHaveAccessibleDescription("10 digits Enter 10 digits");
   });
 
+  it("a button can start loading after the browser has translated its label", () => {
+    const { rerender } = render(<Button>Save</Button>);
+    const button = screen.getByRole("button");
+    const label = document.createTreeWalker(button, NodeFilter.SHOW_TEXT).nextNode() as Text;
+    const font = document.createElement("font"); // what Chrome's translator puts in place of text
+    label.replaceWith(font);
+    font.append("Guardar");
+    rerender(<Button loading>Save</Button>);
+    expect(button.querySelector("svg")).toBeInTheDocument();
+    expect(button).toHaveTextContent("Guardar");
+  });
+
   it("a loading button keeps its label and ignores a second press", async () => {
     const press = vi.fn();
     render(

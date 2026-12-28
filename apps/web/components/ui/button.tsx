@@ -34,7 +34,8 @@ export function Button({ variant, size, loading, className, children, ...props }
       className={cx(buttonClass({ variant, size }), className)}
     >
       {loading && <LoaderCircle aria-hidden className="size-4 animate-spin" />}
-      {children}
+      {/* Browser translation replaces text nodes, so React needs an element of its own here. */}
+      <span className="contents">{children}</span>
     </button>
   );
 }
