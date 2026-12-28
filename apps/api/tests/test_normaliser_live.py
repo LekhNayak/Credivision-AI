@@ -2,6 +2,8 @@
 
 import pytest
 
+from app.core.interfaces import ExtractionCandidate
+from app.interview.judge import judge
 from app.interview.normalise import normalise
 
 
@@ -36,3 +38,85 @@ def test_section_7_1_a_coapplicant_without_work_is_other(said):
 )
 def test_section_7_1_an_unclear_answer_about_work_is_asked_again(said):
     assert normalise("coapplicant_employment", said) is None
+
+
+def verdict(key: str, said: str, value: str) -> str:
+    return judge(
+        said,
+        ExtractionCandidate(
+            field_key=key,
+            raw_value=said,
+            normalized_value=value,
+            evidence_quote=said,
+            confidence=0.98,
+        ),
+    ).verdict
+
+
+@pytest.mark.parametrize(
+    ("said", "value"),
+    [
+        ("बीटेक", "B.Tech"),
+        ("बीटेक", "BTech"),
+        ("बी टेक", "B.Tech"),
+        ("btech", "B.Tech"),
+        ("एमटेक", "M.Tech"),
+        ("बीई", "B.E."),
+        ("बीएससी", "B.Sc"),
+        ("एमएससी", "M.Sc"),
+        ("बीकॉम", "B.Com"),
+        ("बीसीए", "BCA"),
+        ("बीबीए", "BBA"),
+        ("एमबीए", "MBA"),
+        ("पीजीडीएम", "PGDM"),
+        ("पीएचडी", "PhD"),
+        ("मैकेनिकल इंजीनियरिंग", "Mechanical Engineering"),
+        ("सिव्हिल इंजिनिअरिंग", "Civil Engineering"),
+        ("कंप्यूटर साइंस इंजीनियर", "Computer Science Engineer"),
+        ("डेटा सायन्स", "Data Science"),
+        ("आर्किटेक्चर", "Architecture"),
+        ("बिजनेस एडमिनिस्ट्रेशन", "Business Administration"),
+        ("डेमो इंस्टीट्यूट ऑफ टेक्नोलॉजी", "Demo Institute of Technology"),
+        ("डेमो कॉलेज ऑफ इंजीनियरिंग", "Demo College of Engineering"),
+        ("डेमो युनिव्हर्सिटी", "Demo University"),
+    ],
+)
+def test_INT_04_english_course_and_college_words_match_in_devanagari(said, value):
+    key = "institution_name" if "डेमो" in said else "course_name"
+    assert verdict(key, said, value) == "OK"
+
+
+@pytest.mark.parametrize(
+    ("said", "value"),
+    [
+        ("बीबीए", "BCA"),
+        ("बीटेक", "BCA"),
+        ("बीए", "BBA"),
+        ("एमसीए", "MBA"),
+        ("एमटेक", "B.Tech"),
+        ("एमएससी", "B.Sc"),
+        ("बीकॉम", "B.Sc"),
+        ("बीटेक", "B.Tech Civil"),
+        ("मैकेनिकल इंजीनियरिंग", "Chemical Engineering"),
+    ],
+)
+def test_INT_04_a_different_course_is_still_refused(said, value):
+    assert verdict("course_name", said, value) == "UNCLEAR"
+
+
+@pytest.mark.parametrize(
+    ("said", "value", "expected"),
+    [
+        ("किरण मोहन राव", "Kiran Mohan Rao", "OK"),
+        ("किरण मोहन राव", "Mohan Rao", "UNCLEAR"),
+        ("Kiran Mohan Rao", "Kiran Rao", "UNCLEAR"),
+        ("मेरा नाम किरण राव है", "Kiran Rao", "OK"),
+        ("श्री किरण राव", "Kiran Rao", "OK"),
+        ("किरण राव जी", "Kiran Rao", "OK"),
+        ("केतन राव", "Chetan Rao", "UNCLEAR"),
+        ("जीत राव", "Geeta Rao", "UNCLEAR"),
+    ],
+)
+def test_INT_04_a_saved_name_has_every_part_that_was_said(said, value, expected):
+    assert verdict("applicant_name", said, value) == expected
+    assert verdict("coapplicant_name", said, value) == expected

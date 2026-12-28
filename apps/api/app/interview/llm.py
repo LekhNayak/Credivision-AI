@@ -65,7 +65,8 @@ candidates: one for each field the turn itself gives a value for. Otherwise an e
 - evidence_quote: copy the exact words from "turn", character for character. For a number, quote \
 the whole number with its unit and period. For a name, quote only the name.
 - raw_value: the same words.
-- normalized_value: the value in the form above. Amounts are whole rupees: 1 lakh \
+- normalized_value: the value in the form above. A name keeps every part you quoted, even one \
+that is also an ordinary word. Amounts are whole rupees: 1 lakh \
 is 100000, 1 crore is 10000000. साढ़े तीन and साडेतीन are 3.5, सवा is \
 1.25, डेढ़ and दीड are 1.5, ढाई and अडीच are 2.5.
 - confidence: 0 to 1. Use less than 0.8 if the words are unclear, incomplete or could mean \

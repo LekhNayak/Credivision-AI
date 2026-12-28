@@ -31,8 +31,11 @@ def judge(turn: str, candidate: ExtractionCandidate) -> Judged:
         value = theirs if isinstance(theirs, str) else ours
         if value is None or not is_plain_text(field.key, str(value)):
             return Judged("UNCLEAR")
-        if not spoken(str(value), quote):
+        person = field.key.endswith("applicant_name")
+        if not spoken(str(value), quote, person=person):
             return Judged("UNCLEAR")
+        if person and not spoken(str(ours or quote), str(value), person=True):
+            return Judged("UNCLEAR")  # the model left out a part of the name
         if not is_plain_text(field.key, quote):
             return Judged("UNCLEAR")  # an instruction, or a whole sentence instead of a name
     elif ours is None and field.type != "enum":
