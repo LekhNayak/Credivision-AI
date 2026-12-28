@@ -107,6 +107,7 @@ In the list, a cross marks a service that stopped. The others keep running.
 ## Troubleshooting
 
 - **The voice agent shows a cross: "Voice can't start. Set ..."** Put the named keys in `.env`, or ignore it: the chat interview works without them. The `node_modules missing` warning under it is harmless; do not run an install for it.
+- **A change to the API or worker code does nothing** until you stop and start `pnpm dev`. The web app updates by itself. (Automatic reload is off for the API: on Windows its restart signal stopped the whole service.)
 - **The ledger service says "No Fabric identity"** and waits. Run `make fabric-up` and `make fabric-deploy`, then start it again.
 - **The voice log stays empty for a while** after the first start. Python is still loading its libraries; allow up to a minute.
 - **Ctrl+C takes about 25 seconds** when the voice agent cannot reach its LiveKit server. It is finishing its own shutdown.
