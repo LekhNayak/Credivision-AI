@@ -88,7 +88,7 @@ export function ApplicationFrame({ role, children }: { role: Role; children: Rea
   );
 
   const shell = (tools: ReactNode, content: ReactNode) => (
-    <ApplicantShell notice={t("demoNotice")} skipLabel={t("skip")} tools={tools}>
+    <ApplicantShell skipLabel={t("skip")} tools={tools}>
       <div className="flex flex-col gap-4">
         {!online && (
           <Alert tone="warning" title={t("offlineTitle")}>

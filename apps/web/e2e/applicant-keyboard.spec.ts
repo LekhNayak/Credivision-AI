@@ -108,21 +108,3 @@ test("UX-03: the main journey works with the keyboard alone", async ({ page, api
   await press(button(t.offer.accept));
   await expect(page.getByRole("heading", { name: t.offer.acceptedTitle })).toBeFocused();
 });
-
-test("UX-03, WCAG 2.4.11: the demo notice never covers the focused control", async ({ page, api }) => {
-  api.answered().at("CONFIRM", "CONFIRMING");
-  await page.goto("/apply/confirm");
-  await page.getByRole("button", { name: t.confirm.submit }).focus();
-  const notice = page.getByText(t.common.demoNotice);
-  const covered: string[] = [];
-  for (let i = 0; i < 20; i++) {
-    await page.keyboard.press("Shift+Tab"); // backwards, towards the notice at the top
-    const edge = await notice.evaluate((el) => el.getBoundingClientRect().bottom);
-    const [name, top] = await page.evaluate(() => {
-      const el = document.activeElement!;
-      return [el.outerHTML.slice(0, 80), el.getBoundingClientRect().top] as const;
-    });
-    if (top < edge) covered.push(name);
-  }
-  expect(covered).toEqual([]);
-});

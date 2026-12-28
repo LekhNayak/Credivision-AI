@@ -6,7 +6,7 @@ import { buttonClass } from "@/components/ui/button";
 export default async function Home() {
   const t = await getTranslations();
   return (
-    <ApplicantShell notice={t("common.demoNotice")} skipLabel={t("common.skip")}>
+    <ApplicantShell skipLabel={t("common.skip")}>
       <div className="flex flex-col items-start gap-4 py-8">
         <h1 className="text-3xl font-bold">{t("home.title")}</h1>
         <p className="text-text-muted">{t("home.body")}</p>

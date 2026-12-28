@@ -829,7 +829,7 @@ motion: duration-fast, duration-normal, easing-standard
 | UX-04 | All applicant text MUST come from language files. English, Hindi and Marathi keys MUST match in CI. |
 | UX-05 | Format money in Indian style, such as ₹5,00,000. |
 | UX-06 | Never use colour alone to communicate status. |
-| UX-07 | Show a persistent "Demo: use fictional data only" notice. |
+| UX-07 | Removed by the owner (SC-17). Simulated services, checks and results MUST keep their "Simulated" labels. |
 | UX-08 | Declined applicants MUST see clear reasons and a contact route, without score-gaming advice. |
 
 ---
@@ -1128,7 +1128,7 @@ If automated liveness is cut, show "Not run" and keep the officer's live-interac
 - [ ] `theme.md` is applied through tokens only
 - [ ] Applicant screens pass keyboard, contrast and 360 px checks
 - [ ] Evaluation results are reported honestly, with sample sizes
-- [ ] Simulated services and demo-only status are visible
+- [ ] Simulated services are visibly labelled
 
 ---
 

@@ -144,3 +144,7 @@ The chaincode also refuses a second event for a sequence number that an applicat
 The evaluation ran the same 60 transcripts through both Groq models. `qwen/qwen3.8-27b` saved more critical fields correctly in every language (English 22 of 23, Hindi 20, Marathi 19) than `openai/gpt-oss-120b` (20, 19 and 15), and it saved no wrong critical value. The owner switched to it. It replaces the default in SC-11.
 
 Trade-offs: it costs more per token, it shares its daily request limit with document reading, and it is not on Groq's production list. `GROQ_MODEL` switches back. SDD: 4.1, 20.
+
+## SC-17: No demo notice on the screens (OWNER-APPROVED, 2026-12-29)
+
+The owner asked to remove the "Demo: use fictional data only" bar from every page. UX-07 required it, so its three tests went with it: two for the bar itself, and one that checked it never covered the focused control. Nothing else is sticky. The "Simulated" labels on checks, calls, recordings, the ledger and the loan stay. The rule to use only fictional data (14.1) stays too. Before anyone but the owner can open the app, decide again whether visitors need to be told that this is not a real lender. SDD: 13.3, 18.

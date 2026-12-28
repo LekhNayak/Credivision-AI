@@ -9,7 +9,7 @@ import { Alert } from "@/components/ui/status";
 export default function CrashPage({ reset }: { reset: () => void }) {
   const t = useTranslations();
   return (
-    <ApplicantShell notice={t("common.demoNotice")} skipLabel={t("common.skip")}>
+    <ApplicantShell skipLabel={t("common.skip")}>
       <h1 className="sr-only">{t("crash.title")}</h1>
       <Alert
         tone="danger"

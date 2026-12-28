@@ -47,7 +47,6 @@ export function LinkExchange({ token }: { token: string }) {
   const known = oneOf(LINK_PROBLEMS, problem?.code);
   return (
     <ApplicantShell
-      notice={t("common.demoNotice")}
       skipLabel={t("common.skip")}
       tools={<LanguageSelect onChoose={async (language) => showLocale(localeOf(language))} />}
     >

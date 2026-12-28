@@ -6,7 +6,6 @@ import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import { cx } from "@/lib/cx";
 import { Brand } from "./brand";
-import { DemoBanner } from "./demo-banner";
 
 export type NavItem = { href: string; label: string; icon: LucideIcon };
 
@@ -27,7 +26,6 @@ export function StaffShell({
   const path = usePathname();
   return (
     <div className="flex h-dvh flex-col bg-bg">
-      <DemoBanner text="Demo: use fictional data only" />
       <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
         <aside className="shrink-0 p-2 lg:w-sidebar lg:border-r">
           <div className="flex h-full flex-wrap items-center gap-x-6 gap-y-2 rounded-lg border border-border bg-surface px-4 py-3 lg:flex-col lg:items-stretch">

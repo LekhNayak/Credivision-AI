@@ -102,7 +102,6 @@
     font-family: var(--cv-font-body);
     color: var(--cv-text);
     background: var(--cv-bg);
-    scroll-padding-top: calc(var(--cv-space) * 14); /* the sticky demo notice must not cover focus */
   }
   :focus-visible {
     outline: 3px solid var(--cv-focus);

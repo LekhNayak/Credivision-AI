@@ -1,15 +1,12 @@
 import type { ReactNode } from "react";
 import { Brand } from "./brand";
-import { DemoBanner } from "./demo-banner";
 
 /** Mobile-first frame for applicant and co-applicant screens (UX-01). */
 export function ApplicantShell({
-  notice,
   skipLabel,
   tools,
   children,
 }: {
-  notice: string;
   skipLabel: string;
   tools?: ReactNode;
   children: ReactNode;
@@ -22,7 +19,6 @@ export function ApplicantShell({
       >
         {skipLabel}
       </a>
-      <DemoBanner text={notice} />
       <header className="p-2">
         <div className="mx-auto flex max-w-page items-center justify-between gap-3 rounded-lg border border-border bg-surface px-4 py-2.5">
           <Brand />

@@ -3,7 +3,6 @@
 import { useRouter } from "next/navigation";
 import type { FormEvent } from "react";
 import { Brand } from "@/components/shell/brand";
-import { DemoBanner } from "@/components/shell/demo-banner";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { TextField } from "@/components/ui/field";
@@ -26,28 +25,25 @@ export function Login() {
   };
 
   return (
-    <>
-      <DemoBanner text="Demo: use fictional data only" />
-      <main className="mx-auto flex max-w-content flex-col gap-4 px-4 py-12">
-        <Brand />
-        <Card>
-          <h1 className="mb-4 text-xl font-semibold">Staff sign in</h1>
-          <form onSubmit={submit} className="flex flex-col gap-4">
-            <TextField label="Email" name="email" type="email" autoComplete="username" required />
-            <TextField
-              label="Password"
-              name="password"
-              type="password"
-              autoComplete="current-password"
-              required
-            />
-            <NoticeBar notice={notice} />
-            <Button type="submit" size="lg" loading={busy === "login"}>
-              Sign in
-            </Button>
-          </form>
-        </Card>
-      </main>
-    </>
+    <main className="mx-auto flex max-w-content flex-col gap-4 px-4 py-12">
+      <Brand />
+      <Card>
+        <h1 className="mb-4 text-xl font-semibold">Staff sign in</h1>
+        <form onSubmit={submit} className="flex flex-col gap-4">
+          <TextField label="Email" name="email" type="email" autoComplete="username" required />
+          <TextField
+            label="Password"
+            name="password"
+            type="password"
+            autoComplete="current-password"
+            required
+          />
+          <NoticeBar notice={notice} />
+          <Button type="submit" size="lg" loading={busy === "login"}>
+            Sign in
+          </Button>
+        </form>
+      </Card>
+    </main>
   );
 }
