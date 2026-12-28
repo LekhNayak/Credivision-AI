@@ -13,19 +13,19 @@ from app.interview.text import canonical, fold, words
 _YES = set(
     canonical(
         "yes yeah yep yup correct right ok okay sure true haan han haa ha ji sahi theek thik "
-        "barobar hoy ho हाँ जी सही ठीक हो होय बरोबर यस"
+        "barobar hoy ho हाँ जी सही ठीक हो होय बरोबर यस exactly ya हा हांजी करेक्ट ओके नक्की"
     ).split()
 )
 _NO = set(
     canonical(
         "no nope nah not isn't wrong incorrect nahi nahin galat chuk nako नहीं नही नाही गलत चूक "
-        "चुकीचं चुकीचे चुकीची चुकीचा नको नो"
+        "चुकीचं चुकीचे चुकीची चुकीचा नको नो नाहीये चुकलं चुकले चुकलंय"
     ).split()
 )
 _FILLER = set(
     canonical(
         "that it is the this please sir madam absolutely bilkul agdi hai hain aahe ahe है हैं आहे यह "
-        "ये वो हे ते बिल्कुल बिलकुल अगदी सर मैडम मॅडम"
+        "ये वो हे ते बिल्कुल बिलकुल अगदी सर मैडम मॅडम एकदम ma'am um uh hmm अं हम्म"
     ).split()
 )
 
@@ -65,7 +65,10 @@ _INTENTS = {
         r" real (?:person|human) ",
         r"^ (?:a )?(?:human|agent|officer)(?: please)? $",
         r" (?:इंसान|आदमी|अधिकारी|एजेंट|व्यक्ति|किसी) से (?:\S+ )?बात",
-        r" (?:माणसाशी|माणसासोबत|अधिकाऱ्याशी|अधिकाऱ्यांशी|एजंटशी|व्यक्तीशी) (?:\S+ )?बोल",
+        r" (?:माणसाशी|माणसासोबत|अधिकाऱ्याशी|अधिकाऱ्यांशी|एजंटशी|व्यक्तीशी|ऑफिसरशी) (?:\S+ )?बोल",
+        r" कोणाशी(?: तरी|तरी) बोलायच",
+        r" (?:want|need) (?:a |an )(?:real )?(?:human|person)(?: please)? $",
+        r" (?:इंसान चाहिए|माणूस (?:हवा|पाहिजे))(?: है| आहे)? $",
         r" (?:insaan|insan|aadmi|officer) se (?:\S+ )?baat | mansashi (?:\S+ )?bol",
     ),
     Intent.REPEAT: _any(
@@ -75,14 +78,17 @@ _INTENTS = {
         r" (?:फिर से|दोबारा|दुबारा|एक बार और) (?:\S+ )?(?:बोल|बता|पूछ|कह|सुना)",
         r" (?:पुन्हा|परत) (?:\S+ )?(?:सांग|बोल|विचार)",
         r" समझ नहीं आया | समजलं नाही | ऐकू (?:आलं|आले|येत) नाही ",
+        r" what did you say | सुनाई नहीं (?:दिया|दे रहा) ",
+        r"^ (?:आपने )?क्या (?:कहा|बोला)(?: आपने)? $|^ काय (?:म्हणालात|म्हणालास|बोललात) $",
         r" (?:phir se|dobara) (?:bol|bata|puch)| (?:punha|parat) sang",
     ),
     Intent.STOP: _any(
         r"^ (?:please )?(?:stop|quit|exit|pause)(?: it| now| here| please)? $",
-        r" (?:want to|let's|let us) (?:stop|quit|exit|pause)(?: it| now| here| please)? $",
-        r"^ (?:बस )?(?:अब )?(?:रुकिए|रुको|बंद (?:करो|करें|कर दो|कीजिए)) $",
+        r" (?:want to|let's|let us|let) (?:stop|quit|exit|pause)(?: it| now| here| please)? $",
+        r"^ (?:बस )?(?:अब )?(?:रुकिए|रुको|बंद (?:करो|करें|कर दो|कर दीजिए|कीजिए)) $",
         r"^ (?:बस )?(?:आता )?(?:थांबा )?(?:थांबा|थांबूया|बंद (?:करा|करूया|कर)) $",
         r"^ (?:bas )?(?:ruko|thamba|band (?:karo|kara)) $",
+        r"^ (?:(?:मुझे|मला) )?(?:(?:अब|आता) )?(?:रुकना है|थांबायच\S* आहे) $",
     ),
 }
 _ASKS = _any(

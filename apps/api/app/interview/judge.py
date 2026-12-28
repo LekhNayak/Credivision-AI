@@ -3,7 +3,7 @@
 from typing import Literal, NamedTuple
 
 from app.core.interfaces import ExtractionCandidate
-from app.interview.normalise import is_plain_text, normalise
+from app.interview.normalise import is_plain_text, normalise, unsupported
 from app.interview.text import quoted_in, spoken, tidy
 from app.products import FieldError, load_product, validate_value
 
@@ -44,6 +44,8 @@ def judge(turn: str, candidate: ExtractionCandidate) -> Judged:
         return Judged("UNCLEAR")
     else:
         value = theirs if ours is None else ours
+        if field.type == "enum" and unsupported(field.key, turn, tidy(quote), str(value)):
+            return Judged("UNCLEAR")
     try:
         value = validate_value(field.key, value)
     except FieldError:

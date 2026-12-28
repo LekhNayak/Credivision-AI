@@ -47,7 +47,7 @@ ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen 
 
 # English words written in Devanagari, as speech recognition does in mixed speech.
 ENGLISH_IN_DEVANAGARI = _table("""
-ज़ीरो वन टू थ्री फोर फाइव/फाईव सिक्स सेवन एट नाइन/नाईन
+ज़ीरो/झिरो वन टू थ्री फोर फाइव/फाईव/फाइव्ह/फाईव्ह सिक्स सेवन एट नाइन/नाईन
 टेन इलेवन ट्वेल्व थर्टीन फोर्टीन फिफ्टीन सिक्सटीन सेवनटीन एटीन नाइनटीन ट्वेंटी
 """) | {
     "थर्टी": 30, "फोर्टी": 40, "फिफ्टी": 50, "सिक्सटी": 60, "सिक्स्टी": 60, "सेवेंटी": 70,

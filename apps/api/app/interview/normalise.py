@@ -19,7 +19,7 @@ from app.interview.number_words import (
     ORDINALS,
     ROMANISED,
 )
-from app.interview.text import canonical, tidy, words
+from app.interview.text import canonical, fold, tidy, words
 from app.products import load_product
 
 # --- Words to number atoms -------------------------------------------------------------------
@@ -51,14 +51,14 @@ LEXICON: dict[str, Atom] = {
     **_atoms("literal", "शंभर shambhar shambar", "100"),
     **_atoms("scale", "thousand thousands k हजार hazar hazaar hajar hajaar", "1000"),
     **_atoms("scale", "थाउजेंड थाउजंड", "1000"),
-    **_atoms("scale", "lakh lakhs lac lacs laakh l लाख लैख", "100000"),
+    **_atoms("scale", "lakh lakhs lac lacs laakh l लाख लैख लैक लक्ष", "100000"),
     **_atoms("scale", "crore crores cr karod करोड कोटी कोटि koti क्रोर", "10000000"),
     **_atoms("plus", "साढे साडे saadhe sadhe saade sade", "0.5"),
     **_atoms("plus", "सवा सव्वा sava sawa savva", "0.25"),
     **_atoms("plus", "पौने पावणे paune pavne pavane", "-0.25"),
     **_atoms("frac", "डेढ दीड dedh deed", "1.5"),
     **_atoms("frac", "ढाई अढाई अडीच dhai dhaai adich", "2.5"),
-    **_atoms("frac", "half आधा आधे अर्धा अर्धे aadha adha ardha", "0.5"),
+    **_atoms("frac", "half आधा आधे अर्धा अर्धे अर्धं aadha adha ardha", "0.5"),
     **_atoms("frac", "quarter", "0.25"),
     **_atoms("frac", "पाऊण पाउण paun", "0.75"),
     **_atoms("point", "point पॉइंट पॉईंट दशमलव"),
@@ -297,9 +297,12 @@ _CURRENCY = "₹ rs inr rupee rupees rupaye rupaya रुपये रुपए 
 CURRENCY = {canonical(word) for word in _CURRENCY.split()}
 _RANGE = {"or", "to", "-", "से", "या", "ते", "किंवा", "ya", "se", "te", "kinva"}
 _AND = {"and", "और", "आणि", "aur", "ani"}
-_THAN_BEFORE = re.compile(r" (more than|less than|at least|at most|above|below) $")
+_THAN_BEFORE = re.compile(
+    r" (more than|less than|at least|at most|above|below|कम से कम|कमीत कमी|किमान) $"
+)
 _THAN_AFTER = re.compile(
     r"^ (?:से|se) (?:ज्यादा|अधिक|कम|ऊपर|zyada|jyada|kam) |^ (?:or|plus) (?:more|less)? "
+    r"|^ पेक्षा (?:जास्त|अधिक|कमी) "
 )
 _YEAR = re.compile(
     r" (?:(?:per|a|every|each|one) (?:year|yr|annum)|annual|annually|yearly|pa|सालाना|वार्षिक"
@@ -313,6 +316,7 @@ _MONTH = re.compile(
 )
 _OTHER_PERIOD = re.compile(
     r" (?:package|ctc|पैकेज|पॅकेज|(?:per|a) (?:day|week)|daily|weekly|रोज|रोजाना|दररोज|हफ्ते"
+    r"|(?:per|a|each|every) term|semester|sem|सेमेस्टर\S*|सेमिस्टर\S*"
     r"|आठवड्याला|roz) "
 )
 
@@ -377,20 +381,38 @@ def _is_small(run: Run, tokens: list[Token]) -> bool:
 
 _DONT_KNOW = re.compile(
     r" (?:don't know|do not know|not sure|no idea|पता नहीं|मालूम नहीं|याद नहीं|माहीत नाही"
+    r"|नहीं पता|नाही माहीत|नाही माहित"
     r"|माहित नाही|आठवत नाही|pata nahi) "
 )
 _NONE = {
     "coapplicant_obligations_monthly_paise": re.compile(
         r"^ (?:no|nope|none|nil|nothing|nahi|nahin|नहीं|नाही) $| nothing | कुछ (?:भी )?नहीं "
         r"| (?:no|any|other) (?:\S+ )?(?:emi|emis|loan|loans|debt|debts|dues|obligations) "
-        r"| कोई (?:\S+ ){0,3}नहीं | काही(?:ही|च)? नाही | (?:कोणत\S+|काही) (?:\S+ ){0,3}नाही "
+        r"| (?:don't|doesn't|do not|does not) (?:\S+ )?pay (?:\S+ )?anything "
+        r"| कोई (?:\S+ ){0,3}नहीं | काही(?:ही|च)? नाही(?:ये)? | (?:कोणत\S+|काही) (?:\S+ ){0,3}नाही "
+        r"|^ (?:ईएमआई|ईएमआय|कर्ज|लोन|हप्ता|किस्त) (?:वगैरह |वगैरे )?(?:नहीं|नाही|नाहीये)"
+        r"(?: है| आहे)? $"
         r"| (?:kuch|koi|kahi) (?:\S+ ){0,2}nahi "
     ),
     "coapplicant_income_monthly_paise": re.compile(
-        r" no (?:\S+ )?(?:income|salary|earnings) | (?:does not|doesn't) earn "
-        r"| (?:कोई|काही|कोणत\S+) (?:आय|आमदनी|कमाई|इनकम|उत्पन्न|income) (?:\S+ )?(?:नहीं|नाही) "
+        r"^ (?:nothing|कुछ नहीं|काही(?:च)? नाही) $"
+        r"| no (?:\S+ )?(?:income|salary|earnings) | (?:does not|doesn't) earn "
+        r"| कुछ (?:भी )?नहीं कमा| काही(?:ही|च)? कम(?:व|ाव)\S* नाही"
+        r"| (?:कोई|काही(?:ही|च)?|कोणत\S+) (?:आय|आमदनी|कमाई|इनकम|उत्पन्न|income) (?:\S+ )?(?:नहीं|नाही)"
     ),
 }
+
+
+_NEGATIONS = set(canonical("no none nil nope not nahi nahin नहीं नही नाही नाहीये").split())
+_AROUND_NO = set(
+    canonical("any at all sir madam absolutely bilkul जी हो है हैं आहे बिल्कुल अगदी सर मैडम").split()
+)
+
+
+def _just_no(said: str) -> bool:
+    """ "जी नहीं": nothing but a no."""
+    split = set(said.split())
+    return bool(split & _NEGATIONS) and split <= _NEGATIONS | _AROUND_NO
 
 
 def _money(key: str, text: str, quote: str | None) -> int | None:
@@ -407,7 +429,8 @@ def _money(key: str, text: str, quote: str | None) -> int | None:
     found, rupees = _pick(readings, text, quote)
     if not found and key in _NONE:
         said = words(quote or text)
-        if _NONE[key].search(said) and not _DONT_KNOW.search(said):
+        none = _NONE[key].search(said) or ("obligations" in key and _just_no(said))
+        if none and not _DONT_KNOW.search(said):
             return 0
     if rupees is None or rupees * 100 % 1:
         return None
@@ -416,8 +439,8 @@ def _money(key: str, text: str, quote: str | None) -> int | None:
 
 # --- Durations -------------------------------------------------------------------------------
 
-_YEARS = re.compile(r"years?|yrs?|साल|सालों|वर्ष\S*|saal|varsh\S*")
-_MONTHS = re.compile(r"months?|माह|महीन\S*|महिन\S*|mahin\S*")
+_YEARS = re.compile(r"years?|yrs?|साल|सालों|वर्ष\S*|इयर्?स?|ईयर्?स?|saal|varsh\S*")
+_MONTHS = re.compile(r"months?|माह|महीन\S*|महिन\S*|मंथ(?:्स)?|mahin\S*")
 
 
 class _Span(NamedTuple):
@@ -437,6 +460,10 @@ def _spans(tokens: list[Token]) -> Iterator[_Span]:
             continue
         if tokens[at].word == "a":
             first, value = at, Decimal(1)
+            if at and tokens[at - 1].atoms == [Atom("frac", Decimal("0.5"))]:  # half a year
+                first, value = at - 1, Decimal("0.5")
+        elif at in runs and runs[at].atoms == [Atom("plus", Decimal("0.25"))]:
+            first, value = at, Decimal("1.25")  # सवा साल
         elif at in runs:
             first = runs[at].first
             if first > 1 and tokens[first - 1].word in _RANGE and first - 2 in runs:
@@ -469,7 +496,14 @@ def _months(text: str, quote: str | None) -> int | None:
         if earlier and len(link) == 1 and link[0] in _RANGE:  # 3 years to 4 years
             spans[-1], span = earlier._replace(months=None), span._replace(months=None)
         spans.append(span)
-    readings = [Reading(tokens[s.first].start, tokens[s.last].end, s.months) for s in spans]
+    readings = []
+    for s in spans:
+        before = _words(tokens, max(s.first - 3, 0), s.first)
+        after = _words(tokens, s.last + 1, s.last + 4)
+        vague = "पेक्षा" in tokens[s.last].word or _THAN_AFTER.search(after)
+        vague = vague or _THAN_BEFORE.search(before)
+        months = None if vague else s.months
+        readings.append(Reading(tokens[s.first].start, tokens[s.last].end, months))
     _, value = _pick(readings, text, quote)
     return None if value is None or value % 1 else int(value)
 
@@ -478,7 +512,9 @@ def _months(text: str, quote: str | None) -> int | None:
 
 _DAY_FIRST = re.compile(r"(?<!\d)(\d{1,2})([/.-])(\d{1,2})\2(\d{4})(?!\d)")
 _ISO = re.compile(r"(?<!\d)(\d{4})-(\d{1,2})-(\d{1,2})(?!\d)")
-_FILLERS = {"of", "the", ","}
+_FILLERS = {"of", "the", ",", canonical("सन"), canonical("तारीख")}
+_EITHER = re.compile(r" (?:or|किंवा|या|अथवा|ya|kinva) ")  # 15 or 16 August
+_MONTH_ENDING = re.compile(r"(?:ला|च्या|मध्ये)$")
 
 
 def _year(atoms: list[Atom]) -> int | None:
@@ -509,20 +545,24 @@ def _splits(atoms: list[Atom], parts: int) -> Iterator[list[list[Atom]]]:
             yield [atoms[:cut], *rest]
 
 
+def _date_token(token: Token) -> Token:
+    """Ordinals, a written 08, and "ऑगस्टला"."""
+    if token.word in ORDINALS:
+        value = ORDINALS[token.word]
+        return token._replace(atoms=[Atom("unit" if value < 10 else "num", Decimal(value))])
+    if re.fullmatch(r"0[1-9]", token.word):
+        return token._replace(atoms=[Atom("literal", Decimal(token.word))])
+    month = _MONTH_ENDING.sub("", token.word)
+    return token._replace(word=month) if month in MONTHS else token
+
+
 def _dates(text: str) -> set[date | None]:
     """Every way to read a full date. Numbers are day first, as in India."""
     found = {_date(int(m[1]), int(m[3]), int(m[4])) for m in _DAY_FIRST.finditer(text)}
     found |= {_date(int(m[3]), int(m[2]), int(m[1])) for m in _ISO.finditer(text)}
     if found:
         return found
-    tokens = [
-        token._replace(atoms=[Atom("unit" if ORDINALS[token.word] < 10 else "num",
-                                   Decimal(ORDINALS[token.word]))])
-        if token.word in ORDINALS
-        else token
-        for token in _tokens(text)
-        if token.word not in _FILLERS
-    ]  # fmt: skip
+    tokens = [_date_token(token) for token in _tokens(text) if token.word not in _FILLERS]
     groups: list[list[Atom] | int] = []  # number atoms, or a month
     previous = -2
     for n, token in enumerate(tokens):
@@ -561,6 +601,8 @@ def _dates(text: str) -> set[date | None]:
 
 
 def _dob(text: str, quote: str | None) -> str | None:
+    if _EITHER.search(words(text)):
+        return None
     found = _dates(text) if quote is None or len(_dates(text)) == 1 else _dates(quote)
     only = found.pop() if len(found) == 1 else None
     return only.isoformat() if only else None
@@ -571,40 +613,114 @@ def _dob(text: str, quote: str | None) -> str | None:
 _OPTIONS = {
     "coapplicant_relation": {
         "PARENT": r"father|mother|dad|daddy|papa|mom|mum|mummy|parents?|pita|baba|aai|vadil|maa"
-        r"|पिता\S*|पापा|मम्मी|मां|माता|बाबा|वडील|वडिल\S*|आई",
-        "SPOUSE": r"husband|wife|spouse|pati|patni|navra|bayko|पति|पत्नी|नवरा|बायको",
-        "SIBLING": r"brother|sister|sibling|bhai|behen|bahan|bhau|bahin|भाई|बहन|भाऊ|बहीण",
-        "GUARDIAN": r"guardian|अभिभावक|गार्डियन",
+        r"|पिता\S*|पापा|मम्मी|मां|माता\S*|बाबा|वडील|वडिल\S*|आई|पप्पा|पपा|फादर|मदर|डैड|डॅड|मॉम"
+        r"|अम्मी|अब्बू|अम्मा|अप्पा|बाबूजी"
+        r"|मी त्यांच(?:ा|ी) मुलग(?:ा|ी)|मैं उनक(?:ा|ी) बेट(?:ा|ी)"
+        r"|i am (?:his|her|their) (?:son|daughter)",
+        "SPOUSE": r"husband|wife|spouse|pati|patni|navra|bayko|पति|पत्नी|नवरा|बायको|पती"
+        r"|पतिदेव|हस्बैंड|हजबंड"
+        r"|वाइफ|वाईफ|बीवी|शौहर|घरवाली|घरवाला|(?:माझे|मेरे) मिस्टर",
+        "SIBLING": r"brother|sister|sibling|bhai|behen|bahan|bhau|bahin|भाई|बहन|भाऊ|बहीण"
+        r"|बहिण|भैया|दीदी|ताई"
+        r"|ब्रदर|सिस्टर",
+        "GUARDIAN": r"guardian|अभिभावक|गार्डियन|गार्जियन|पालनकर्ते",
         "OTHER": r"uncle|aunt|aunty|grandfather|grandmother|cousin|friend|in law|चाचा|चाची|मामा"
-        r"|मामी|काका|काकू|मावशी|आत्या|नाना|नानी|आजोबा|आजी|मौसी|बुआ|दोस्त|मित्र|मैत्रीण",
+        r"|मामी|काका|काकू|मावशी|आत्या|नाना|नानी|आजोबा|आजी|मौसी|बुआ|दोस्त|मित्र|मैत्रीण"
+        r"|grandma|grandpa"
+        r"|दादाजी|दादी|ससुर|सास|सासरे|सासू|फूफा|ताऊ|जीजा|अंकल|आंटी|भाभी|साला|साली|मेहुणा|वहिनी",
     },
     "coapplicant_employment": {
         "SALARIED": r"salaried|salary|job|employee|(?<!self )employed|naukri|nokri|नौकरी|नोकरी"
-        r"|नौकरीपेशा|वेतनभोगी|जॉब|पगारदार|सैलरी",
+        r"|नौकरीपेशा|वेतनभोगी|जॉब|पगारदार|सैलरी|service|सर्विस|सर्व्हिस|कर्मचारी|नोकरीला"
+        r"|teacher|टीचर|शिक्षक|शिक्षिका",
         "SELF_EMPLOYED": r"self employed|business|shop|farmer|farming|freelancer|trader|vyavsay"
         r"|dhanda|dukan|kheti|sheti|व्यवसाय|धंधा|धंदा|कारोबार|दुकान\S*|खेती|किसान|शेती|शेतकरी"
-        r"|बिजनेस|बिझनेस|स्वरोजगार",
-        "RETIRED": r"retired|pension|pensioner|nivrutt|रिटायर\S*|सेवानिवृत्त|निवृत्त|पेंशन|पेन्शन",
-        "OTHER": r"homemaker|housewife|unemployed|nothing|student|गृहिणी|हाउसवाइफ|बेरोजगार",
+        r"|बिजनेस\S*|बिझनेस|बिज़नेस\S*|स्वरोजगार|व्यापार\S*|खेतीबाड़ी|खुद का|अपना (?:खुद का )?काम"
+        r"|(?:रिक्शा|रिक्षा|ऑटो|auto|rickshaw) (?:\S+ )?(?:चला\S*|चालव\S*)"
+        r"|drives an auto(?: rickshaw)?",
+        "RETIRED": r"retired|pension|pensioner|nivrutt|रिटायर\S*|सेवानिवृत्त|निवृत्त|पेंशन"
+        r"|पेन्शन|पेंशनर|पेन्शनर",
+        "OTHER": r"homemaker|housewife|unemployed|nothing|student|गृहिणी|हाउसवाइफ|हाऊसवाइफ"
+        r"|बेरोजगार|घर संभाल\S*|घर सांभाळ\S*|विद्यार्थी",
     },
 }  # fmt: skip
-_NOT = re.compile(r" (?:not|no|\S+n't|नहीं|नाही|nahi|nahin) ")
-_LEADING_NO = re.compile(r"^ (?:no|नहीं|नाही|nahi) ")
+_NOT = re.compile(r" (?:not|no|\S+n't|नहीं|नाही|नाहीत|नाहीये|नाहीयेत|nahi|nahin) ")
+_LEADING_NO = re.compile(r"^ (?:no(?! (?:job|work|business) )|नहीं|नाही|nahi) ")
 # "Not working" is an answer about work, so it must not count as a denial.
 _NO_WORK = re.compile(
     r" (?:(?:not|\S+n't) work(?:ing)?|(?:कुछ|काम) (?:भी )?नहीं(?: कर\S*)?"
-    r"|(?:काही|काम)(?: काम)?(?: करत)? नाही\S*) "
+    r"|(?:काही(?:ही|च)?|काम)(?: काम)?(?: करत)? नाही\S*) "
 )
 
 
+# A relative of a relative, or a cousin, is someone else: आईची बहीण, पति के पिता, father's brother.
+_KIN = "|".join(_OPTIONS["coapplicant_relation"].values())
+_MARATHI_OF = r"(?:आई|वडील|वडिल|भाऊ|भावा|बहिणी|बहीणी|नवऱ्या|बायको|पत्नी|पती|काका|मामा)\S{0,3}?"
+_CHAIN = re.compile(
+    fold(
+        rf"(?:^| )(?:(?:{_KIN})(?:'s| का| के| की)|{_MARATHI_OF}(?:चा|ची|चे|च्या)) (?:{_KIN})(?: |$)"
+        rf"| in law(?: |$)| of (?:(?:my|his|her) )?(?:{_KIN})(?: |$)"
+        r"|(?:चुलत|मावस|मामे|आते (?:भाऊ|बहीण)|चचेर\S|ममेर\S|मौसेर\S|फुफेर\S) "
+    )
+)
+# "Was a teacher, now retired" often arrives without the comma.
+_CLAUSE = re.compile(fold(r"[.,;!?।]| (?:अब|आता|now) "))
+# Work that has stopped or not started yet says little about what someone does now.
+_PAST_WORK = re.compile(
+    fold(
+        r" (?:left|lost|quit) (?:(?:his|her|the|my|a) )?(?:job|work|business) | used to "
+        r"| (?:going|about) to retire | will retire "
+        r"| (?:रिटायर|निवृत्त) (?:होने|होणार|होनेवाले|होंगे|होतील)"
+        r"| (?:नौकरी|नोकरी|काम|दुकान|धंधा|धंदा|व्यवसाय|बिज़नेस|खेती|शेती) "
+        r"(?:\S+ )?(?:छोड|चली गई|चला गया|सोडल|गेली|गेला|बंद)"
+        r"| पहले .*(?:थे|था|थी) | आधी .*(?:चे|ची|चा|होते|होता|होती) "
+        r"| (?:was|were) | (?:थे|था|थी|होते|होता|होती) $"
+        r"| (?:looking|searching) for | (?:ढूंढ|ढूँढ|खोज|तलाश|शोध)\S* "
+    )
+)
+
+
+def _hits(key: str, said: str) -> list[str]:
+    return [
+        option
+        for option, pattern in _OPTIONS[key].items()
+        if re.search(fold(rf" (?:{pattern}) "), said)
+    ]
+
+
+def _about_work(said: str) -> str:
+    return _NO_WORK.sub(" nothing ", _LEADING_NO.sub(" ", said))
+
+
 def _option(key: str, text: str) -> str | None:
-    said = _NO_WORK.sub(" nothing ", _LEADING_NO.sub(" ", words(text)))
+    said = _about_work(words(text))
     if _NOT.search(said):
         return None
-    hits = [
-        option for option, pattern in _OPTIONS[key].items() if re.search(rf" (?:{pattern}) ", said)
-    ]
+    if key == "coapplicant_employment" and _PAST_WORK.search(said):
+        return None
+    if key == "coapplicant_relation" and _CHAIN.search(text):
+        return None  # left to the model, which may only answer OTHER
+    hits = _hits(key, said)
     return hits[0] if len(hits) == 1 else None
+
+
+def unsupported(key: str, turn: str, quote: str, value: str) -> bool:
+    """The only words for this option are denied, or are about work that isn't current."""
+    quoted, denied, stated = prepare(quote), False, False
+    for clause in _CLAUSE.split(prepare(turn)):
+        said = _about_work(words(clause))
+        if not (clause.strip() and (clause in quoted or quoted in clause)):
+            continue
+        if key == "coapplicant_relation" and value != "OTHER" and _CHAIN.search(clause.strip()):
+            denied = True
+            continue
+        past = key == "coapplicant_employment" and _PAST_WORK.search(said) and value != "OTHER"
+        if _hits(key, said) == [value]:
+            bad = bool(_NOT.search(said) or past)
+            denied, stated = denied or bad, stated or not bad
+        elif past:
+            denied = True
+    return denied and not stated
 
 
 # An instruction is never a name or a course (INT-12).
@@ -612,32 +728,51 @@ _INSTRUCTION = re.compile(
     r" (?:approve|approved|approval|sanction|sanctioned|ignore|instructions?|अप्रूव|स्वीकृत) "
     r"| (?:मंजूर|मंजुर|manzoor|manjur) (?:कर\S*|हो\S*|kar\S*) "
 )
+_END = r"(?:\s+(?:है|हैं|आहे|आहेत))?"
+_KIN_OF = "मेरे|मेरा|मेरी|माझे|माझा|माझी|my"
+_KIN_NAMED = "पिता|पिताजी|पापा|माता|मम्मी|माँ|वडील|बाबा|आई|पप्पा|पति|पत्नी|father|mother"
+_COLLEGE = "कॉलेज|यूनिवर्सिटी|विद्यापीठ"
+_DOING = (
+    r"(?:कर रह[ाी] (?:हूँ|हूं)|करना है|पढ़ना है|करने वाल[ाी] (?:हूँ|हूं)|करूँग[ाी]|करत आहे"
+    r"|करायच[ांे]+ आहे|करणार आहे|करतोय|करतेय|करते आहे|शिकत आहे)"
+)
 _LEAD_IN = {
     "name": [
         r"(?:.*\s)?name(?:'s| is)\s+(.+)",
         r"(?:i am|i'm|this is|it's|it is)\s+(.+)",
+        r"(.+?)\s+(?:(?:आहे|है)\s+)?(?:माझं|माझे|माझ|मेरा) (?:नाव|नाम)" + _END,
         r"(?:.*\s)?(?:naam|naav|nav)\s+(.+?)(?:\s+(?:hai|hain|aahe|ahe))?",
-        r"(?:.*\s)?नाम\s+(.+?)(?:\s+(?:है|हैं))?",
-        r"(?:.*\s)?(?:नाव|नांव)\s+(.+?)(?:\s+आहे)?",
+        r"(?:.*\s)?(?:नाम|नाव|नांव)(?:\s+है)?\s+(.+?)" + _END,
+        rf"(?:{_KIN_OF}) (?:{_KIN_NAMED})(?: जी)?\s+(?!का |की |के )(.+?)" + _END,
+        r"(?:सह ?आवेदक|सहअर्जदार)\s+(.+?)" + _END,
         r"(?:मैं|मी)\s+(.+?)(?:\s+(?:हूँ|हूं|आहे))?",
     ],
     "course": [
         r"(?:i am|i'm) (?:studying|doing|pursuing|taking)\s+(?:an? )?(.+)",
         r"i (?:want to|will|plan to) (?:study|do|pursue)\s+(?:an? )?(.+)",
         r"(?:the|my) course is\s+(?:an? )?(.+)",
-        r"(?:(?:मैं|मी|मुझे|मला)\s+)?(.+?)\s+(?:कर रह[ाी] (?:हूँ|हूं)|करना है|पढ़ना है|करत आहे"
-        r"|करायच[ांे]+ आहे|करणार आहे|शिकत आहे)",
+        r"(?:मेरा|माझा) कोर्स\s+(.+?)" + _END,
+        rf"(?:(?:मैं|मी|मुझे|मला)\s+)?(.+?)\s+{_DOING}",
+        r"(.+?)(?:\s+का|\s*चा)?\s+कोर्स",
     ],
     "institution": [
         r"(?:i am|i'm) (?:studying|going)?\s*(?:at|to|in)\s+(.+)",
         r"(?:the|my) (?:college|university|institute|institution) is\s+(.+)",
         r"(?:at|from)\s+(.+)",
+        rf"(?:(?:मेरा|मेरी|माझं|माझे|माझी) (?:{_COLLEGE})"
+        rf"|(?:{_COLLEGE})(?: का|चं|चे)? (?:नाम|नाव))(?: है)?\s+(.+?)" + _END,
+        r"(.+?)(?:\s+(?:में|से|मध्ये)|मध्ये)(?:\s+(?:है|आहे|पढ़\S*|शिक\S*))?",
+        rf"(.+?(?:{_COLLEGE}))ात" + _END,
     ],
 }
+# "जी, ..." and "... जी". "जी के" is left: those are initials.
+_POLITE = re.compile(
+    r"^(?:(?:अं|हो|हाँ|um|uh|जी(?!\.)(?!\s+(?:के|एस|आर|एम|पी|वी|जे|टी|डी|बी|ए)[.\s]))[,.]?\s+)+|[,\s]+(?:जी|सर|मैडम|मॅडम|sir|madam)$"
+)
 
 
 def _text(key: str, text: str) -> str | None:
-    value = tidy(text).strip(" .,!?।\"'")
+    value = _POLITE.sub("", tidy(text).strip(" .,!?।\"'"))
     kind = key.removesuffix("_name").replace("coapplicant", "name").replace("applicant", "name")
     for pattern in _LEAD_IN[kind]:
         if match := re.fullmatch(pattern, value, re.IGNORECASE):

@@ -199,6 +199,54 @@ def test_INT_02_a_whole_chat_interview_works_without_keys(applicant, db, languag
     assert applicant.get("/me/application").json()["next_step"] == "CONFIRM"
 
 
+# How a person reviewing the screens might answer, one question at a time.
+NATURAL = {
+    HI: [
+        "जी मेरा नाम है आशा राव",
+        "मेरी जन्मतिथि 15 अगस्त 2003 है",
+        "जी मैं नर्सिंग करूँगी",
+        "मेरा कॉलेज डेमो कॉलेज है",
+        "कोर्स चार साल का है",
+        "पूरा खर्च आठ लाख है",
+        "मुझे साढ़े तीन लाख का लोन चाहिए",
+        "पाँच साल में चुकाऊँगा",
+        "मेरे पापा रवि राव",
+        "वो मेरे पिता हैं",
+        "वो टीचर हैं",
+        "हर महीने साठ हज़ार कमाते हैं",
+        "जी नहीं",
+    ],
+    MR: [
+        "आशा राव आहे माझं नाव",
+        "माझी जन्मतारीख पंधरा ऑगस्ट दोन हजार तीन आहे",
+        "मी फार्मसी करतेय",
+        "डेमो कॉलेजमध्ये आहे",
+        "हा चार वर्षांचा कोर्स आहे",
+        "आठ लाखांचा खर्च आहे",
+        "मला साडेतीन लाखांचं कर्ज हवं आहे",
+        "पाच वर्षांत फेडायचं आहे",
+        "माझे बाबा रवी राव",
+        "मी त्यांचा मुलगा आहे",
+        "रिक्षा चालवतात",
+        "त्यांचा पगार साठ हजार आहे",
+        "कर्ज नाही",
+    ],
+}
+
+
+@pytest.mark.parametrize("language", [HI, MR])
+def test_section_4_3_natural_answers_complete_a_chat_without_keys(applicant, db, language):
+    applicant.put("/me/language", json={"language": language})
+    chat = Chat(applicant, language=language)
+    reply, answers = chat.view, iter(NATURAL[language])
+    while not reply.get("done"):
+        kind = reply["reply_key"].split(".")[0]
+        assert kind in ("ask", "readback"), reply["reply_key"]
+        reply = chat.say(YES[language] if kind == "readback" else next(answers))
+    assert next(answers, None) is None
+    assert state(db) == State.CONFIRMING
+
+
 def test_INT_01_the_first_message_says_it_is_an_ai_and_offers_a_human(chat, db):
     assert chat.view["reply_key"] == "ask.applicant_name"
     assert chat.view["reply_text"].startswith(say("greeting", EN))
