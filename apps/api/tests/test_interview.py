@@ -335,9 +335,18 @@ def test_INT_04_a_value_outside_the_rules_is_not_saved(chat, db):
     assert versions(db, LOAN) == [(1, "NEEDS_CLARIFICATION", None)]
 
 
-def test_INT_05_python_and_the_llm_must_agree_on_amounts(chat, providers, db):
+def test_INT_05_a_number_python_reads_clearly_beats_the_llm(chat, providers, db):
     chat.answer_until(LOAN)
     script(providers, **{"साढ़े तीन लाख": found((LOAN, "साढ़े तीन लाख", 30_000_000, 0.99))})
+    reply = chat.say("साढ़े तीन लाख")
+    assert (reply["accepted_fields"], reply["needs_clarification"]) == ([LOAN], [])
+    assert reply["reply_key"] == f"readback.{LOAN}"
+    assert versions(db, LOAN) == [(1, "CANDIDATE", 35_000_000)]
+
+
+def test_INT_05_python_and_the_llm_far_apart_are_asked_again(chat, providers, db):
+    chat.answer_until(LOAN)
+    script(providers, **{"साढ़े तीन लाख": found((LOAN, "साढ़े तीन लाख", 350_000_000, 0.99))})
     reply = chat.say("साढ़े तीन लाख")
     assert (reply["accepted_fields"], reply["needs_clarification"]) == ([], [LOAN])
     assert reply["reply_key"] == f"clarify.{LOAN}"

@@ -148,3 +148,15 @@ Trade-offs: it costs more per token, it shares its daily request limit with docu
 ## SC-17: No demo notice on the screens (OWNER-APPROVED, 2026-12-29)
 
 The owner asked to remove the "Demo: use fictional data only" bar from every page. UX-07 required it, so its three tests went with it: two for the bar itself, and one that checked it never covered the focused control. Nothing else is sticky. The "Simulated" labels on checks, calls, recordings, the ledger and the loan stay. The rule to use only fictional data (14.1) stays too. Before anyone but the owner can open the app, decide again whether visitors need to be told that this is not a real lender. SDD: 13.3, 18.
+
+## SC-18: A number that Python reads clearly beats the LLM (OWNER-APPROVED, 2026-12-29)
+
+INT-05 asked again whenever Python and the LLM read a number differently. In three of the four Marathi misses Python was right and the LLM was wrong. The owner decided that Python's value is used when the number is clear. While building it, "clear" was set to mean all of these:
+
+- Every word in the quote is a number, currency, month, "month" or "year". A word Python doesn't know may be a misheard "half": it reads "सारे तीन लाख" as 3 lakh.
+- The turn holds no "no" or "not", which may take a number back.
+- For amounts, the two values are within a factor of two. A bigger gap is another meaning, such as a yearly income in answer to an earlier question.
+
+Anything else is asked again, as before. The LLM still needs a confidence of 0.80 on critical fields (INT-06), and the applicant still confirms every critical field (CNF-03). The test that expected a question after 3 lakh against "साढ़े तीन लाख" now expects 3.5 lakh, and a new one covers values that are far apart.
+
+This also fixed a mistake: the ₹1 rounding allowance applied to months too, so durations less than 100 months apart counted as equal, and Python's was saved without a question. SDD: 7.3.

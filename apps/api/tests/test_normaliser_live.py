@@ -120,3 +120,61 @@ def test_INT_04_a_different_course_is_still_refused(said, value):
 def test_INT_04_a_saved_name_has_every_part_that_was_said(said, value, expected):
     assert verdict("applicant_name", said, value) == expected
     assert verdict("coapplicant_name", said, value) == expected
+
+
+def judged(key: str, said: str, value: str | int, quote: str | None = None, confidence=0.95):
+    quote = quote or said
+    return judge(
+        said,
+        ExtractionCandidate(
+            field_key=key,
+            raw_value=quote,
+            normalized_value=value,
+            evidence_quote=quote,
+            confidence=confidence,
+        ),
+    )
+
+
+INCOME = "coapplicant_income_monthly_paise"
+LOAN = "requested_amount_paise"
+DOB = "applicant_dob"
+
+
+@pytest.mark.parametrize(
+    ("key", "said", "quote", "llm", "right"),
+    [
+        (INCOME, "पगार पासष्ट हजार आहे आणि नऊ हजारांचा EMI जातो", "पासष्ट हजार", 6_000_000, 6_500_000),
+        (INCOME, "वर्षाला चार लाख ऐंशी हजार", "चार लाख ऐंशी हजार", 4_500_000, 4_000_000),
+        (DOB, "एकोणीस नोव्हेंबर एकोणीसशे अठ्ठ्याण्णव", None, "1996-11-19", "1998-11-19"),
+        (DOB, "पंधरा ऑगस्टला दोन हजार तीन", None, "2004-08-15", "2003-08-15"),
+        (DOB, "05/06/2003", None, "2003-05-06", "2003-06-05"),  # day first, as in India
+        (LOAN, "₹ 3,50,000", None, 30_000_000, 35_000_000),
+        ("tenure_months", "पाच वर्षं", None, 48, 60),
+    ],
+)
+def test_INT_05_a_number_python_reads_clearly_beats_the_llm(key, said, quote, llm, right):
+    assert judged(key, said, llm, quote) == ("OK", right)
+
+
+@pytest.mark.parametrize(
+    ("key", "said", "quote", "llm"),
+    [
+        (LOAN, "सारे तीन लाख", None, 35_000_000),  # साढ़े misheard: Python skips the word
+        (LOAN, "two lakh fiftee", None, 25_000_000),
+        (DOB, "पाच मे दोन हजार च्यार", None, "2004-05-05"),
+        (DOB, "14 May 2004 no 2005", None, "2005-05-14"),
+        (DOB, "14 May 2004 no 2005", "14 May 2004", "2005-05-14"),
+        (INCOME, "4 lakh 80 thousand", None, 4_000_000),  # yearly, from the turn before
+        (INCOME, "4 lakh 80 thousand", None, 4_500_000),
+        ("tenure_months", "पाच वर्ष नको चार", None, 48),
+        ("coapplicant_obligations_monthly_paise", "nothing much, fifteenhundred", None, 150_000),
+        ("coapplicant_relation", "वडील", None, "SPOUSE"),
+    ],
+)
+def test_INT_05_a_reading_that_may_be_wrong_is_asked_again(key, said, quote, llm):
+    assert judged(key, said, llm, quote).verdict == "UNCLEAR"
+
+
+def test_INT_06_a_clear_number_still_needs_a_confident_llm():
+    assert judged(LOAN, "₹ 3,50,000", 30_000_000, confidence=0.7).verdict == "UNCLEAR"

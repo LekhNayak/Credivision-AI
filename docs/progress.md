@@ -127,7 +127,8 @@ Through the real screens, API, worker and database, on the built-in fakes unless
 - **Fixed, tests first:** crashes after the browser translates a page, many Hindi and Marathi answers that were misread or asked again, an API that shut down on Windows when a file changed, and a progress bar that stayed at 0 for the whole video interview.
 - **Changed by the owner:** the general demo notice is gone (SC-17).
 - **Extraction, 66 transcripts through `qwen/qwen3.8-27b`:** critical answers right in English 26 of 26, Hindi 25 of 25, Marathi 21 of 25. No wrong critical value was saved. The last five Marathi transcripts ran seven hours after the rest, because the daily limit ran out.
+- **Number rule changed by the owner (SC-18):** a number that Python reads clearly now beats the model's. On the saved answers this gives Marathi 24 of 25. The model has not been run again. Offline, 961 wrong model values next to real answers saved no wrong number: 364 saved the right one and 597 were asked again.
 - **Marathi interview with a computer voice:** real LiveKit, Gnani and Groq, 3.6 minutes, 18 answers. All 13 fields were right the first time.
 - **Reply delay, target 2.5 s:** missed in every language. See `docs/definition-of-done.md`.
 - **Holidays:** the 2027 Central Government list is in the policy file.
-- **Tests on the final code:** 2,063 API tests passed and 4 skipped (those four passed on the real ledger), 199 web tests, 61 applicant and 21 staff screen tests.
+- **Tests on the final code:** 2,082 API tests passed and 4 skipped (those four passed on the real ledger), 199 web tests, 61 applicant and 21 staff screen tests.

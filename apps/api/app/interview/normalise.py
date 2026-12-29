@@ -804,3 +804,14 @@ def normalise(key: str, turn: str, quote: str | None = None) -> int | str | None
     if key.endswith("_paise"):
         return _money(key, text, part)
     return _months(text, part)
+
+
+def only_numbers(turn: str, quote: str) -> bool:
+    """Nothing in the quote is a word Python skipped, such as a misheard "half", or taken back."""
+    return not _NOT.search(words(turn)) and all(
+        token.atoms
+        or token.word in CURRENCY | MONTHS.keys() | _FILLERS
+        or _YEARS.fullmatch(token.word)
+        or _MONTHS.fullmatch(token.word)
+        for token in map(_date_token, _tokens(prepare(quote)))
+    )

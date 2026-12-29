@@ -21,7 +21,7 @@ Checked on 2026-12-26, on Windows 11, at the end of Phase 8, and updated on 2026
 
 | Measure | Target | Result |
 |---|---|---|
-| Critical-field extraction accuracy | 95% | **Met in English and Hindi, FAILED in Marathi.** Qwen on 2026-12-29: English 26 of 26, Hindi 25 of 25, Marathi 21 of 25 (84%). Every miss was asked again, and no wrong critical value was saved |
+| Critical-field extraction accuracy | 95% | **Met in English and Hindi, FAILED in Marathi.** Qwen on 2026-12-29: English 26 of 26, Hindi 25 of 25, Marathi 21 of 25 (84%). Every miss was asked again, and no wrong critical value was saved. The number rule changed after that run (SC-18). On the saved answers it gives Marathi 24 of 25 (96%), but the model has not been run again |
 | Unconfirmed fields reaching a decision | 0 | 0, tested (CNF-04) |
 | Decision fixture accuracy | 100% | 100%, to the paisa |
 | Voice reply delay, p95 | 2.5 s | **FAILED.** Typical and slowest: English 2.3 s and 3.2 s, Hindi 2.7 s and 3.7 s, Marathi 3.5 s and 6.2 s. Everything ran on one laptop, and the Marathi run also had the test browser on it. Without any AI call the replies still took 2.4 to 4.1 s |
@@ -34,7 +34,7 @@ Checked on 2026-12-26, on Windows 11, at the end of Phase 8, and updated on 2026
 2. **Hindi and Marathi wording**, above all the consent text, read by native speakers.
 3. **Face and liveness thresholds.** They need the owner's camera and consent (`eval/vision/README.md`).
 4. **Hidden instructions in a document:** the live check stopped at Groq's daily limit. The rules against it are tested.
-5. **Extraction accuracy in Marathi, and the reply delay.** In three of the four Marathi misses Python read the number correctly and the model didn't, so INT-05 asked again.
+5. **A new Marathi accuracy run, and the reply delay.** SC-18 should fix three of the four Marathi misses. Only a new run on Groq can show it.
 6. **Holidays for 2028,** once the government publishes them. The 2027 list is in the policy file.
 7. **Never run:** macOS, Linux, the CI workflow, S3 storage, real Safari and phones, and screen readers.
 8. **RBI's 2024 circular, Annex B.** The same example in RBI's 2025 draft gives the same APR.

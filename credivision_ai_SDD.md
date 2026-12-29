@@ -405,7 +405,7 @@ Allowed intents: `ANSWER`, `CORRECTION`, `QUESTION`, `REPEAT`, `HUMAN_REQUEST`, 
 | INT-02 | The agent MUST ask one question at a time from the versioned question bank in English, Hindi or Marathi. |
 | INT-03 | One turn MAY fill several fields. The engine MUST skip questions already answered. |
 | INT-04 | A candidate MUST be saved only if its evidence quote appears in the user's turn and its value passes validation. |
-| INT-05 | Python MUST independently normalise amounts. IF it disagrees with the LLM, THEN ask the applicant to clarify. |
+| INT-05 | Python MUST independently normalise amounts, dates and durations. IF it disagrees with the LLM, THEN use Python's value when Python reads the number clearly (SC-18), and otherwise ask the applicant to clarify. |
 | INT-06 | Confidence below 0.80 on a critical field MUST trigger a clarification. Model confidence MUST NOT be the only safeguard. |
 | INT-07 | After two failed clarifications, the engine MUST move on and mark the field for manual entry on the confirmation screen. |
 | INT-08 | WHEN the user corrects an earlier answer, the engine MUST add a new version and keep the old one. |

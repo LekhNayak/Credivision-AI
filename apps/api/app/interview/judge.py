@@ -3,7 +3,7 @@
 from typing import Literal, NamedTuple
 
 from app.core.interfaces import ExtractionCandidate
-from app.interview.normalise import is_plain_text, normalise, unsupported
+from app.interview.normalise import is_plain_text, normalise, only_numbers, unsupported
 from app.interview.text import quoted_in, spoken, tidy
 from app.products import FieldError, load_product, validate_value
 
@@ -40,7 +40,12 @@ def judge(turn: str, candidate: ExtractionCandidate) -> Judged:
             return Judged("UNCLEAR")  # an instruction, or a whole sentence instead of a name
     elif ours is None and field.type != "enum":
         return Judged("UNCLEAR")  # Python must be able to confirm numbers and dates itself
-    elif ours is not None and theirs is not None and not _same(ours, theirs):
+    elif (
+        ours is not None
+        and theirs is not None
+        and not _same(field.key, ours, theirs)
+        and not _clearly_ours(field.key, turn, quote, ours, theirs)
+    ):
         return Judged("UNCLEAR")
     else:
         value = theirs if ours is None else ours
@@ -55,7 +60,17 @@ def judge(turn: str, candidate: ExtractionCandidate) -> Judged:
     return Judged("OK", value)
 
 
-def _same(ours: str | int, theirs: str | int) -> bool:
-    if isinstance(ours, int) and isinstance(theirs, int):
+def _same(key: str, ours: str | int, theirs: str | int) -> bool:
+    if key.endswith("_paise") and isinstance(ours, int) and isinstance(theirs, int):
         return abs(ours - theirs) < 100  # 12 months rarely divide a yearly income exactly
     return ours == theirs
+
+
+def _clearly_ours(key: str, turn: str, quote: str, ours: str | int, theirs: str | int) -> bool:
+    """The model misread a number that Python reads clearly, so Python's reading counts (SC-18)."""
+    if not only_numbers(turn, tidy(quote)):
+        return False
+    if key.endswith("_paise"):
+        # Far apart is another meaning, such as a yearly income in answer to the turn before.
+        return isinstance(ours, int) and isinstance(theirs, int) and ours < 2 * theirs < 4 * ours
+    return True
