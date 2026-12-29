@@ -62,8 +62,8 @@ export function FieldsAndTranscript({ view }: { view: Case }) {
                 <span className="font-medium">{display(field.key, field.value)}</span>
               </div>
               <div className="text-xs text-text-subtle">
-                {humanize(field.status)}
-                {field.source && `, from ${humanize(field.source).toLowerCase()}`}
+                {humanize(field.status) +
+                  (field.source ? `, from ${humanize(field.source).toLowerCase()}` : "")}
               </div>
               {field.evidence_quote &&
                 (field.source_turn_id ? (
@@ -72,7 +72,7 @@ export function FieldsAndTranscript({ view }: { view: Case }) {
                     onClick={() => jump(field.source_turn_id as string)}
                     className="text-left text-xs underline underline-offset-4"
                   >
-                    “{field.evidence_quote}”
+                    {`“${field.evidence_quote}”`}
                   </button>
                 ) : (
                   <q className="text-xs text-text-muted">{field.evidence_quote}</q>
@@ -104,8 +104,8 @@ export function FieldsAndTranscript({ view }: { view: Case }) {
                 )}
               >
                 <span className="text-xs font-medium">
-                  {turn.speaker === "AGENT" ? "AI assistant" : "Applicant"}
-                  {shown === turn.id && " (selected source)"}
+                  {(turn.speaker === "AGENT" ? "AI assistant" : "Applicant") +
+                    (shown === turn.id ? " (selected source)" : "")}
                 </span>
                 <p lang={turn.language}>{turn.text}</p>
               </li>
@@ -155,7 +155,7 @@ export function Documents({ view }: { view: Case }) {
   return (
     <Card aria-label="Documents">
       <CardHeader title="Documents" />
-      <NoticeBar notice={notice} />
+      <NoticeBar notice={notice} className="mb-3" />
       {view.documents.length === 0 && <p className="text-sm text-text-muted">No documents.</p>}
       <ul className="flex flex-col">
         {view.documents.map((doc) => (
@@ -199,13 +199,13 @@ export function CheckResult({ check }: { check: Schemas["CheckView"] }) {
     <div className="flex flex-wrap items-center gap-2 text-sm">
       <span className="font-medium">{humanize(check.type)}</span>
       <span className="text-xs text-text-subtle">{humanize(check.subject_role)}</span>
-      <Badge tone={STATUS_TONE[check.status]}>{humanize(check.status)}</Badge>
+      <Badge key={check.status} tone={STATUS_TONE[check.status]}>{humanize(check.status)}</Badge>
       {check.simulated && <SimulatedBadge />}
       {check.calibrated === false && <Badge>Uncalibrated</Badge>}
       {(result || reason) && (
         <span className="text-xs text-text-muted">
-          {humanize(result ?? (reason as string))}
-          {score !== undefined && `, score ${score.toFixed(2)}`}
+          {humanize(result ?? (reason as string)) +
+            (score !== undefined ? `, score ${score.toFixed(2)}` : "")}
         </span>
       )}
     </div>
@@ -239,7 +239,7 @@ export function Decision({ view }: { view: Case }) {
         title="Rules decision"
         aside={
           decision && (
-            <Badge tone={OUTCOME_TONE[decision.outcome]}>{humanize(decision.outcome)}</Badge>
+            <Badge key={decision.outcome} tone={OUTCOME_TONE[decision.outcome]}>{humanize(decision.outcome)}</Badge>
           )
         }
       />
@@ -266,7 +266,7 @@ export function Decision({ view }: { view: Case }) {
             <p className="text-sm text-text-muted">No terms were calculated.</p>
           )}
           <p className="text-xs text-text-subtle">
-            Policy {decision.policy_version} (demo), {dateTime(decision.created_at)}
+            {`Policy ${decision.policy_version} (demo), ${dateTime(decision.created_at)}`}
           </p>
         </div>
       )}
@@ -281,7 +281,7 @@ export function Reviews({ view }: { view: Case }) {
       <CardHeader title="Staff reviews" />
       <ul className="flex flex-col gap-4">
         {view.reviews.map((review) => (
-          <li key={review.id} className="text-sm">
+          <li key={review.id} className="text-sm wrap-anywhere">
             <p className="font-medium">
               {humanize(review.type)}: {humanize(review.outcome)} by {review.reviewer_name}
             </p>
@@ -329,9 +329,11 @@ export function Location({ check }: { check: Schemas["DeviceCheckRecord"] }) {
         (check.accuracy_m === null ? "" : ` (±${Math.round(check.accuracy_m)} m)`);
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <Badge tone={check.result === "OK" ? "success" : "warning"}>{humanize(check.result)}</Badge>
+      <Badge key={check.result} tone={check.result === "OK" ? "success" : "warning"}>
+        {humanize(check.result)}
+      </Badge>
       <span>
-        {humanize(check.session_type)}: {place}, IP country {check.ip_country ?? "unknown"}
+        {`${humanize(check.session_type)}: ${place}, IP country ${check.ip_country ?? "unknown"}`}
       </span>
       <span className="text-xs text-text-subtle">{dateTime(check.created_at)}</span>
     </div>
@@ -354,8 +356,11 @@ export function Timeline({ view }: { view: Case }) {
               </span>
             </span>
             {event.ledger_status && (
-              <Badge tone={event.ledger_status === "ANCHORED" ? "success" : "warning"}>
-                Ledger: {humanize(event.ledger_status).toLowerCase()}
+              <Badge
+                key={event.ledger_status}
+                tone={event.ledger_status === "ANCHORED" ? "success" : "warning"}
+              >
+                {`Ledger: ${humanize(event.ledger_status).toLowerCase()}`}
               </Badge>
             )}
             <span className="text-xs text-text-subtle">{dateTime(event.occurred_at)}</span>

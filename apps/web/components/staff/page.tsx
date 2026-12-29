@@ -2,6 +2,7 @@
 
 import { ClipboardList, Settings, ShieldCheck } from "lucide-react";
 import { useRouter } from "next/navigation";
+import type { Middleware } from "openapi-fetch";
 import { type ReactNode, useCallback, useEffect, useState } from "react";
 import { StaffShell } from "@/components/shell/staff-shell";
 import { Button } from "@/components/ui/button";
@@ -28,6 +29,18 @@ export function StaffPage({
   const signedOut = me.error?.status === 401;
   const wrongRole = me.data && me.data.role !== role ? me.data.role : undefined;
 
+  // A session can end while a page is open, so any 401 asks again who is signed in.
+  const { reload } = me;
+  useEffect(() => {
+    const expiry: Middleware = {
+      onResponse: ({ request, response }) => {
+        if (response.status === 401 && !request.url.endsWith("/staff/me")) void reload();
+      },
+    };
+    staffApi.use(expiry);
+    return () => staffApi.eject(expiry);
+  }, [reload]);
+
   useEffect(() => {
     if (signedOut) router.replace("/staff/login");
     else if (wrongRole) router.replace(homeFor(wrongRole));
@@ -46,11 +59,9 @@ export function StaffPage({
   }
 
   const signOut = async () => {
-    try {
-      await unwrap(staffApi.POST("/api/v1/staff/logout"));
-    } finally {
-      router.replace("/staff/login");
-    }
+    // Leave the page even if the session has already ended or the network is down.
+    await staffApi.POST("/api/v1/staff/logout").catch(() => undefined);
+    router.replace("/staff/login");
   };
   return (
     <StaffShell
@@ -140,8 +151,15 @@ export function useAction() {
   return { busy, notice, run };
 }
 
-export function NoticeBar({ notice }: { notice: Notice | undefined }) {
-  return notice ? <Alert tone={notice.tone} title={notice.text} /> : null;
+// The button can be far down a long page, so bring its message to the person.
+const bringIntoView = (element: HTMLElement | null) => element?.scrollIntoView({ block: "nearest" });
+
+export function NoticeBar({ notice, className }: { notice?: Notice; className?: string }) {
+  return notice ? (
+    <div ref={bringIntoView} className={className}>
+      <Alert tone={notice.tone} title={notice.text} />
+    </div>
+  ) : null;
 }
 
 /** openapi-fetch types want the header, so send a fresh key with each call. */

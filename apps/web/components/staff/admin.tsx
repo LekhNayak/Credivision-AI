@@ -201,8 +201,8 @@ function Metrics({ data }: { data: Schemas["MetricsView"] }) {
     <div className="flex flex-col gap-4">
       <p className="flex flex-wrap gap-2">
         {Object.entries(data.health.checks).map(([name, ok]) => (
-          <Badge key={name} tone={ok ? "success" : "danger"}>
-            {humanize(name.toUpperCase())}: {ok ? "working" : "down"}
+          <Badge key={`${name}${ok}`} tone={ok ? "success" : "danger"}>
+            {`${humanize(name.toUpperCase())}: ${ok ? "working" : "down"}`}
           </Badge>
         ))}
       </p>

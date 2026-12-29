@@ -198,3 +198,156 @@ for (const width of [1280, 768]) {
     await checkScreen(page, `admin-${width}`);
   });
 }
+
+test("SEC-01: an expired session goes back to sign in", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  const mock = await mockApi(page, { role: "ADMIN" });
+  await page.goto("/staff/admin");
+  await expect(page.getByRole("heading", { name: "Ledger queue" })).toBeVisible();
+  mock.role = null;
+  await page.getByRole("button", { name: "Create and get link" }).click();
+  await expect(page).toHaveURL(/\/staff\/login$/);
+  expect(errors).toEqual([]);
+});
+
+test("OFF-01: a lost claim shows who holds the case", async ({ page }) => {
+  const mock = await mockApi(page);
+  await page.goto(`/staff/cases/${ID}`);
+  const claim = page.getByRole("button", { name: "Claim case" });
+  await expect(claim).toBeEnabled();
+  mock.view.claimed_by = "Officer Khan";
+  await claim.click();
+  await expect(page.getByText("Officer Khan is working on this case.")).toBeVisible();
+  await expect(claim).toBeDisabled();
+});
+
+test("AUD-03: a case already decided elsewhere stops offering a decision", async ({ page }) => {
+  const mock = await mockApi(page, { role: "AUDITOR", view: passedCase() });
+  await page.goto(`/staff/audit/${ID}`);
+  const pass = page.getByRole("button", { name: "Pass and release the offer" });
+  await expect(pass).toBeVisible();
+  mock.view.state = "OFFERED";
+  await pass.click();
+  await expect(page.getByText("This case is not waiting for an audit.")).toBeVisible();
+  await expect(pass).toHaveCount(0);
+});
+
+test("OFF-01: Back from a case returns to the same queue", async ({ page }) => {
+  await mockApi(page);
+  await page.goto("/staff/queue");
+  const kyc = page.getByRole("button", { name: "KYC (0)", exact: true });
+  await kyc.click();
+  await page.goto(`/staff/cases/${ID}`);
+  await expect(page.getByRole("heading", { name: "Case CV-DEMO2345" })).toBeVisible();
+  await page.goBack();
+  await expect(kyc).toHaveAttribute("aria-pressed", "true");
+});
+
+test("a message is scrolled into view when its button is far down the page", async ({ page }) => {
+  await mockApi(page, { role: "ADMIN" });
+  await page.setViewportSize({ width: 768, height: 500 });
+  await page.goto("/staff/admin");
+  await page.getByRole("button", { name: "Retry failed ledger items" }).click();
+  await expect(page.getByText("Failed ledger items were queued again.")).toBeInViewport();
+});
+
+test("KYC-08: an officer who does not lead the call sees why dropping it was refused", async ({
+  page,
+}) => {
+  const mock = await mockApi(page);
+  Object.assign(mock.view, { state: "KYC_QUEUED", claimed_by: "Demo Officer", claimed_by_me: true });
+  await page.goto(`/staff/cases/${ID}/kyc`);
+  await page.getByRole("button", { name: "Start KYC call" }).click();
+  await expect(page.getByText("Simulated call")).toBeVisible();
+  mock.session!.livekit = null;
+  await expect(page.getByText("leads this call.")).toBeVisible();
+  await page.route("**/complete", (route) =>
+    route.fulfill({
+      status: 409,
+      json: { error: { code: "CONFLICT", message: "This call has already ended." } },
+    }),
+  );
+  await page.getByRole("button", { name: "Call dropped" }).click();
+  const checklist = page.getByRole("region", { name: "Checklist and outcome" });
+  await expect(checklist.getByText("This call has already ended.")).toBeInViewport();
+});
+
+test("UX-01: long unbroken notes stay inside the page at 768 px", async ({ page }) => {
+  const view = passedCase();
+  view.reviews[0]!.notes = "x".repeat(300);
+  await mockApi(page, { role: "AUDITOR", view });
+  await page.setViewportSize({ width: 768, height: 900 });
+  await page.goto(`/staff/audit/${ID}`);
+  await expect(page.getByText("x".repeat(300))).toBeVisible();
+  const overflow = () => page.locator("main").evaluate((m) => m.scrollWidth - m.clientWidth);
+  expect(await overflow()).toBeLessThanOrEqual(0);
+});
+
+/** What browser translation does: each text node is swapped for <font> elements (SC: translated pages). */
+function translateText() {
+  const wrap = () => {
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    const found: Text[] = [];
+    while (walker.nextNode()) {
+      const node = walker.currentNode as Text;
+      if (node.data.trim() && !node.parentElement?.closest("font, script, style, textarea")) {
+        found.push(node);
+      }
+    }
+    for (const node of found) {
+      const outer = document.createElement("font");
+      outer.appendChild(document.createElement("font")).textContent = node.data;
+      node.replaceWith(outer);
+    }
+  };
+  wrap();
+  new MutationObserver(wrap).observe(document.body, {
+    childList: true,
+    subtree: true,
+    characterData: true,
+  });
+}
+
+/** Translates once the page has drawn, as a browser does. */
+async function translated(page: Page, path: string, ready: string) {
+  await page.goto(path);
+  await expect(page.getByRole("heading", { name: ready }).first()).toBeVisible();
+  await page.evaluate(translateText);
+  await expect(page.locator("main font").first()).toBeAttached();
+}
+
+test("a translated page neither crashes nor keeps old text", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  const mock = await mockApi(page);
+  const second = "66666666-6666-4666-8666-666666666666";
+  mock.view.transcript.push({ ...mock.view.transcript[0]!, id: second, seq: 2, text: "Five lakh." });
+  mock.view.fields.at(-1)!.source_turn_id = second;
+  await translated(page, `/staff/cases/${ID}`, "Case CV-DEMO2345");
+  await page.getByRole("button", { name: "Claim case" }).click();
+  await expect(page.getByText("Claimed by you")).toBeVisible();
+  await page.getByRole("button", { name: "“Asha Rao”" }).click();
+  await page.getByRole("button", { name: "“five lakh”" }).click();
+  await expect(page.getByText("(selected source)")).toHaveCount(1);
+
+  mock.view.state = "KYC_QUEUED";
+  await translated(page, `/staff/cases/${ID}/kyc`, "KYC call, case CV-DEMO2345");
+  await page.getByRole("button", { name: "Start KYC call" }).click();
+  await expect(page.getByText("Before passing: 10 checklist items")).toBeVisible();
+  await page.getByRole("checkbox").first().check();
+  await expect(page.getByText("Before passing: 9 checklist items")).toBeVisible();
+  await uploadCaptures(page);
+
+  mock.role = "AUDITOR";
+  mock.view = passedCase();
+  mock.session = null;
+  mock.chain = "PENDING";
+  await translated(page, `/staff/audit/${ID}`, "Audit case CV-DEMO2345");
+  await expect(page.getByText("Pending", { exact: true })).toBeVisible();
+  mock.chain = "VERIFIED";
+  await page.getByRole("button", { name: "Verify again" }).click();
+  await expect(page.getByText("Verified", { exact: true })).toBeVisible();
+  await expect(page.getByText("Pending", { exact: true })).toHaveCount(0);
+  expect(errors).toEqual([]);
+});

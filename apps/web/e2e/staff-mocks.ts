@@ -289,6 +289,9 @@ async function answer(route: Route, mock: Mock) {
     return json(view);
   }
   if (path.endsWith("/claim")) {
+    if (view.claimed_by && !view.claimed_by_me) {
+      return fail("CONFLICT", "Another officer has this case.", 409);
+    }
     Object.assign(view, { claimed_by: "Demo Officer", claimed_by_me: true });
     return json(view);
   }
@@ -326,6 +329,9 @@ async function answer(route: Route, mock: Mock) {
     } satisfies S["ChainVerification"]);
   }
   if (path.endsWith("/audit-review")) {
+    if (view.state !== "AUDIT_QUEUED") {
+      return fail("CONFLICT", "This case is not waiting for an audit.", 409);
+    }
     const body = request.postDataJSON() as S["AuditReviewRequest"];
     view.state = body.outcome === "PASS" ? "OFFERED" : "KYC_QUEUED";
     return json(view);

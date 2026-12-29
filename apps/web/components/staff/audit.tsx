@@ -47,6 +47,8 @@ export function AuditReviewPage({ id }: { id: string }) {
     return () => clearInterval(timer);
   }, [catchingUp, reload]);
   const [done, setDone] = useState<"PASS" | "RETURN">();
+  // Held here so a refusal is still shown after the page reloads without the decision card.
+  const action = useAction();
   return (
     <Loaded resource={resource}>
       {({ view, chain }) => {
@@ -62,16 +64,17 @@ export function AuditReviewPage({ id }: { id: string }) {
                 </Button>
               }
             />
-            {done && (
-              <Alert
-                tone="success"
-                title={
-                  done === "PASS"
-                    ? "Audit passed. The offer was released to the applicant."
-                    : "Returned for a new KYC call."
+            <NoticeBar
+              notice={
+                done && {
+                  tone: "success",
+                  text:
+                    done === "PASS"
+                      ? "Audit passed. The offer was released to the applicant."
+                      : "Returned for a new KYC call.",
                 }
-              />
-            )}
+              }
+            />
             <div className="grid gap-4 xl:grid-cols-2">
               <Chain chain={chain} />
               {session ? (
@@ -80,14 +83,18 @@ export function AuditReviewPage({ id }: { id: string }) {
                 <Alert tone="warning" title="There is no passed KYC session on this case." />
               )}
             </div>
-            {view.state === "AUDIT_QUEUED" && !done && (
+            {view.state === "AUDIT_QUEUED" && !done ? (
               <Verdict
                 view={view}
+                action={action}
                 onDone={(outcome) => {
                   setDone(outcome);
                   void resource.reload();
                 }}
+                onRefused={reload}
               />
+            ) : (
+              <NoticeBar notice={action.notice} />
             )}
             <Reviews view={view} />
             <div className="grid gap-4 xl:grid-cols-2">
@@ -112,11 +119,15 @@ function Chain({ chain }: { chain: Schemas["ChainVerification"] }) {
     <Card aria-label="Chain verification">
       <CardHeader
         title="Ledger and history"
-        aside={<Badge tone={status.tone}>{status.label}</Badge>}
+        aside={
+          <Badge key={status.label} tone={status.tone}>
+            {status.label}
+          </Badge>
+        }
       />
       <p className="text-sm">{status.text}</p>
       <p className="mt-2 text-xs text-text-subtle">
-        {anchored} of {chain.events.length} events are on the ledger.
+        {`${anchored} of ${chain.events.length} events are on the ledger.`}
       </p>
       {chain.ledger_backend === "fake" && (
         <p className="mt-2 text-sm">
@@ -189,14 +200,23 @@ function SessionCard({ session }: { session: Schemas["KycSessionView"] }) {
   );
 }
 
-function Verdict({ view, onDone }: { view: Case; onDone: (outcome: "PASS" | "RETURN") => void }) {
-  const { busy, notice, run } = useAction();
+function Verdict({
+  view,
+  action: { busy, notice, run },
+  onDone,
+  onRefused,
+}: {
+  view: Case;
+  action: ReturnType<typeof useAction>;
+  onDone: (outcome: "PASS" | "RETURN") => void;
+  onRefused: () => Promise<void>;
+}) {
   const [reason, setReason] = useState<Schemas["AuditReason"]>("RECORDING_UNCLEAR");
   const [notes, setNotes] = useState("");
   const [missing, setMissing] = useState(false);
 
-  const send = (outcome: "PASS" | "RETURN") =>
-    run(outcome, async () => {
+  const send = async (outcome: "PASS" | "RETURN") => {
+    const ok = await run(outcome, async () => {
       await unwrap(
         staffApi.POST("/api/v1/staff/applications/{application_id}/audit-review", {
           params: { header: idempotent(), path: { application_id: view.id } },
@@ -209,6 +229,8 @@ function Verdict({ view, onDone }: { view: Case; onDone: (outcome: "PASS" | "RET
       );
       onDone(outcome);
     });
+    if (!ok) await onRefused();
+  };
 
   const submit = (event: FormEvent) => {
     event.preventDefault();

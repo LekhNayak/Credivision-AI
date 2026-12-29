@@ -24,7 +24,10 @@ const load = (type: Kind) =>
   unwrap(staffApi.GET("/api/v1/staff/queues/{type}", { params: { path: { type } } }));
 
 export function OfficerQueues() {
-  const [kind, setKind] = useState<Kind>("CREDIT_REVIEW");
+  // Kept for the tab, so Back from a case returns to the same queue. This never renders on the server.
+  const [kind, setKind] = useState<Kind>(
+    () => (sessionStorage.getItem("queue") as Kind | null) ?? "CREDIT_REVIEW",
+  );
   const queues = useResource(
     () => Promise.all(OFFICER_QUEUES.map(([type]) => load(type))),
     POLL_MS,
@@ -41,7 +44,10 @@ export function OfficerQueues() {
                   key={type}
                   type="button"
                   aria-pressed={kind === type}
-                  onClick={() => setKind(type)}
+                  onClick={() => {
+                    setKind(type);
+                    sessionStorage.setItem("queue", type);
+                  }}
                   className={cx(
                     "rounded-md border px-4 py-2 text-sm font-medium",
                     kind === type
@@ -49,7 +55,7 @@ export function OfficerQueues() {
                       : "border-border bg-bg hover:bg-surface",
                   )}
                 >
-                  {label} ({data[i]?.items.length ?? 0})
+                  {`${label} (${data[i]?.items.length ?? 0})`}
                 </button>
               ))}
             </div>

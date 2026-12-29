@@ -231,7 +231,7 @@ function Live({
         {leading && (
           <Card aria-label="Captures">
             <CardHeader title="Captures" />
-            <NoticeBar notice={notice} />
+            <NoticeBar notice={notice} className="mb-3" />
             <div className="grid gap-4 sm:grid-cols-2">
               <Capture
                 title="Customer photo"
@@ -323,8 +323,10 @@ function Live({
                 onChange={(e) => setNotes(e.target.value)}
               />
             )}
+            {/* Without the captures card there is nowhere else to show a refused action. */}
+            {!leading && <NoticeBar notice={notice} />}
             {leading && blockers.length > 0 && (
-              <p className="text-xs text-text-muted">Before passing: {blockers.join(", ")}.</p>
+              <p className="text-xs text-text-muted">{`Before passing: ${blockers.join(", ")}.`}</p>
             )}
             <div className="flex flex-wrap gap-2">
               {leading && (
@@ -432,7 +434,9 @@ function Capture({
   return (
     <div className="flex flex-col items-start gap-2 text-sm">
       <h3 className="font-semibold">{title}</h3>
-      <Badge tone={taken ? "success" : "neutral"}>{taken ? "Captured" : "Not captured"}</Badge>
+      <Badge key={String(!!taken)} tone={taken ? "success" : "neutral"}>
+        {taken ? "Captured" : "Not captured"}
+      </Badge>
       {live && (
         <Button variant="outline" loading={busy} onClick={() => void send(kind, () => frameOf(video.current))}>
           Capture from video

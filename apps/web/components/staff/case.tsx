@@ -34,10 +34,22 @@ const params = (id: string) => ({ header: idempotent(), path: { application_id: 
 
 export function CasePage({ id }: { id: string }) {
   const resource = useResource(() => loadCase(id), 30_000);
-  return <Loaded resource={resource}>{(view) => <CaseReview view={view} set={resource.setData} />}</Loaded>;
+  return (
+    <Loaded resource={resource}>
+      {(view) => <CaseReview view={view} set={resource.setData} reload={resource.reload} />}
+    </Loaded>
+  );
 }
 
-function CaseReview({ view, set }: { view: Case; set: (next: Case) => void }) {
+function CaseReview({
+  view,
+  set,
+  reload,
+}: {
+  view: Case;
+  set: (next: Case) => void;
+  reload: () => Promise<void>;
+}) {
   const { busy, notice, run } = useAction();
   const [dialog, setDialog] = useState<"APPROVE" | "REJECT" | "REVEAL">();
   const mine = view.claimed_by_me;
@@ -50,8 +62,9 @@ function CaseReview({ view, set }: { view: Case; set: (next: Case) => void }) {
         ? "There are no calculated terms, so this case can't be approved."
         : undefined;
 
-  const act = (name: "claim" | "release" | "checks/retry", done: string) =>
-    run(
+  // A refused action usually means this page is out of date, for example in a second tab.
+  const act = async (name: "claim" | "release" | "checks/retry", done: string) => {
+    const ok = await run(
       name,
       async () => {
         set(
@@ -64,6 +77,8 @@ function CaseReview({ view, set }: { view: Case; set: (next: Case) => void }) {
       },
       done,
     );
+    if (!ok) await reload();
+  };
 
   return (
     <>
@@ -128,7 +143,8 @@ function CaseReview({ view, set }: { view: Case; set: (next: Case) => void }) {
             {humanize(flag)}
           </Badge>
         ))}
-        <Badge>
+        {/* Keyed badges and one-string text survive browser translation, which swaps text nodes. */}
+        <Badge key={view.claimed_by}>
           {mine ? "Claimed by you" : view.claimed_by ? `Claimed by ${view.claimed_by}` : "Not claimed"}
         </Badge>
       </div>
@@ -157,6 +173,7 @@ function CaseReview({ view, set }: { view: Case; set: (next: Case) => void }) {
           outcome={dialog}
           onClose={() => setDialog(undefined)}
           onDone={set}
+          onRefused={reload}
         />
       )}
       {dialog === "REVEAL" && <RevealDialog view={view} onClose={() => setDialog(undefined)} />}
@@ -169,11 +186,13 @@ function ReviewDialog({
   outcome,
   onClose,
   onDone,
+  onRefused,
 }: {
   view: Case;
   outcome: "APPROVE" | "REJECT";
   onClose: () => void;
   onDone: (next: Case) => void;
+  onRefused: () => Promise<void>;
 }) {
   const { busy, notice, run } = useAction();
   const [codes, setCodes] = useState<Schemas["CreditReason"][]>([]);
@@ -199,6 +218,7 @@ function ReviewDialog({
       );
     });
     if (ok) onClose();
+    else await onRefused();
   };
 
   return (
