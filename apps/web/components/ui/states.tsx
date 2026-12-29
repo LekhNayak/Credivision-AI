@@ -9,7 +9,7 @@ export function LoadingState({ label }: { label: string }) {
       className="flex min-h-64 flex-col items-center justify-center gap-3 text-center text-sm text-text-muted"
     >
       <LoaderCircle aria-hidden className="size-8 animate-spin text-text-subtle" />
-      {label}
+      <span>{label}</span>
     </div>
   );
 }

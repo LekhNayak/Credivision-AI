@@ -11,23 +11,31 @@ import {
   test,
   TEXT,
   TOKEN,
+  translateLikeChrome,
   uploadWith,
 } from "./applicant-helpers";
 
-for (const locale of LOCALES) {
+// The last run walks the same paths with the browser translating the page. Hindi, so that the
+// app's own language switch happens on a translated page too.
+for (const [locale, translated] of [...LOCALES.map((l) => [l, false] as const), ["hi", true] as const]) {
   const t = TEXT[locale];
+  const how = translated ? `${locale}, translated by the browser` : locale;
 
-  test(`UX-01, UX-04: the applicant's whole journey at 360 px in ${locale}`, async ({
+  test(`UX-01, UX-04: the applicant's whole journey at 360 px in ${how}`, async ({
     page,
     api,
   }) => {
     test.setTimeout(240_000);
     const button = (name: string) => page.getByRole("button", { name, exact: true });
 
+    if (translated) await translateLikeChrome(page);
+
     // Link: the token is exchanged by a script and leaves the address bar (ENT-02).
     await page.goto(`/a/${TOKEN}`);
     await expect(page).toHaveURL("/apply/consent");
     expect(api.sent("POST /links/exchange")).toHaveLength(1);
+
+    if (translated) await page.waitForFunction(() => "staleLabels" in window);
 
     // Language first, then consent with nothing chosen in advance (CON-02).
     await page.locator("fieldset").getByText(NAME[locale], { exact: true }).click();
@@ -77,6 +85,14 @@ for (const locale of LOCALES) {
     await expect(page.getByText(ANSWERS.requested_amount_paise![1])).toBeVisible();
     await expect(page.getByText("₹5,00,000", { exact: true })).toBeVisible();
     await check(page, "06-confirm");
+    if (translated) {
+      // A corrected answer changes its badge, and its quote gives way to "typed by you".
+      await page.locator("#field-course_name").getByRole("button").click();
+      await page.getByRole("textbox", { name: t.fields.course_name, exact: true }).fill("M.Tech Data Science");
+      await button(t.confirm.save).click();
+      await expect(page.locator("#field-course_name")).toContainText(t.confirm.typed);
+      await expect(page.getByText(t.confirm.typed)).toBeVisible();
+    }
     const ticks = page.getByRole("checkbox");
     await expect(ticks).toHaveCount(CRITICAL.length);
     for (const tick of await ticks.all()) {
@@ -112,6 +128,18 @@ for (const locale of LOCALES) {
     await expect(page.getByText(t.documents.accepted, { exact: true })).toHaveCount(3);
     await check(page, "08-documents-done");
     await button(t.documents.submit).click();
+
+    if (translated) {
+      // A withdrawn consent changes its badge and its date.
+      await onStep(page, "/apply/status", t.status.title);
+      await page.getByRole("link", { name: t.common.myConsents }).click();
+      await expect(page.getByRole("heading", { level: 1 })).toHaveText(t.consent.manageTitle);
+      await page.getByRole("button", { name: t.consent.withdraw }).nth(2).click();
+      await page.getByRole("dialog").getByRole("button", { name: t.consent.withdraw }).click();
+      await expect(page.getByText(t.consent.withdrawn)).toBeVisible();
+      await check(page, "08b-consents");
+      await page.getByRole("link", { name: t.common.myApplication }).click();
+    }
 
     // Invite the co-applicant and wait (COA-01).
     await onStep(page, "/apply/status", t.status.title);
@@ -169,15 +197,18 @@ for (const locale of LOCALES) {
     await page.getByRole("dialog").getByRole("button", { name: t.offer.exitConfirm }).click();
     await expect(page.getByRole("heading", { name: t.offer.exitedTitle })).toBeFocused();
     await check(page, "19-loan-exited");
+    await expect(page.getByRole("heading", { name: t.crash.title })).toHaveCount(0);
   });
 
-  test(`COA-01: the co-applicant's whole journey at 360 px in ${locale}`, async ({ page }) => {
+  test(`COA-01: the co-applicant's whole journey at 360 px in ${how}`, async ({ page }) => {
     const api = new MockApi("COAPPLICANT");
     await api.install(page);
+    if (translated) await translateLikeChrome(page);
     const button = (name: string) => page.getByRole("button", { name, exact: true });
 
     await page.goto(`/co/${TOKEN}`);
     await expect(page).toHaveURL("/co/consent");
+    if (translated) await page.waitForFunction(() => "staleLabels" in window);
     await page.locator("fieldset").getByText(NAME[locale], { exact: true }).click();
     await expect(page.locator("html")).toHaveAttribute("lang", locale);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(t.co.title);

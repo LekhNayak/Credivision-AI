@@ -71,7 +71,7 @@ export function ProblemAlert({
         )
       }
     >
-      {t(`errors.${problemOf(error)}`)}
+      <span>{t(`errors.${problemOf(error)}`)}</span>
       {children}
     </Alert>
   );

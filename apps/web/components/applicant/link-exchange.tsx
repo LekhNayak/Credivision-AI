@@ -44,7 +44,9 @@ export function LinkExchange({ token }: { token: string }) {
     setProblem(undefined);
     void exchange();
   };
-  const known = oneOf(LINK_PROBLEMS, problem?.code);
+  // A cut-off address is too short or long to be a token at all. To a person it is a wrong link.
+  const code = problem?.code === "VALIDATION_ERROR" ? "NOT_FOUND" : problem?.code;
+  const known = oneOf(LINK_PROBLEMS, code);
   return (
     <ApplicantShell
       skipLabel={t("common.skip")}

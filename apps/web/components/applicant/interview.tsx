@@ -20,6 +20,9 @@ import type { CallEnd } from "./use-call";
 
 type Mode = Schemas["InterviewMode"];
 
+/** Kept until the answers are on screen, so a reload of the last screen still leads there. */
+export const finishedKey = (ref: string) => `cv_finished_${ref}`;
+
 /** The last interview session, or null before the first one. */
 function useInterview() {
   const { api } = useApplication();
@@ -74,7 +77,12 @@ function InterviewFlow({
   const [step, setStep] = useState<Step>("choose");
   const [joined, setJoined] = useState(0); // a new number starts a new call
   const [callEnd, setCallEnd] = useState<CallEnd>();
-  const [finished, setFinished] = useState(false);
+  const ended = finishedKey(application.public_ref);
+  const [finished, setFinished] = useState(() => sessionStorage.getItem(ended) === "1");
+  const finish = () => {
+    sessionStorage.setItem(ended, "1");
+    setFinished(true);
+  };
 
   const active = session?.status === "ACTIVE";
   const inCall = active && session.mode === "VIDEO" && joined > 0 && !callEnd;
@@ -116,12 +124,12 @@ function InterviewFlow({
 
   const refresh = async () => void (await Promise.all([reload(), reloadSession()]));
   const onReply = async (reply: Schemas["TurnResponse"]) => {
-    if (reply.done) setFinished(true);
+    if (reply.done) finish();
     if (reply.done || reply.handoff || reply.reply_key === "stopped") await refresh();
   };
   const onCallEnd = async (end: CallEnd) => {
     setCallEnd(end);
-    if (end === "ended") setFinished(true); // the state loaded next says if that is so
+    if (end === "ended") finish(); // the state loaded next says if that is so
     await refresh();
   };
 
@@ -136,7 +144,7 @@ function InterviewFlow({
   );
   if (active && session.mode === "CHAT") {
     return (
-      <Screen title={t("title")} lead={t("chatLead")}>
+      <Screen key="chat" title={t("title")} lead={t("chatLead")}>
         <Chat
           key={session.id}
           interview={session}
@@ -162,7 +170,7 @@ function InterviewFlow({
   }
   if (inCall || (active && session.mode === "VIDEO" && session.livekit?.simulated)) {
     return (
-      <Screen title={t("title")} lead={t("videoLead")}>
+      <Screen key="video" title={t("title")} lead={t("videoLead")}>
         <Progress value={session.progress} />
         {session.livekit?.simulated ? (
           <SimulatedCall recording={session.recording} withAgent question={session.reply_text} />
@@ -192,7 +200,7 @@ function InterviewFlow({
   if (active && callEnd === "ended") return <LoadingState label={t("loadingNext")} />;
   if (step === "location") {
     return (
-      <Screen title={t("title")}>
+      <Screen key="location" title={t("title")}>
         <LocationStep
           session="INTERVIEW"
           optional
@@ -207,7 +215,7 @@ function InterviewFlow({
   if (step === "devices" || (active && session.mode === "VIDEO")) {
     const down = callEnd === "unavailable" || callEnd === "lost" ? callEnd : undefined;
     return (
-      <Screen title={t("title")}>
+      <Screen key="devices" title={t("title")}>
         {session && <Progress value={session.progress} />}
         {down && (
           <Alert tone="warning" title={t(`callEnd.${down}`)}>

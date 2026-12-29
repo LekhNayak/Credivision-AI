@@ -23,7 +23,8 @@ export function Badge({ tone = "neutral", children }: { tone?: Tone; children: R
       )}
     >
       <Icon aria-hidden className="size-3.5 shrink-0" />
-      {children}
+      {/* An element of its own, so a change still shows after browser translation. */}
+      <span>{children}</span>
     </span>
   );
 }

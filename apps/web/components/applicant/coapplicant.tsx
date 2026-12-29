@@ -89,16 +89,25 @@ function Tasks({ income }: { income: boolean }) {
       <Loaded resource={documents}>
         {(list) => <UploadCard kind="PAN_CARD" list={list} onSent={documents.reload} />}
       </Loaded>
-      {tasks && <IncomeLink allowed={income} />}
+      {tasks && (
+        <IncomeLink
+          allowed={income}
+          uploaded={documents.data?.required.every((item) => item.accepted)}
+        />
+      )}
     </>
   );
 }
 
 /** A simulated Account Aggregator request. The answer starts the checks. */
-function IncomeLink({ allowed }: { allowed: boolean }) {
+function IncomeLink({ allowed, uploaded }: { allowed: boolean; uploaded?: boolean }) {
   const t = useTranslations();
-  const { api, advance } = useApplication();
+  const { api, application, advance } = useApplication();
   const { busy, problem, run } = useAction();
+  const code = problem?.code;
+  const fixed =
+    (code === "CONTACT_REQUIRED" && application.contact) ||
+    (code === "DOCUMENTS_REQUIRED" && uploaded);
   const [choice, setChoice] = useState<boolean>();
 
   const answer = (approved: boolean) => {
@@ -121,7 +130,7 @@ function IncomeLink({ allowed }: { allowed: boolean }) {
       <SimulatedBadge label={t("common.simulated")} />
       <h2 className="text-sm font-semibold">{t("co.incomeTitle")}</h2>
       <p className="text-sm text-text-muted">{t(allowed ? "co.incomeBody" : "co.incomeRefused")}</p>
-      <ProblemAlert error={problem} />
+      <ProblemAlert error={fixed ? undefined : problem} />
       <div className="flex flex-wrap gap-2">
         {allowed && (
           <Button loading={busy && choice} disabled={busy} onClick={() => answer(true)}>

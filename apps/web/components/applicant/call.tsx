@@ -43,7 +43,7 @@ function Stage({
         {recording && (
           <p className="flex items-center gap-1.5 rounded-full bg-bg px-2.5 py-0.5 text-xs font-medium text-text">
             <span aria-hidden className="size-2 animate-pulse rounded-full bg-danger" />
-            {t("recording")}
+            <span>{t("recording")}</span>
           </p>
         )}
         {badge}
@@ -72,7 +72,7 @@ function Captions({ lines }: { lines: Caption[] }) {
         {lines.length === 0 && <p className="text-text-muted">{t("noCaptions")}</p>}
         {lines.map(({ id, mine, text }) => (
           <p key={id}>
-            <span className="font-semibold">{t(mine ? "youSay" : "agentSays")}</span> {text}
+            <span className="font-semibold">{t(mine ? "youSay" : "agentSays")}</span> <span>{text}</span>
           </p>
         ))}
       </div>

@@ -3,7 +3,7 @@
 import { Pencil, Quote } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
-import { type FormEvent, useState } from "react";
+import { type FormEvent, useEffect, useState } from "react";
 import { Button, buttonClass } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Checkbox, SelectField, TextField } from "@/components/ui/field";
@@ -15,6 +15,7 @@ import { useResource } from "@/lib/use-resource";
 import type messages from "@/messages/en.json";
 import { once, useApplication } from "./context";
 import { type Field, isMoney, isValid, ruleOf, toText, toValue, yearsAgo } from "./field-rules";
+import { finishedKey } from "./interview";
 import { parseRupees } from "./money";
 import { Loaded, ProblemAlert, Screen, useAction } from "./parts";
 import { asApiError } from "./problems";
@@ -104,7 +105,8 @@ export function FieldInput({
 }
 
 export function ConfirmScreen() {
-  const { api } = useApplication();
+  const { api, application } = useApplication();
+  useEffect(() => sessionStorage.removeItem(finishedKey(application.public_ref)), [application.public_ref]);
   const fields = useResource(() => unwrap(api.GET("/api/v1/me/fields")));
   return (
     <Loaded resource={fields}>
@@ -338,10 +340,10 @@ function Answer({
             {field.evidence_quote ? (
               <>
                 <Quote aria-hidden className="mt-0.5 size-3.5 shrink-0" />
-                {t("quote", { quote: field.evidence_quote })}
+                <span>{t("quote", { quote: field.evidence_quote })}</span>
               </>
             ) : (
-              t(field.source === "APPLICANT_EDIT" ? "typed" : "noQuote")
+              <span>{t(field.source === "APPLICANT_EDIT" ? "typed" : "noQuote")}</span>
             )}
           </p>
           <div className="flex flex-wrap items-center justify-between gap-2">

@@ -112,7 +112,7 @@ function KeyFacts({ kfs }: { kfs: Schemas["KeyFactStatement"] }) {
       <div>
         <a href="/api/v1/me/offer/kfs.pdf" download className={buttonClass({ variant: "outline" })}>
           <FileDown aria-hidden className="size-4" />
-          {t("pdf")}
+          <span>{t("pdf")}</span>
         </a>
       </div>
     </>
@@ -206,7 +206,7 @@ function Decide({ offer, onChange }: { offer: Offer; onChange: (offer: Offer) =>
         {t("accept")}
       </Button>
       <p className="text-xs text-text-subtle">
-        {t("decline")}{" "}
+        <span>{t("decline")}</span>{" "}
         <Link href="/apply/status" className="font-medium text-text underline underline-offset-4">
           {t("declineLink")}
         </Link>

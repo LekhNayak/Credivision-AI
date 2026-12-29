@@ -35,6 +35,12 @@ test.describe("the secure link", () => {
     });
   }
 
+  test("ENT-03: a link that was cut off in copying reads as a wrong link", async ({ page, api }) => {
+    api.fail("POST /links/exchange", { status: 422, code: "VALIDATION_ERROR" });
+    await page.goto("/a/half");
+    await expect(page.getByRole("heading", { name: t.link.NOT_FOUND.title })).toBeVisible();
+  });
+
   test("ENT-02: opening the page alone doesn't use the link, and going offline keeps it", async ({ page, api }) => {
     const html = await (await page.request.get(`/a/${TOKEN}`)).text();
     expect(html).toContain(t.link.opening);
@@ -148,6 +154,7 @@ test.describe("CON-03: refusing an optional consent never blocks without an expl
     await button(page, t.co.finish).click();
     await expect(alert(page)).toContainText(t.errors.CONTACT_REQUIRED);
     await fillContact(page, "en");
+    await expect(alert(page)).toHaveCount(0);
     await uploadWith(page, t.documents.PAN_CARD.choose);
     await expect(button(page, t.documents.PAN_CARD.replace)).toBeVisible();
     await button(page, t.co.finish).click();
@@ -164,8 +171,48 @@ test.describe("the interview", () => {
     await button(page, t.location.share).click();
     const box = page.getByRole("textbox", { name: t.interview.answer });
     await expect(box).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1 })).toBeFocused(); // a new step
     return box;
   };
+
+  test("a reload of the last screen still leads to checking the answers", async ({ page, api }) => {
+    const box = await chatting(page, api);
+    for (const answer of ["Asha Rao", "5 lakh", "yes"]) {
+      await box.fill(answer);
+      await button(page, t.interview.send).click();
+      if (answer !== "yes") await expect(box).toHaveValue("");
+    }
+    const last = page.getByRole("heading", { name: t.interview.finishedTitle });
+    await expect(last).toBeVisible();
+    await page.reload();
+    await expect(last).toBeVisible();
+    await button(page, t.interview.check).click();
+    await onStep(page, "/apply/confirm", t.confirm.title);
+    // Once the answers were seen, coming back here is for correcting them.
+    await page.getByRole("link", { name: t.confirm.talk }).click();
+    await onStep(page, "/apply/interview", t.interview.correctTitle);
+  });
+
+  test("a double press opens the camera once, and the buttons stay inside their card", async ({ page, api }) => {
+    await page.addInitScript(() => {
+      const open = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+      Object.assign(window, { opened: 0 });
+      navigator.mediaDevices.getUserMedia = (wanted) => {
+        (window as unknown as { opened: number }).opened++;
+        return open(wanted);
+      };
+    });
+    api.at("INTERVIEW", "CONSENTED");
+    await page.goto("/apply/interview");
+    await button(page, t.interview.useVideo).click();
+    await button(page, t.location.share).click();
+    await button(page, t.devices.turnOn).dblclick();
+    await page.waitForFunction(() => document.querySelector("video")?.videoWidth);
+    expect(await page.evaluate(() => (window as unknown as { opened: number }).opened)).toBe(1);
+    const card = await page.locator("section").filter({ has: page.locator("video") }).boundingBox();
+    const join = await button(page, t.devices.join).boundingBox();
+    expect(join!.y + join!.height).toBeLessThan(card!.y + card!.height);
+  });
 
   test("ENT-04, VOI-06: a reload resumes the chat, and asks for the location only once", async ({ page, api }) => {
     const box = await chatting(page, api);
@@ -389,9 +436,17 @@ test.describe("documents", () => {
   test("DOC-01: a file over 10 MB is refused before it is sent", async ({ page, api }) => {
     api.at("DOCUMENTS", "DOCUMENTS");
     await page.goto("/apply/documents");
-    await uploadWith(page, t.documents.PAN_CARD.choose, { ...PNG, buffer: Buffer.alloc(10 * 1024 * 1024 + 1) });
+    const huge = { ...PNG, buffer: Buffer.alloc(10 * 1024 * 1024 + 1) };
+    await uploadWith(page, t.documents.PAN_CARD.choose, huge);
     await expect(alert(page)).toContainText(t.errors.FILE_TOO_LARGE);
     expect(api.sent("POST /me/documents")).toEqual([]);
+    // Only the newest file's problem is shown, not an older refusal beside it.
+    api.rejectNext = "UNREADABLE";
+    await uploadWith(page, t.documents.PAN_CARD.choose);
+    await expect(alert(page)).toContainText(t.reject.UNREADABLE);
+    await uploadWith(page, t.documents.PAN_CARD.choose, huge);
+    await expect(alert(page)).toContainText(t.errors.FILE_TOO_LARGE);
+    await expect(alert(page)).toHaveCount(1);
   });
 
   test("section 8.2: sending too early points at what is missing", async ({ page, api }) => {
@@ -405,8 +460,18 @@ test.describe("documents", () => {
     await expect(alert(page).filter({ hasText: t.errors.CONTACT_REQUIRED })).toBeVisible();
     await check(page, "58-documents-contact-missing");
     await fillContact(page, "en");
+    await expect(alert(page)).toHaveCount(0); // what it asked for is there now
     await button(page, t.documents.submit).click();
     await expect(page.locator("#document-PAN_CARD")).toBeFocused();
+    await expect(alert(page)).toContainText(t.errors.DOCUMENTS_REQUIRED);
+    for (const kind of ["PAN_CARD", "ADMISSION_LETTER"] as const) {
+      await uploadWith(page, t.documents[kind].choose);
+      // The button was blocked while sending, so the card takes the focus back.
+      await expect(page.locator(`#document-${kind}`)).toBeFocused();
+    }
+    await uploadWith(page, t.documents.camera.file);
+    await expect(page.locator("#document-SELFIE")).toBeFocused();
+    await expect(alert(page)).toHaveCount(0);
   });
 
   test("SC-08: a PAN that could be real is refused", async ({ page, api }) => {

@@ -85,7 +85,8 @@ export function Preview({ stream, label }: { stream: MediaStream; label: string 
       muted
       playsInline
       aria-label={label}
-      className="max-h-80 w-full -scale-x-100 rounded-md bg-stage object-contain"
+      // A fixed shape, so the layout doesn't depend on when the stream reports its size.
+      className="aspect-4/3 max-h-80 w-full -scale-x-100 rounded-md bg-stage object-contain"
     />
   );
 }
@@ -104,14 +105,18 @@ export function DevicesStep({
   const [stream, setStream] = useState<MediaStream>();
   const [failed, setFailed] = useState<CameraProblem>();
   useEffect(() => () => stopStream(stream), [stream]);
+  const opening = useRef(false);
 
   const open = async () => {
+    if (opening.current) return; // a double press would open a second stream
+    opening.current = true;
     setFailed(undefined);
     try {
       setStream(await navigator.mediaDevices.getUserMedia({ video: true, audio: true }));
     } catch (error) {
       setFailed(cameraProblem(error));
     }
+    opening.current = false;
   };
   const join = () => {
     stopStream(stream); // some phones can't open the camera twice

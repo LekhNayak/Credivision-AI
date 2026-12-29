@@ -157,7 +157,7 @@ function Help({ role }: { role: Role }) {
       )}
       <p>{t("reference", { ref: application.public_ref })}</p>
       <address className="not-italic">
-        {t("help")}: {name}, {email}, <span className="whitespace-nowrap">{phone}</span>
+        <span>{t("help")}</span>: {name}, {email}, <span className="whitespace-nowrap">{phone}</span>
       </address>
     </footer>
   );

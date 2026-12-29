@@ -24,6 +24,57 @@ export const PNG = {
   ),
 };
 
+/**
+ * Acts like Chrome's translator: every text node is swapped for <font><font>text</font></font>.
+ * React still holds the old node, so a later write to it never reaches the screen.
+ */
+export async function translateLikeChrome(page: Page): Promise<void> {
+  await page.addInitScript(() => {
+    const replaced: [Text, string][] = [];
+    const ours = new WeakSet<Node>();
+    const translate = () => {
+      const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+      const found: Text[] = [];
+      while (walker.nextNode()) {
+        const node = walker.currentNode as Text;
+        const skip = node.parentElement?.closest("script, style, textarea, option");
+        if (!ours.has(node) && !skip && node.data.trim()) found.push(node);
+      }
+      for (const node of found) {
+        const outer = document.createElement("font");
+        const inner = outer.appendChild(document.createElement("font"));
+        const copy = inner.appendChild(document.createTextNode(node.data));
+        ours.add(copy);
+        replaced.push([node, node.data]);
+        node.replaceWith(outer);
+      }
+    };
+    // After hydration, as when a person presses "Translate" on a page they are reading.
+    addEventListener("load", () =>
+      setTimeout(() => {
+        translate();
+        new MutationObserver(translate).observe(document.body, {
+          childList: true,
+          subtree: true,
+          characterData: true,
+        });
+        Object.assign(window, {
+          staleLabels: () =>
+            replaced.filter(([node, was]) => node.data !== was).map(([node, was]) => [was, node.data]),
+        });
+      }, 500),
+    );
+  });
+}
+
+/** Labels that changed in React but not on the screen. Empty without the translator. */
+export async function expectNothingStale(page: Page, name: string): Promise<void> {
+  const stale = await page.evaluate(
+    () => (window as { staleLabels?: () => string[][] }).staleLabels?.() ?? [],
+  );
+  expect(stale, `${name}: stale after browser translation`).toEqual([]);
+}
+
 /** Every test gets a mock API, and fails on a crash or a missing translation. */
 export const test = base.extend<{ api: MockApi }>({
   api: [async ({ page }, use) => {
@@ -44,6 +95,7 @@ export const test = base.extend<{ api: MockApi }>({
 /** UX-01, UX-03: one visible heading, no sideways scrolling, no axe violations. */
 export async function check(page: Page, name: string): Promise<void> {
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  await expectNothingStale(page, name);
   const locale = await page.locator("html").getAttribute("lang");
   if (process.env.SHOTS_DIR) {
     await page.screenshot({

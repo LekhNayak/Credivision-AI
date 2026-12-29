@@ -42,7 +42,7 @@ export function StatusScreen() {
             {waiting && (
               <LoaderCircle aria-hidden className="size-4 shrink-0 animate-spin text-text-subtle" />
             )}
-            {t(`next.${step}.title`)}
+            <span>{t(`next.${step}.title`)}</span>
           </h2>
           <p className="text-sm text-text-muted">{t(`next.${step}.body`)}</p>
         </div>

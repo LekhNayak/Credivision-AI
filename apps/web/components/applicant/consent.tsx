@@ -83,7 +83,7 @@ function PurposeTitle({ purpose }: { purpose: Purpose }) {
   const t = useTranslations();
   return (
     <span className="flex flex-wrap items-center gap-2 text-sm font-semibold">
-      {t(`purpose.${purpose}.title`)}
+      <span>{t(`purpose.${purpose}.title`)}</span>
       {SIMULATED.includes(purpose) && <SimulatedBadge label={t("common.simulated")} />}
     </span>
   );
@@ -148,7 +148,7 @@ export function ConsentForm({
                       onChange={() => setAnswers({ ...answers, [purpose]: value })}
                       className="size-5 shrink-0 accent-primary"
                     />
-                    {t(value ? "agree" : "disagree")}
+                    <span>{t(value ? "agree" : "disagree")}</span>
                   </label>
                 ))}
               </div>
@@ -216,7 +216,7 @@ export function ConsentAnswers({
         {answer && (
           <p className="flex flex-wrap items-center gap-2 text-xs text-text-subtle">
             <Badge tone={active ? "success" : "neutral"}>{t(`consent.${status}`)}</Badge>
-            {dateTime(answer.withdrawn_at ?? answer.created_at, locale)}
+            <span>{dateTime(answer.withdrawn_at ?? answer.created_at, locale)}</span>
           </p>
         )}
         <PurposeText purpose={purpose} />

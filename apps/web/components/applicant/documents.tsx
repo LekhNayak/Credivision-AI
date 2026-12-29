@@ -49,6 +49,9 @@ async function upload(api: typeof applicantApi, kind: Kind, file: Blob, frames: 
 const isAccepted = (list: Documents, kind: Kind) =>
   list.required.some((item) => item.type === kind && item.accepted);
 
+/** A blocked button loses the focus, so the card takes it and is read out again (UX-03). */
+const focusCard = (kind: Kind) => document.getElementById(`document-${kind}`)?.focus();
+
 /** The card around each document: its state, the last refusal and how to send a better one. */
 function DocumentCard({
   kind,
@@ -84,6 +87,7 @@ function DocumentCard({
           {t("documents.sending")}
         </p>
       ) : (
+        !problem && // a newer file failed before it got that far
         last?.status === "REJECTED" && (
           <Alert tone="danger" title={t("documents.rejected")}>
             {t(`reject.${oneOf(REJECT_CODES, last.reject_code) ?? "UNREADABLE"}`)}
@@ -159,6 +163,7 @@ export function UploadCard({
             void run(async () => {
               await upload(api, kind, file);
               await onSent();
+              focusCard(kind);
             })
           }
         />
@@ -189,18 +194,23 @@ function SelfieCard({ list, onSent }: { list: Documents; onSent: () => Promise<v
   const faceCheck = consents.data?.items.find((item) => item.purpose === "FACE_CHECK");
   const canSkip = granted(consents.data, "FACE_CHECK");
 
+  const opening = useRef(false);
   const open = async () => {
+    if (opening.current) return; // a double press would open a second stream
+    opening.current = true;
     setFailed(undefined);
     try {
       setStream(await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" } }));
     } catch (error) {
       setFailed(cameraProblem(error));
     }
+    opening.current = false;
   };
   const send = (file: Blob, frames: Blob[] = []) =>
     run(async () => {
       await upload(api, "SELFIE", file, frames);
       await onSent();
+      focusCard("SELFIE");
     });
   const takePhoto = async () => {
     const video = box.current?.querySelector("video");
@@ -219,6 +229,7 @@ function SelfieCard({ list, onSent }: { list: Documents; onSent: () => Promise<v
       ]);
       await upload(api, "SELFIE", selfie, limitFrames(frames));
       await onSent();
+      focusCard("SELFIE");
     });
   };
 
@@ -307,9 +318,12 @@ export function DocumentsScreen() {
 
 function DocumentTasks({ list, reload }: { list: Documents; reload: () => Promise<void> }) {
   const t = useTranslations("documents");
-  const { api, advance } = useApplication();
+  const { api, application, advance } = useApplication();
   const { busy, problem, run } = useAction();
   const code = problem && asApiError(problem).code;
+  const fixed =
+    (code === "CONTACT_REQUIRED" && application.contact) ||
+    (code === "DOCUMENTS_REQUIRED" && list.required.every((item) => item.accepted));
 
   const submit = () =>
     run(async () => {
@@ -329,7 +343,7 @@ function DocumentTasks({ list, reload }: { list: Documents; reload: () => Promis
       <UploadCard kind="PAN_CARD" list={list} onSent={reload} />
       <UploadCard kind="ADMISSION_LETTER" list={list} onSent={reload} />
       <SelfieCard list={list} onSent={reload} />
-      <ProblemAlert error={problem} />
+      <ProblemAlert error={fixed ? undefined : problem} />
       <Button size="lg" loading={busy} onClick={() => void submit()}>
         {t("submit")}
       </Button>
