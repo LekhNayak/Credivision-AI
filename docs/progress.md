@@ -120,3 +120,14 @@ Through the real screens, API, worker and database, on the built-in fakes unless
 - **Final run on the final code:** 1,816 API, 200 web, 59 voice, 16 ledger service and the chaincode tests from a clean clone without keys; 70 screen tests on a mock API; nine journeys from the clean clone; journey 9 and 28 ledger tests on the real Fabric network.
 - **Found and fixed in this phase, tests first where a test was possible:** rate limits that a faked address could dodge, a failed recording that left a case waiting forever, a recording label shown too early, missing crash and not-found pages, and a development server that was open to the local network.
 - **Not met:** the 95% extraction target in Hindi (87%) and Marathi (83%).
+
+## Final testing and fixes (2026-12-29)
+
+- **Journeys:** all ten passed again on the fixed code, and a real recorded KYC call.
+- **Fixed, tests first:** crashes after the browser translates a page, many Hindi and Marathi answers that were misread or asked again, an API that shut down on Windows when a file changed, and a progress bar that stayed at 0 for the whole video interview.
+- **Changed by the owner:** the general demo notice is gone (SC-17).
+- **Extraction, 66 transcripts through `qwen/qwen3.8-27b`:** critical answers right in English 26 of 26, Hindi 25 of 25, Marathi 21 of 25. No wrong critical value was saved. The last five Marathi transcripts ran seven hours after the rest, because the daily limit ran out.
+- **Marathi interview with a computer voice:** real LiveKit, Gnani and Groq, 3.6 minutes, 18 answers. All 13 fields were right the first time.
+- **Reply delay, target 2.5 s:** missed in every language. See `docs/definition-of-done.md`.
+- **Holidays:** the 2027 Central Government list is in the policy file.
+- **Tests on the final code:** 2,063 API tests passed and 4 skipped (those four passed on the real ledger), 199 web tests, 61 applicant and 21 staff screen tests.

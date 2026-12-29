@@ -128,8 +128,10 @@ cd apps/web && pnpm e2e         # the end-to-end journeys, while pnpm dev is run
 ## What is proven, and what isn't
 
 - **Proven:** all ten end-to-end journeys, a real recorded KYC call on a local LiveKit server, and both organisations signing on a real local Fabric network.
-- **Extraction accuracy:** 60 fictional transcripts through Qwen gave 96% in English, 87% in Hindi and 83% in Marathi for critical answers. The target is 95%. Each figure rests on 23 answers. See the [report](eval/interview/results/report.md).
-- **Not proven yet:** a spoken interview with a real person, face and liveness accuracy, and the Hindi and Marathi wording.
+- **Spoken interviews:** complete ones with real LiveKit, Gnani and Groq: English and Hindi with a person, Marathi with a computer voice.
+- **Extraction accuracy:** 66 fictional transcripts through Qwen gave 100% in English and Hindi and 84% in Marathi for critical answers. The target is 95%. Each figure rests on about 25 answers. See the [report](eval/interview/results/report.md).
+- **Not met:** the assistant should reply within 2.5 seconds. On one laptop it typically took 2.3 to 3.5.
+- **Not proven yet:** a person speaking Marathi, face and liveness accuracy, and the Hindi and Marathi wording.
 
 ## Documents
 

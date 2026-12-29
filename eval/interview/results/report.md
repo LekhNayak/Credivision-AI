@@ -70,37 +70,37 @@ Every field:
 - Values saved from a turn that did not hold them: 0.
 - Calls that failed twice: 0.
 
-### `qwen/qwen3.8-27b` on groq, 2026-12-26
+### `qwen/qwen3.8-27b` on groq, 2026-12-29
 
-Sample: 60 transcripts with 93 turns, the same number in each language.
+Sample: 66 transcripts with 105 turns, the same number in each language.
 
 Critical fields, target 95%. Languages are not averaged together:
 
 | Language | Saved correctly | Asked again | Saved a wrong value | No answer |
 |---|---:|---:|---:|---:|
-| en-IN | 22 of 23 (96%) | 1 | 0 | 0 |
-| hi-IN | 20 of 23 (87%) | 3 | 0 | 0 |
-| mr-IN | 19 of 23 (83%) | 4 | 0 | 0 |
+| en-IN | 26 of 26 (100%) | 0 | 0 | 0 |
+| hi-IN | 25 of 25 (100%) | 0 | 0 | 0 |
+| mr-IN | 21 of 25 (84%) | 4 | 0 | 0 |
 
 Every field:
 
 | Field | en-IN | hi-IN | mr-IN |
 |---|---:|---:|---:|
 | `applicant_name` (critical) | 2 of 2 (100%) | 2 of 2 (100%) | 2 of 2 (100%) |
-| `applicant_dob` (critical) | 4 of 4 (100%) | 2 of 2 (100%) | 2 of 2 (100%) |
+| `applicant_dob` (critical) | 4 of 4 (100%) | 3 of 3 (100%) | 2 of 3 (67%) |
 | `course_name` | 3 of 3 (100%) | 1 of 1 (100%) | 1 of 1 (100%) |
 | `institution_name` | 1 of 1 (100%) | 0 of 1 (0%) | 1 of 1 (100%) |
 | `course_duration_months` | 1 of 1 (100%) | 1 of 1 (100%) | 1 of 1 (100%) |
-| `course_cost_paise` (critical) | 1 of 2 (50%) | 2 of 2 (100%) | 1 of 2 (50%) |
-| `requested_amount_paise` (critical) | 4 of 4 (100%) | 5 of 6 (83%) | 5 of 5 (100%) |
+| `course_cost_paise` (critical) | 2 of 2 (100%) | 2 of 2 (100%) | 2 of 2 (100%) |
+| `requested_amount_paise` (critical) | 4 of 4 (100%) | 6 of 6 (100%) | 5 of 5 (100%) |
 | `tenure_months` (critical) | 2 of 2 (100%) | 2 of 2 (100%) | 2 of 3 (67%) |
-| `coapplicant_name` (critical) | 2 of 2 (100%) | 2 of 2 (100%) | 2 of 2 (100%) |
+| `coapplicant_name` (critical) | 3 of 3 (100%) | 2 of 2 (100%) | 2 of 2 (100%) |
 | `coapplicant_relation` | 2 of 2 (100%) | 2 of 2 (100%) | 2 of 2 (100%) |
-| `coapplicant_employment` | 2 of 2 (100%) | 2 of 2 (100%) | 2 of 2 (100%) |
-| `coapplicant_income_monthly_paise` (critical) | 5 of 5 (100%) | 3 of 5 (60%) | 3 of 5 (60%) |
-| `coapplicant_obligations_monthly_paise` (critical) | 2 of 2 (100%) | 2 of 2 (100%) | 2 of 2 (100%) |
+| `coapplicant_employment` | 3 of 3 (100%) | 2 of 2 (100%) | 2 of 2 (100%) |
+| `coapplicant_income_monthly_paise` (critical) | 6 of 6 (100%) | 5 of 5 (100%) | 3 of 5 (60%) |
+| `coapplicant_obligations_monthly_paise` (critical) | 3 of 3 (100%) | 3 of 3 (100%) | 3 of 3 (100%) |
 
-- Time per call: median 493 ms, p95 1054 ms, over 45 calls that did not wait for a rate limit.
-- Intent recognised: 86 of 93 turns.
-- Values saved from a turn that did not hold them: 1; en-17 `course_duration_months`.
+- Time per call: median 378 ms, p95 728 ms, over 105 calls that did not wait for a rate limit.
+- Intent recognised: 99 of 105 turns.
+- Values saved from a turn that did not hold them: 0.
 - Calls that failed twice: 0.
