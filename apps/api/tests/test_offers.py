@@ -183,6 +183,7 @@ def test_section_10_2_no_offer_without_terms(db, given):
         ("2027-01-09T10:00", "2027-01-13"),  # Saturday
         ("2026-12-24T10:00", "2026-12-30"),  # Christmas and a weekend
         ("2027-01-22T10:00", "2027-01-28"),  # Republic Day on Tuesday
+        ("2027-03-22T10:00", "2027-03-29"),  # Holi on Tuesday, Good Friday, and a weekend
     ],
 )
 def test_OFR_03_valid_to_the_end_of_the_third_working_day_in_india(issued, last_day):

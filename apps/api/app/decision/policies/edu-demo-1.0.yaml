@@ -44,13 +44,27 @@ fee_tax_percent: 18                   # of the fee
 # Section 11. Working days are Monday to Friday, except these dates.
 kfs_validity_working_days: 3
 cooling_off_days: 3
-# Fixed-date holidays only. Add the movable ones, and each new year, from an official list.
+# 2027 is the Central Government list for Delhi (DoPT, F.No. 12/2/2023-JCA, 16 July 2026) and 1 May.
+# The Id, Muharram and Milad dates can move with the moon. 2028 has fixed dates only: add the rest
+# when the government publishes them, around July 2027.
 holidays:
   - 2026-12-25
   - 2027-01-26
+  - 2027-03-10  # Id-ul-Fitr
+  - 2027-03-23  # Holi
+  - 2027-03-26  # Good Friday
+  - 2027-04-15  # Ram Navami
+  - 2027-04-19  # Mahavir Jayanti
   - 2027-05-01
-  - 2027-08-15
+  - 2027-05-17  # Id-ul-Zuha
+  - 2027-05-20  # Buddha Purnima
+  - 2027-06-16  # Muharram
+  - 2027-08-15  # also Milad-un-Nabi
+  - 2027-08-25  # Janmashtami
   - 2027-10-02
+  - 2027-10-09  # Dussehra
+  - 2027-10-29  # Diwali
+  - 2027-11-14  # Guru Nanak's Birthday
   - 2027-12-25
   - 2028-01-26
   - 2028-05-01
