@@ -77,6 +77,7 @@ function InterviewFlow({
   const [step, setStep] = useState<Step>("choose");
   const [joined, setJoined] = useState(0); // a new number starts a new call
   const [callEnd, setCallEnd] = useState<CallEnd>();
+  const [progress, setProgress] = useState<Schemas["Progress"]>(); // newer than the session's
   const ended = finishedKey(application.public_ref);
   const [finished, setFinished] = useState(() => sessionStorage.getItem(ended) === "1");
   const finish = () => {
@@ -102,6 +103,7 @@ function InterviewFlow({
     );
     setSession(view);
     setCallEnd(undefined);
+    setProgress(undefined);
     setStep("choose");
     if (next === "VIDEO") setJoined((count) => count + 1);
     await reload();
@@ -126,6 +128,11 @@ function InterviewFlow({
   const onReply = async (reply: Schemas["TurnResponse"]) => {
     if (reply.done) finish();
     if (reply.done || reply.handoff || reply.reply_key === "stopped") await refresh();
+  };
+  // Not the whole session: its new status would end the call before the assistant's last words.
+  const showProgress = async () => {
+    const now = await unwrap(api.GET("/api/v1/me/interviews/current")).catch(() => null);
+    if (now) setProgress(now.progress);
   };
   const onCallEnd = async (end: CallEnd) => {
     setCallEnd(end);
@@ -171,7 +178,7 @@ function InterviewFlow({
   if (inCall || (active && session.mode === "VIDEO" && session.livekit?.simulated)) {
     return (
       <Screen key="video" title={t("title")} lead={t("videoLead")}>
-        <Progress value={session.progress} />
+        <Progress value={progress ?? session.progress} />
         {session.livekit?.simulated ? (
           <SimulatedCall recording={session.recording} withAgent question={session.reply_text} />
         ) : (
@@ -181,6 +188,7 @@ function InterviewFlow({
               join={session.livekit}
               recording={session.recording}
               withAgent
+              onReply={() => void showProgress()}
               onEnd={(end) => void onCallEnd(end)}
             />
           )

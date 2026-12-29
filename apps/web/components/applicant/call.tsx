@@ -85,26 +85,32 @@ export function LiveCall({
   join,
   recording,
   withAgent,
+  onReply,
   onEnd,
 }: {
   join: Join;
   recording: boolean;
   withAgent: boolean;
+  /** The assistant starts to speak, so the last answer has been saved. */
+  onReply?: () => void;
   onEnd: (end: CallEnd) => void;
 }) {
   const t = useTranslations("call");
   const call = useCall(join, withAgent);
-  const { phase } = call;
-  const latest = useRef(onEnd);
+  const { phase, speaking } = call;
+  const latest = useRef({ onReply, onEnd });
   useEffect(() => {
-    latest.current = onEnd;
+    latest.current = { onReply, onEnd };
   });
   useEffect(() => {
-    if (isOver(phase)) latest.current(phase);
+    if (isOver(phase)) latest.current.onEnd(phase);
   }, [phase]);
+  useEffect(() => {
+    if (speaking) latest.current.onReply?.();
+  }, [speaking]);
 
   const status =
-    phase !== "live" ? phase : withAgent ? (call.speaking ? "speaking" : "listening") : "officer";
+    phase !== "live" ? phase : withAgent ? (speaking ? "speaking" : "listening") : "officer";
   return (
     <div className="flex flex-col gap-3">
       <Stage

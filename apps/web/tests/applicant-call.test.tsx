@@ -7,6 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { LiveCall } from "@/components/applicant/call";
 import { Chat, type Interview } from "@/components/applicant/chat";
 import { type Application, ApplicationContext } from "@/components/applicant/context";
+import { InterviewScreen } from "@/components/applicant/interview";
 import { LinkExchange } from "@/components/applicant/link-exchange";
 import { AGENT_WAIT_MS } from "@/components/applicant/use-call";
 import { applicantApi } from "@/lib/api/client";
@@ -143,6 +144,51 @@ describe("the interview call", () => {
     expect(room.localParticipant.setMicrophoneEnabled).toHaveBeenLastCalledWith(false);
     await userEvent.click(await screen.findByRole("button", { name: "Unmute microphone" }));
     expect(room.localParticipant.setMicrophoneEnabled).toHaveBeenLastCalledWith(true);
+  });
+
+  it("VOI-05: the progress moves on at each reply, and the last words are still heard", async () => {
+    let now = {
+      ...{ id: "i1", mode: "VIDEO", status: "ACTIVE", language: "en-IN", current_field: null },
+      ...{ reply_key: "ask.applicant_name", reply_text: "", turns: [], livekit: join },
+      ...{ progress: { completed: 0, total: 13 }, recording: false },
+    };
+    vi.stubGlobal("fetch", async (request: Request) =>
+      Response.json(request.url.endsWith("/me/consents") ? { items: [] } : now),
+    );
+    vi.stubGlobal("navigator", {
+      ...{ language: "en", onLine: true, userAgent: navigator.userAgent },
+      mediaDevices: { getUserMedia: async () => ({ getTracks: () => [] }) },
+    });
+    const current = {
+      api: applicantApi,
+      application: { public_ref: "CV-1", language: "en-IN", next_step: "INTERVIEW" } as Application,
+      reload: async () => undefined,
+      advance: async () => undefined,
+      chooseLanguage: async () => undefined,
+    };
+    render(text(<ApplicationContext value={current}><InterviewScreen /></ApplicationContext>));
+    const press = async (name: string) => {
+      const button = await screen.findByRole("button", { name });
+      await act(async () => button.click());
+    };
+    await press("Turn on camera and microphone");
+    await press("Join the call");
+    await vi.waitFor(() => expect(rooms[0]?.connect).toHaveBeenCalled());
+    const speak = async () => {
+      rooms[0]!.emit("ParticipantAttributesChanged", { cv_status: "listening" });
+      rooms[0]!.emit("ParticipantAttributesChanged", { cv_status: "speaking" });
+    };
+    await speak();
+    expect(await screen.findByText("0 of 13 answers")).toBeVisible();
+    now = { ...now, progress: { completed: 1, total: 13 } };
+    await speak();
+    expect(await screen.findByText("1 of 13 answers")).toBeVisible();
+    // The interview is over before the assistant has said its last sentence.
+    now = { ...now, status: "ENDED", progress: { completed: 13, total: 13 } };
+    await speak();
+    expect(await screen.findByText("13 of 13 answers")).toBeVisible();
+    expect(rooms[0]!.disconnect).not.toHaveBeenCalled();
+    vi.unstubAllGlobals();
   });
 
   it("KYC-01: an officer's call waits for no agent", async () => {
