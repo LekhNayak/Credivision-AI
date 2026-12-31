@@ -705,3 +705,17 @@ test.describe("UX-02: loading, error and offline states", () => {
     }
   });
 });
+
+test("OFR-09: the page stops asking for the loan once it is there", async ({ page, api }) => {
+  api.at("OFFER", "OFFERED");
+  await page.goto("/apply/offer");
+  await button(page, t.offer.understand).click();
+  await button(page, t.offer.accept).click();
+  await expect(page.getByText(t.offer.preparing)).toBeVisible();
+  api.loan().at("LOAN", "DISBURSED_SIMULATED");
+  await expect(page.getByRole("heading", { name: t.offer.disbursedTitle })).toBeVisible();
+  await page.waitForTimeout(500); // the last read may still be on its way
+  const asked = api.sent("GET /me/offer").length;
+  await page.waitForTimeout(5_000); // more than two of the old two-second rounds
+  expect(api.sent("GET /me/offer")).toHaveLength(asked);
+});

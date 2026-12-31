@@ -3,6 +3,7 @@
 import { FileDown } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
+import { useEffect } from "react";
 import { buttonClass, Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { LoadingState } from "@/components/ui/states";
@@ -19,12 +20,17 @@ type Offer = Schemas["OfferView"];
 const LOAN_POLL_MS = 2000;
 
 export function OfferScreen() {
-  const { api, application } = useApplication();
+  const { api, application, reload } = useApplication();
   const pending = application.state === "ACCEPTED";
   const offer = useResource(
     () => unwrap(api.GET("/api/v1/me/offer")),
     pending ? LOAN_POLL_MS : undefined,
   );
+  // The loan has moved the application on. Loading that also ends the polling.
+  const arrived = pending && Boolean(offer.data?.loan);
+  useEffect(() => {
+    if (arrived) void reload();
+  }, [arrived, reload]);
   return (
     <Loaded resource={offer}>
       {(view) => <OfferDetails offer={view} onChange={offer.setData} />}
