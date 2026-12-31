@@ -90,3 +90,52 @@ def test_INT_14_a_timeout_is_an_llm_error():
 
     with pytest.raises(LLMError, match="ReadTimeout"):
         _call(handler)
+
+
+@pytest.mark.parametrize(
+    ("retry_after", "patience", "waited"),
+    [
+        ("7", 15, [7.0]),  # a busy minute: wait as long as Groq asks, once
+        ("7", 0, []),  # an interview turn never waits (INT-14)
+        ("3600", 15, []),  # the daily limit: no point in waiting
+        ("soon", 15, []),  # not a number
+        (None, 15, []),
+    ],
+)
+def test_DOC_07_a_busy_groq_is_asked_once_more_after_the_wait_it_names(
+    monkeypatch, retry_after, patience, waited
+):
+    slept: list[float] = []
+    monkeypatch.setattr("app.providers.groq.time.sleep", slept.append)
+    replies = [
+        httpx.Response(429, headers={"retry-after": retry_after} if retry_after else {}),
+        _reply(json.dumps(GOOD)),
+    ]
+    args = ("test-key", TEXT_MODEL, [], ExtractionResult)
+    transport = httpx.MockTransport(lambda _: replies.pop(0))
+    if waited:
+        assert complete_json(*args, transport=transport, patience=patience).candidates
+    else:
+        with pytest.raises(LLMError):
+            complete_json(*args, transport=transport, patience=patience)
+    assert slept == waited
+
+
+def test_DOC_07_a_groq_that_stays_busy_is_asked_only_twice(monkeypatch):
+    monkeypatch.setattr("app.providers.groq.time.sleep", lambda _: None)
+    calls: list[httpx.Request] = []
+
+    def busy(request: httpx.Request) -> httpx.Response:
+        calls.append(request)
+        return httpx.Response(429, headers={"retry-after": "1"})
+
+    with pytest.raises(LLMError, match="429"):
+        complete_json(
+            "test-key",
+            TEXT_MODEL,
+            [],
+            ExtractionResult,
+            transport=httpx.MockTransport(busy),
+            patience=15,
+        )
+    assert len(calls) == 2

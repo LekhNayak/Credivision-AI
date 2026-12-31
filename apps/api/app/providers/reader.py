@@ -18,6 +18,10 @@ from app.providers.vision import scans
 MAX_IMAGES = 3  # Groq's limit for one request
 MAX_SIDE = 1600
 MAX_TEXT = 8000
+# A document costs about 3,000 of the 8,000 tokens a minute, so files sent together meet Groq's
+# limit, and an unread one goes to an officer. Refusals come back at once, so this wait and one
+# more call (6 s at most) stay inside the web proxy's 30 s.
+PATIENCE = 22
 
 RULES = (
     "You copy printed values out of one fictional test document. "
@@ -71,6 +75,7 @@ class GroqDocumentReader:
             ],
             form,
             transport=self.transport,
+            patience=PATIENCE,
         ).model_dump(exclude_none=True)
         if "fee_rupees" in found:
             found["fee_paise"] = found.pop("fee_rupees") * 100

@@ -1,5 +1,6 @@
 """Groq chat completions with strict JSON output. Shared by extraction and document reading."""
 
+import time
 from typing import Any
 
 import httpx
@@ -44,8 +45,13 @@ def complete_json[T: BaseModel](
     output: type[T],
     *,
     transport: httpx.BaseTransport | None = None,
+    patience: float = 0,
 ) -> T:
-    """One attempt. Raises LLMError without any prompt or reply text in it (SEC-04)."""
+    """Raises LLMError without any prompt or reply text in it (SEC-04).
+
+    One attempt. With `patience`, a busy Groq is asked once more, if it names a wait (in seconds)
+    that is no longer than that.
+    """
     body = {
         "model": model,
         "messages": messages,
@@ -60,9 +66,15 @@ def complete_json[T: BaseModel](
             },
         },
     }
+    headers = {"Authorization": f"Bearer {api_key}"}
     try:
         with httpx.Client(timeout=TIMEOUT, transport=transport) as client:
-            response = client.post(URL, json=body, headers={"Authorization": f"Bearer {api_key}"})
+            response = client.post(URL, json=body, headers=headers)
+            if response.status_code == 429 and patience:
+                wait = float(response.headers.get("retry-after", "inf"))
+                if wait <= patience:
+                    time.sleep(wait)
+                    response = client.post(URL, json=body, headers=headers)
         if response.status_code != 200:
             raise LLMError(f"Groq returned {response.status_code}")
         choice = response.json()["choices"][0]
