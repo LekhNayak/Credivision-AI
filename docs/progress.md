@@ -132,3 +132,26 @@ Through the real screens, API, worker and database, on the built-in fakes unless
 - **Reply delay, target 2.5 s:** missed in every language. See `docs/definition-of-done.md`.
 - **Holidays:** the 2027 Central Government list is in the policy file.
 - **Tests on the final code:** 2,082 API tests passed and 4 skipped (those four passed on the real ledger), 199 web tests, 61 applicant and 21 staff screen tests.
+
+## Interface pass (2026-12-31): layout and motion
+
+Asked for by the owner: no empty space at the sides, a clearer structure, and better motion, in the same design.
+
+- **One rectangle:** header, content and footer share their side edges on every screen, up to 1920 px. The width is one token, `--cv-page-max-width`.
+- **Applicant screens:** from 1024 px the steps, the help and the two page links sit in a rail beside the page. On a phone the steps are a thin bar ("Step 3 of 9") above it. The full list left the status page and is now part of the frame. Co-applicants see their own four steps.
+- **Offer:** the two decision buttons stay beside the costs from 1280 px.
+- **Staff screens:** the title and its buttons stay in view while a long case scrolls.
+- **Home:** three made-up sentences in Hindi, Marathi and English turn into checked answers.
+- **Motion:** durations and easing are tokens. The marker in the rail moves on with the application. Everything stops under `prefers-reduced-motion`.
+- **Speed:** staff pages no longer carry the applicant texts (29 KB in English, 60 KB in Hindi, before compression). Missing answers are saved at the same time instead of one after another.
+- **Fixed:** the words for correcting answers flashed for a moment when leaving the interview.
+- **Tests:** 205 web tests, 62 applicant and 22 staff screen tests passed. New ones measure the side edges at 1280 and 1920 px and check the journey marker.
+- **`UNVERIFIED`:** a real video call on the new layout, Safari and Firefox, and a native speaker's check of the three new Hindi and Marathi texts.
+
+## Completion pass (2026-12-31)
+
+- **Journeys on the new screens:** the nine that don't need Fabric passed on a separate database with the built-in fakes. Journey 4 hit its three-minute limit in the first run, on a machine at 100% CPU, and passed on its own in 1.7 minutes. Journey 9 was not repeated.
+- **Fixed, tests first:** after accepting an offer, the page asked for the loan every two seconds for as long as it stayed open. It now stops when the loan is there.
+- **Fixed, tests first:** two documents sent in the same minute met Groq's token limit, and the unread one sent a good case to an officer. Reading a document now waits once, for as long as Groq asks, up to 22 s. Interview turns still never wait (INT-14). Seen working live.
+- **Live document reading:** the PAN card and the admission letter were right each time Groq answered. A card with a hidden instruction was answered five times: three times it was copied as plain text, twice the model's output was unusable. It was never followed. An unusable answer sends the case to an officer.
+- **Tests on the final code:** 2,088 API tests passed and 4 skipped (they need Fabric), and 205 web tests. The full screen suites (62 applicant, 22 staff) passed before the loan fix. After it, 13 applicant tests passed: the offer pages, the keyboard journey and the English journeys among them.

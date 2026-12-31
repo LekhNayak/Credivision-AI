@@ -1,11 +1,11 @@
 # Definition of done (SDD section 18)
 
-Checked on 2026-12-26, on Windows 11, at the end of Phase 8, and updated on 2026-12-29. `PASSED` means it was run and the result was seen. `UNVERIFIED` means nobody has run it yet.
+Checked on 2026-12-26, on Windows 11, at the end of Phase 8, and updated on 2026-12-29 and 2026-12-31. `PASSED` means it was run and the result was seen. `UNVERIFIED` means nobody has run it yet.
 
 | # | Item | Status | Evidence |
 |---|---|---|---|
 | 1 | All MUST requirements have passing tests or a recorded manual check | **PASSED, with parts UNVERIFIED** | 118 of 122 requirement IDs are named in a test. The other four are checks: THM-03 no longer applies, THM-04 is enforced by the token tests, THM-05 is recorded in `handoffs.md`, SEC-10 is in `security-review.md`. VOI-02 to VOI-08 passed with stand-ins for real speech, and FAC-04 has no calibration yet |
-| 2 | All ten end-to-end journeys pass | **PASSED** | Nine from a clean clone, on the built-in fakes. Journey 9 on the real Fabric network. All ten passed again on 2026-12-29 |
+| 2 | All ten end-to-end journeys pass | **PASSED** | Nine from a clean clone, on the built-in fakes. Journey 9 on the real Fabric network. All ten passed again on 2026-12-29, and the nine without Fabric on 2026-12-31 after the new layout |
 | 3 | A clean clone starts using the README | **PASSED** | Fresh clone and empty database: install 24 s, `pnpm setup:all` 62 s including the install, then `pnpm dev`. Windows only |
 | 4 | The suite runs without external keys | **PASSED** | In that clone, with no keys: 1,816 API, 200 web, 59 voice agent, 16 ledger service and the Go chaincode tests. Real keys in `.env` are ignored by the tests |
 | 5 | One real voice interview in each language | **PARTLY** | Real LiveKit, Gnani and Groq in all three. English and Hindi were spoken by a person. In Hindi the name was saved wrongly, and the course and college had to be typed; the causes are fixed, but no person has repeated the interview. Marathi was spoken by a computer voice: all 13 answers were right the first time, and interrupting the assistant and rejecting an amount both worked. A clear computer voice is easier than a person in a noisy room |
@@ -33,7 +33,7 @@ Checked on 2026-12-26, on Windows 11, at the end of Phase 8, and updated on 2026
 1. **A person speaking Marathi,** and a repeat of the Hindi interview after its fixes.
 2. **Hindi and Marathi wording**, above all the consent text, read by native speakers.
 3. **Face and liveness thresholds.** They need the owner's camera and consent (`eval/vision/README.md`).
-4. **Hidden instructions in a document:** the live check stopped at Groq's daily limit. The rules against it are tested.
+4. **A real video call on the new layout.** The call screens were rearranged on 2026-12-31. They ran with simulated calls and with a stand-in for LiveKit, not in a real room.
 5. **A new Marathi accuracy run, and the reply delay.** SC-18 should fix three of the four Marathi misses. Only a new run on Groq can show it.
 6. **Holidays for 2028,** once the government publishes them. The 2027 list is in the policy file.
 7. **Never run:** macOS, Linux, the CI workflow, S3 storage, real Safari and phones, and screen readers.

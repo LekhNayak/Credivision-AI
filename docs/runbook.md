@@ -31,7 +31,7 @@ No keys are needed. The interview then uses fixed rules instead of an AI model, 
 | Existing monthly payments | 5 thousand | 10 thousand | 9 thousand | 0 |
 | Result | ₹5,00,000 | ₹6,66,000 with the reason | Declined with the reason | Credit review first |
 
-Make the admission letter with the same course cost (`--fee`). If you are outside India, set `DEMO_LOCATION_OVERRIDE=true` in `.env` and restart. A badge then shows that the location is not checked.
+Make the admission letter with the same course cost (`--fee`): 800000, 1200000, 400000 or 600000. The two must match exactly, or the case goes to an officer. If you are outside India, set `DEMO_LOCATION_OVERRIDE=true` in `.env` and restart. A badge then shows that the location is not checked.
 
 ## Turn on the real services
 
@@ -39,7 +39,7 @@ Change `.env`, then restart `pnpm dev`.
 
 | Service | Settings | Notes |
 |---|---|---|
-| AI extraction and document reading | `LLM_PROVIDER=groq`, `GROQ_API_KEY`, `GROQ_MODEL` | Sends the typed or spoken answers to Groq. The owner's free plan allows 100 requests a day for each model, and one interview uses about 15 |
+| AI extraction and document reading | `LLM_PROVIDER=groq`, `GROQ_API_KEY`, `GROQ_MODEL` | Sends the typed or spoken answers to Groq. The owner's free plan allows 100 requests a day for each model, and one interview uses about 15. It also allows 8,000 tokens a minute, and a document costs up to 3,000, so an upload may wait up to 22 s |
 | Video and recording | `LIVEKIT_URL=ws://localhost:7880`, and any `LIVEKIT_API_KEY` and `LIVEKIT_API_SECRET` (32 characters or more) | Then `make video-up`. The recorder needs about 1.5 GB of free memory and up to a minute to start |
 | Voice interview | The LiveKit settings and `GNANI_API_KEY` | Then `pnpm dev:voice` in another terminal |
 | Fabric ledger | `LEDGER_BACKEND=fabric` | First `make fabric-up` and `make fabric-deploy` (about 5 to 10 minutes the first time), then `pnpm dev:ledger` in another terminal |
@@ -75,5 +75,6 @@ After `make fabric-down` and `make fabric-up`, restart the ledger service: the c
 | The officer sees "The recording hasn't started yet" for over a minute | Too little free memory for the recorder. Close other programs, or use simulated calls |
 | "Too many attempts" on sign-in | 20 tries a minute, and 10 in five minutes for one email. Wait |
 | The ledger status stays "Pending" | The ledger service is off, or events are waiting: each takes about two seconds on Fabric |
+| With Groq on, a case that should pass goes to credit review for its PAN card or documents | Groq could not read a file, because it was too busy or gave an unusable answer. This is by design: an unread document is never guessed. The officer can approve it |
 | A case stays in "We are checking the details" | Look for `checks failed` in the worker's log. Other cases continue |
 | Port errors on Windows | Windows reserves blocks of ports: `netsh interface ipv4 show excludedportrange protocol=tcp` |
