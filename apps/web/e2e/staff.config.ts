@@ -7,7 +7,11 @@ export default defineConfig({
   workers: 1,
   reporter: [["list"]],
   outputDir: "../test-results/staff",
-  use: { ...devices["Desktop Chrome"], baseURL: "http://localhost:3120" },
+  use: {
+    ...devices["Desktop Chrome"],
+    baseURL: "http://localhost:3120",
+    contextOptions: { reducedMotion: "reduce" }, // axe must see settled colours, not a fade
+  },
   webServer: {
     command: "pnpm exec next build && pnpm exec next start --port 3120",
     cwd: "..",

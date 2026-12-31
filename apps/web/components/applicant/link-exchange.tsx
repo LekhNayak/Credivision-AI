@@ -52,21 +52,23 @@ export function LinkExchange({ token }: { token: string }) {
       skipLabel={t("common.skip")}
       tools={<LanguageSelect onChoose={async (language) => showLocale(localeOf(language))} />}
     >
-      {known ? (
-        <Screen title={t(`link.${known}.title`)} lead={t(`link.${known}.body`)}>
-          {known === "RATE_LIMITED" && (
-            <div>
-              <Button onClick={retry}>{t("common.retry")}</Button>
-            </div>
-          )}
-        </Screen>
-      ) : problem ? (
-        <Screen title={t("link.other")}>
-          <ProblemAlert error={problem} onRetry={retry} />
-        </Screen>
-      ) : (
-        <LoadingState label={t("link.opening")} />
-      )}
+      <div className="mx-auto w-full max-w-content">
+        {known ? (
+          <Screen title={t(`link.${known}.title`)} lead={t(`link.${known}.body`)}>
+            {known === "RATE_LIMITED" && (
+              <div>
+                <Button onClick={retry}>{t("common.retry")}</Button>
+              </div>
+            )}
+          </Screen>
+        ) : problem ? (
+          <Screen title={t("link.other")}>
+            <ProblemAlert error={problem} onRetry={retry} />
+          </Screen>
+        ) : (
+          <LoadingState label={t("link.opening")} />
+        )}
+      </div>
     </ApplicantShell>
   );
 }

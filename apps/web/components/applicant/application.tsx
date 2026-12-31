@@ -11,9 +11,10 @@ import { LOCALE_COOKIE, type Language, localeOf } from "@/i18n/locales";
 import { applicantApi, coapplicantApi, type Schemas, unwrap } from "@/lib/api/client";
 import { useResource } from "@/lib/use-resource";
 import { type Application, ApplicationContext, type Current, useApplication } from "./context";
+import { Journey } from "./journey";
 import { LanguageSelect, useShowLocale } from "./language";
 import { ProblemAlert } from "./parts";
-import { isAllowed, PATHS, waitMs } from "./steps";
+import { isAllowed, PATHS, STAGES, stageOf, waitMs } from "./steps";
 
 type Role = Schemas["PersonRole"];
 
@@ -29,8 +30,8 @@ const useOnline = () => useSyncExternalStore(onConnection, () => navigator.onLin
 
 /**
  * The frame around every applicant or co-applicant page. It loads the application once, keeps the
- * person on the page of the current step, and shows what each page would otherwise repeat:
- * loading, errors, the offline notice, demo badges and the language switch.
+ * person on the page of the current step, and shows what each page would otherwise repeat: the
+ * journey, loading, errors, the offline notice, demo badges and the language switch.
  */
 export function ApplicationFrame({ role, children }: { role: Role; children: ReactNode }) {
   const t = useTranslations("common");
@@ -87,9 +88,13 @@ export function ApplicationFrame({ role, children }: { role: Role; children: Rea
     [api, application, reload, advance, chooseLanguage],
   );
 
-  const shell = (tools: ReactNode, content: ReactNode) => (
-    <ApplicantShell skipLabel={t("skip")} tools={tools}>
-      <div className="flex flex-col gap-4">
+  const shell = (
+    tools: ReactNode,
+    content: ReactNode,
+    rail?: { steps: ReactNode; help: ReactNode },
+  ) => (
+    <ApplicantShell skipLabel={t("skip")} tools={tools} rail={signedOut ? undefined : (rail ?? {})}>
+      <div className="flex w-full flex-col gap-4">
         {!online && (
           <Alert tone="warning" title={t("offlineTitle")}>
             {t("offlineBody")}
@@ -124,8 +129,11 @@ export function ApplicationFrame({ role, children }: { role: Role; children: Rea
           )}
           {online && <ProblemAlert error={error} onRetry={() => void reload()} />}
           {away ? <LoadingState label={t("loading")} /> : children}
-          <Help role={role} />
         </>,
+        {
+          steps: step !== "CLOSED" && (role === "APPLICANT" ? <ApplicantJourney /> : <CoapplicantJourney />),
+          help: <Help role={role} />,
+        },
       )}
     </ApplicationContext>
   );
@@ -136,19 +144,52 @@ function Tools() {
   return <LanguageSelect onChoose={chooseLanguage} />;
 }
 
+function ApplicantJourney() {
+  const t = useTranslations("stage");
+  const { application } = useApplication();
+  const current = stageOf(application.next_step);
+  // The status page is where a phone shows the whole list.
+  const full = usePathname() === PATHS.WAIT_CHECKS;
+  return (
+    <Journey
+      full={full}
+      steps={STAGES.map((stage, index) => ({ label: t(stage), done: index < current }))}
+    />
+  );
+}
+
+function CoapplicantJourney() {
+  const t = useTranslations();
+  const { next_step: step, coapplicant_tasks: tasks } = useApplication().application;
+  const finished = step !== "CONSENT" && step !== "COAPPLICANT_TASKS";
+  return (
+    <Journey
+      full={false}
+      steps={[
+        { label: t("stage.consent"), done: step !== "CONSENT" },
+        { label: t("contact.title"), done: finished || Boolean(tasks?.contact) },
+        { label: t("documents.PAN_CARD.title"), done: finished || Boolean(tasks?.pan_document) },
+        { label: t("co.incomeTitle"), done: finished || Boolean(tasks?.income_link) },
+      ]}
+    />
+  );
+}
+
 function Help({ role }: { role: Role }) {
   const t = useTranslations("common");
+  const path = usePathname();
   const { application } = useApplication();
   const { name, email, phone } = application.grievance;
   return (
-    <footer className="mt-4 flex flex-col gap-3 border-t border-border pt-4 text-xs text-text-subtle">
+    <footer className="flex flex-col gap-3 border-t border-border pt-4 text-xs text-text-subtle lg:px-2">
       {role === "APPLICANT" && (
-        <nav aria-label={t("pages")} className="flex flex-wrap gap-x-5 gap-y-1">
+        <nav aria-label={t("pages")} className="flex flex-wrap gap-x-5 gap-y-1 lg:flex-col">
           {(["/apply/status", "/apply/consent"] as const).map((href) => (
             <Link
               key={href}
               href={href}
-              className="py-1 text-sm font-medium text-text underline underline-offset-4"
+              aria-current={path === href ? "page" : undefined}
+              className="self-start py-1 text-sm font-medium text-text decoration-border-control underline-offset-4 transition-colors hover:decoration-current [&:not([aria-current])]:underline"
             >
               {t(href === "/apply/status" ? "myApplication" : "myConsents")}
             </Link>

@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Alert } from "@/components/ui/status";
 import { type Schemas, unwrap } from "@/lib/api/client";
+import { cx } from "@/lib/cx";
 import { once, useApplication } from "./context";
 import { type CameraProblem, cameraProblem, readPosition, stopStream } from "./media";
 import { FocusHeading, ProblemAlert, useAction } from "./parts";
@@ -124,28 +125,34 @@ export function DevicesStep({
   };
 
   return (
-    <Card className="flex flex-col gap-3">
-      <Video aria-hidden className="size-5 text-text-subtle" />
-      <FocusHeading>{t("title")}</FocusHeading>
-      <p className="text-sm text-text-muted">{t(stream ? "ready" : "why")}</p>
-      {stream && <Preview stream={stream} label={t("preview")} />}
-      {failed && (
-        <Alert tone="danger" title={t(`${failed}.title`)}>
-          {t(`${failed}.body`)}
-        </Alert>
+    <Card className={cx("grid items-center gap-4 lg:gap-6", stream && "lg:grid-cols-2")}>
+      {stream && (
+        <div className="animate-arrive">
+          <Preview stream={stream} label={t("preview")} />
+        </div>
       )}
-      <ProblemAlert error={problem} />
-      <div className="flex flex-wrap gap-2">
-        {stream ? (
-          <Button loading={busy} onClick={join}>
-            {t("join")}
-          </Button>
-        ) : (
-          <Button loading={busy} onClick={() => void open()}>
-            {t(failed ? "again" : "turnOn")}
-          </Button>
+      <div className="flex flex-col gap-3">
+        <Video aria-hidden className="size-5 text-text-subtle" />
+        <FocusHeading>{t("title")}</FocusHeading>
+        <p className="text-sm text-text-muted">{t(stream ? "ready" : "why")}</p>
+        {failed && (
+          <Alert tone="danger" title={t(`${failed}.title`)}>
+            {t(`${failed}.body`)}
+          </Alert>
         )}
-        {children}
+        <ProblemAlert error={problem} />
+        <div className="flex flex-wrap gap-2">
+          {stream ? (
+            <Button loading={busy} onClick={join}>
+              {t("join")}
+            </Button>
+          ) : (
+            <Button loading={busy} onClick={() => void open()}>
+              {t(failed ? "again" : "turnOn")}
+            </Button>
+          )}
+          {children}
+        </div>
       </div>
     </Card>
   );

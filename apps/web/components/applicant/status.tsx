@@ -1,18 +1,18 @@
 "use client";
 
-import { Check, Circle, Copy, LoaderCircle } from "lucide-react";
+import { Check, Copy, LoaderCircle } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 import { useState } from "react";
 import { Button, buttonClass } from "@/components/ui/button";
 import { Card, CardHeader } from "@/components/ui/card";
 import { Alert, SimulatedBadge } from "@/components/ui/status";
-import { cx } from "@/lib/cx";
 import { type Schemas, unwrap } from "@/lib/api/client";
+import { cx } from "@/lib/cx";
 import { dateTime } from "@/lib/format";
 import { once, useApplication } from "./context";
 import { ConfirmButton, Facts, ProblemAlert, Screen, useAction } from "./parts";
-import { PATHS, STAGES, stageOf } from "./steps";
+import { PATHS } from "./steps";
 
 const NO_WITHDRAWAL: Schemas["State"][] = [
   "ACCEPTED",
@@ -34,7 +34,7 @@ export function StatusScreen() {
   const invite = step === "INVITE_COAPPLICANT" || step === "WAIT_COAPPLICANT";
   return (
     <Screen title={t("status.title")}>
-      <Card className="flex flex-col items-start gap-3">
+      <Card className="flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between">
         {/* Changes by itself while the page is open, so it announces itself. */}
         <div role="status" className="flex flex-col items-start gap-2">
           {step === "WAIT_CHECKS" && <SimulatedBadge label={t("status.simulatedChecks")} />}
@@ -47,7 +47,7 @@ export function StatusScreen() {
           <p className="text-sm text-text-muted">{t(`next.${step}.body`)}</p>
         </div>
         {elsewhere && (
-          <Link href={PATHS[step]} className={buttonClass({ size: "lg" })}>
+          <Link href={PATHS[step]} className={cx(buttonClass({ size: "lg" }), "shrink-0")}>
             {t("common.continue")}
           </Link>
         )}
@@ -58,44 +58,8 @@ export function StatusScreen() {
         </Alert>
       )}
       {invite && <InviteCoapplicant />}
-      <Stages current={stageOf(step)} />
       {!NO_WITHDRAWAL.includes(application.state) && <Withdraw />}
     </Screen>
-  );
-}
-
-function Stages({ current }: { current: number }) {
-  const t = useTranslations();
-  return (
-    <Card>
-      <CardHeader title={t("status.steps")} />
-      <ol className="flex flex-col gap-1">
-        {STAGES.map((stage, index) => {
-          const state = index < current ? "done" : index === current ? "now" : "later";
-          return (
-            <li
-              key={stage}
-              aria-current={state === "now" ? "step" : undefined}
-              className={cx(
-                "flex items-center gap-2.5 rounded-md px-2 py-1.5 text-sm",
-                state === "now" ? "bg-surface-sunken font-semibold" : "text-text-muted",
-              )}
-            >
-              {state === "done" ? (
-                <Check aria-hidden className="size-4 shrink-0 text-success" />
-              ) : (
-                <Circle
-                  aria-hidden
-                  className={cx("size-4 shrink-0", state === "now" && "fill-current")}
-                />
-              )}
-              <span>{t(`stage.${stage}`)}</span>
-              <span className="ml-auto text-right text-xs font-medium">{t(`status.${state}`)}</span>
-            </li>
-          );
-        })}
-      </ol>
-    </Card>
   );
 }
 
@@ -152,7 +116,11 @@ function InviteCoapplicant() {
           </p>
           <div>
             <Button onClick={() => void copy()}>
-              <Copy aria-hidden className="size-4" />
+              {copied === "yes" ? (
+                <Check aria-hidden className="size-4 animate-settle" />
+              ) : (
+                <Copy aria-hidden className="size-4" />
+              )}
               {t("copy")}
             </Button>
           </div>

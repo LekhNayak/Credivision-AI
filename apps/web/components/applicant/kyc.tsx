@@ -99,15 +99,19 @@ export function KycScreen() {
   }
   return (
     <Screen key="wait" title={t("title")} lead={t("waitLead")}>
-      <LoadingState label={t("waiting")} />
-      <Card>
-        <CardHeader title={t("prepare")} />
-        <ul className="flex list-disc flex-col gap-2 pl-5 text-sm">
-          {(["pan", "place", "alone", "location", "recorded"] as const).map((tip) => (
-            <li key={tip}>{t(`tips.${tip}`)}</li>
-          ))}
-        </ul>
-      </Card>
+      <div className="grid gap-4 lg:grid-cols-2">
+        <Card>
+          <LoadingState label={t("waiting")} />
+        </Card>
+        <Card>
+          <CardHeader title={t("prepare")} />
+          <ul className="flex list-disc flex-col gap-2 pl-5 text-sm">
+            {(["pan", "place", "alone", "location", "recorded"] as const).map((tip) => (
+              <li key={tip}>{t(`tips.${tip}`)}</li>
+            ))}
+          </ul>
+        </Card>
+      </div>
     </Screen>
   );
 }

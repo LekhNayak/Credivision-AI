@@ -1,12 +1,17 @@
+// Made once: a formatter is slow to create, and a page shows dozens of amounts.
+const [whole, exact] = [0, 2].map(
+  (minimumFractionDigits) =>
+    new Intl.NumberFormat("en-IN", {
+      style: "currency",
+      currency: "INR",
+      minimumFractionDigits,
+      maximumFractionDigits: 2,
+    }),
+) as [Intl.NumberFormat, Intl.NumberFormat];
+
 /** Money is integer paise everywhere. Format it only for display (UX-05). */
 export function rupees(paise: number): string {
-  const whole = paise % 100 === 0;
-  return new Intl.NumberFormat("en-IN", {
-    style: "currency",
-    currency: "INR",
-    minimumFractionDigits: whole ? 0 : 2,
-    maximumFractionDigits: 2,
-  }).format(paise / 100);
+  return (paise % 100 === 0 ? whole : exact).format(paise / 100);
 }
 
 export function percent(bps: number): string {

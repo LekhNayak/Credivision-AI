@@ -1,6 +1,6 @@
 "use client";
 
-import { MessageSquareText, Video } from "lucide-react";
+import { MessageSquareText, PencilLine, Video } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { type ReactNode, useEffect, useRef, useState } from "react";
@@ -14,7 +14,7 @@ import { LiveCall, SimulatedCall } from "./call";
 import { Chat, type Interview, Progress } from "./chat";
 import { granted, useConsents } from "./consent";
 import { once, useApplication } from "./context";
-import { ConfirmButton, Loaded, ProblemAlert, Screen, useAction } from "./parts";
+import { Actions, ConfirmButton, Loaded, ProblemAlert, Screen, useAction } from "./parts";
 import { DevicesStep, LocationStep } from "./permissions";
 import type { CallEnd } from "./use-call";
 
@@ -142,12 +142,10 @@ function InterviewFlow({
 
   if (finished && application.next_step === "CONFIRM") return <Finished />;
 
-  const other = (
-    <OtherWays
-      busy={busy}
-      onType={() => void typeAnswers()}
-      person={active ? <AskForPerson session={session} onDone={refresh} /> : null}
-    />
+  const otherWays = (first?: ReactNode) => (
+    <OtherWays busy={busy} onType={() => void typeAnswers()} first={first}>
+      {active && <AskForPerson session={session} onDone={refresh} />}
+    </OtherWays>
   );
   if (active && session.mode === "CHAT") {
     return (
@@ -159,19 +157,20 @@ function InterviewFlow({
           onStale={refresh}
         />
         <ProblemAlert error={problem} />
-        {granted(consents, "VIDEO_RECORDING") && step !== "devices" && (
-          <Button
-            variant="outline"
-            onClick={() => {
-              setMode("VIDEO");
-              setStep("devices");
-            }}
-          >
-            {t("toVideo")}
-          </Button>
-        )}
         {step === "devices" && <DevicesStep onJoin={() => start("VIDEO")} />}
-        {other}
+        {otherWays(
+          granted(consents, "VIDEO_RECORDING") && step !== "devices" && (
+            <Button
+              variant="outline"
+              onClick={() => {
+                setMode("VIDEO");
+                setStep("devices");
+              }}
+            >
+              {t("toVideo")}
+            </Button>
+          ),
+        )}
       </Screen>
     );
   }
@@ -194,14 +193,15 @@ function InterviewFlow({
           )
         )}
         <ProblemAlert error={problem} />
-        <Button
-          variant={session.livekit?.simulated ? "primary" : "outline"}
-          loading={busy}
-          onClick={() => void toChat()}
-        >
-          {t("toChat")}
-        </Button>
-        {other}
+        {otherWays(
+          <Button
+            variant={session.livekit?.simulated ? "primary" : "outline"}
+            loading={busy}
+            onClick={() => void toChat()}
+          >
+            {t("toChat")}
+          </Button>,
+        )}
       </Screen>
     );
   }
@@ -226,14 +226,17 @@ function InterviewFlow({
       <Screen key="devices" title={t("title")}>
         {session && <Progress value={session.progress} />}
         {down && (
-          <Alert tone="warning" title={t(`callEnd.${down}`)}>
+          <Alert
+            tone="warning"
+            title={t(`callEnd.${down}`)}
+            action={
+              <Button loading={busy} onClick={() => void toChat()}>
+                {t("toChat")}
+              </Button>
+            }
+          >
             {t("saved")}
           </Alert>
-        )}
-        {down && (
-          <Button loading={busy} onClick={() => void toChat()}>
-            {t("toChat")}
-          </Button>
         )}
         <DevicesStep key={callEnd} onJoin={() => start("VIDEO")}>
           {!down && (
@@ -243,7 +246,7 @@ function InterviewFlow({
           )}
         </DevicesStep>
         <ProblemAlert error={problem} />
-        {other}
+        {otherWays()}
       </Screen>
     );
   }
@@ -266,9 +269,11 @@ function Finished() {
   return (
     <Screen title={t("finishedTitle")} lead={t("finishedBody")}>
       <ProblemAlert error={problem} />
-      <Button size="lg" loading={busy} onClick={() => void run(() => advance())}>
-        {t("check")}
-      </Button>
+      <Actions>
+        <Button size="lg" loading={busy} onClick={() => void run(() => advance())}>
+          {t("check")}
+        </Button>
+      </Actions>
     </Screen>
   );
 }
@@ -293,7 +298,8 @@ function Choose({
   const { application } = useApplication();
   const ai = granted(consents, "AI_INTERVIEW");
   const video = ai && granted(consents, "VIDEO_RECORDING");
-  const correcting = application.next_step === "CONFIRM";
+  // Decided once, so leaving for the next step doesn't flash the words for correcting.
+  const [correcting] = useState(application.next_step === "CONFIRM");
   const handedOff = session?.status === "HANDED_OFF";
   return (
     <Screen
@@ -311,43 +317,50 @@ function Choose({
         </Alert>
       )}
       {session && !correcting && <Progress value={session.progress} />}
-      {ai && (
-        <Way
-          icon={<MessageSquareText aria-hidden className="size-5" />}
-          title={t("chatTitle")}
-          body={t("chatBody")}
-        >
-          <Button loading={busy} onClick={() => onChoose("CHAT")}>
-            {t("useChat")}
-          </Button>
-        </Way>
-      )}
-      {ai && (
-        <Way
-          icon={<Video aria-hidden className="size-5" />}
-          title={t("videoTitle")}
-          body={t(video ? "videoBody" : "noVideo")}
-        >
-          {video && (
-            <Button variant="outline" disabled={busy} onClick={() => onChoose("VIDEO")}>
-              {t("useVideo")}
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,16rem),1fr))] gap-4">
+        {ai && (
+          <Way
+            icon={<MessageSquareText aria-hidden className="size-5" />}
+            title={t("chatTitle")}
+            body={t("chatBody")}
+          >
+            <Button loading={busy} onClick={() => onChoose("CHAT")}>
+              {t("useChat")}
             </Button>
-          )}
-        </Way>
-      )}
+          </Way>
+        )}
+        {ai && (
+          <Way
+            icon={<Video aria-hidden className="size-5" />}
+            title={t("videoTitle")}
+            body={t(video ? "videoBody" : "noVideo")}
+          >
+            {video && (
+              <Button variant="outline" disabled={busy} onClick={() => onChoose("VIDEO")}>
+                {t("useVideo")}
+              </Button>
+            )}
+          </Way>
+        )}
+        {!correcting && (
+          <Way
+            icon={<PencilLine aria-hidden className="size-5" />}
+            title={t("typeTitle")}
+            body={t("typeBody")}
+          >
+            <Button variant={ai ? "outline" : "primary"} disabled={busy} onClick={onType}>
+              {t("type")}
+            </Button>
+          </Way>
+        )}
+      </div>
       <ProblemAlert error={problem} />
-      {correcting ? (
-        <Link href="/apply/confirm" className={buttonClass({ variant: "outline" })}>
-          {t("back")}
-        </Link>
-      ) : (
-        <Card className="flex flex-col items-start gap-3">
-          <h2 className="text-sm font-semibold">{t("typeTitle")}</h2>
-          <p className="text-sm text-text-muted">{t("typeBody")}</p>
-          <Button variant={ai ? "outline" : "primary"} disabled={busy} onClick={onType}>
-            {t("type")}
-          </Button>
-        </Card>
+      {correcting && (
+        <div>
+          <Link href="/apply/confirm" className={buttonClass({ variant: "outline" })}>
+            {t("back")}
+          </Link>
+        </div>
       )}
     </Screen>
   );
@@ -365,11 +378,11 @@ function Way({
   children: ReactNode;
 }) {
   return (
-    <Card className="flex flex-col items-start gap-3">
+    <Card className="flex flex-col items-start gap-3 transition-shadow hover:shadow-sm">
       <span className="text-text-subtle">{icon}</span>
-      <h2 className="text-sm font-semibold">{title}</h2>
+      <h2 className="text-base font-semibold">{title}</h2>
       <p className="text-sm text-text-muted">{body}</p>
-      {children}
+      <div className="mt-auto pt-1">{children}</div>
     </Card>
   );
 }
@@ -377,19 +390,22 @@ function Way({
 function OtherWays({
   busy,
   onType,
-  person,
+  first,
+  children,
 }: {
   busy: boolean;
   onType: () => void;
-  person: ReactNode;
+  first?: ReactNode;
+  children: ReactNode;
 }) {
   const t = useTranslations("interview");
   return (
     <section aria-label={t("other")} className="flex flex-wrap gap-2 border-t border-border pt-4">
+      {first}
       <Button variant="ghost" disabled={busy} onClick={onType}>
         {t("type")}
       </Button>
-      {person}
+      {children}
     </section>
   );
 }

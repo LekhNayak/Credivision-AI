@@ -43,6 +43,8 @@
   --cv-size-xl: 1.25rem;
   --cv-size-2xl: 1.5rem;
   --cv-size-3xl: 1.875rem;
+  --cv-size-4xl: 2.25rem;
+  --cv-size-5xl: 3rem;
   --cv-weight-regular: 400;
   --cv-weight-medium: 500;
   --cv-weight-semibold: 600;
@@ -58,8 +60,10 @@
   /* space */
   --cv-space: 4px;
   --cv-content-max-width: 40rem;
-  --cv-page-max-width: 90rem;
+  --cv-card-max-width: 28rem; /* a card on its own, such as sign-in */
+  --cv-page-max-width: 120rem; /* the one rectangle that holds everything */
   --cv-sidebar-width: 248px;
+  --cv-rail-width: 300px;
 
   /* depth: only for selected, hovered or floating things */
   --cv-shadow-sm: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
@@ -68,5 +72,8 @@
   /* motion */
   --cv-duration-fast: 150ms;
   --cv-duration-normal: 200ms;
+  --cv-duration-medium: 300ms; /* a new step, the marker in the rail */
+  --cv-duration-slow: 700ms; /* progress that fills */
   --cv-easing-standard: cubic-bezier(0.4, 0, 0.2, 1);
+  --cv-easing-out: cubic-bezier(0, 0, 0.2, 1);
 }

@@ -15,7 +15,8 @@ export type ButtonStyle = { variant?: keyof typeof VARIANTS; size?: keyof typeof
 export function buttonClass({ variant = "primary", size = "md" }: ButtonStyle = {}): string {
   return cx(
     "inline-flex items-center justify-center gap-1.5 rounded-md py-1.5 text-center font-medium",
-    "transition-colors disabled:cursor-not-allowed disabled:opacity-50",
+    "transition motion-safe:active:not-disabled:scale-98",
+    "disabled:cursor-not-allowed disabled:opacity-50",
     VARIANTS[variant],
     SIZES[size],
   );

@@ -99,7 +99,7 @@ export function FieldsAndTranscript({ view }: { view: Case }) {
                 tabIndex={-1}
                 aria-current={shown === turn.id ? "true" : undefined}
                 className={cx(
-                  "rounded-md border p-2 text-sm",
+                  "rounded-md border p-2 text-sm transition-colors duration-(--cv-duration-medium)",
                   shown === turn.id ? "border-primary bg-accent" : "border-border",
                 )}
               >

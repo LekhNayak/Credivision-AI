@@ -719,3 +719,38 @@ test("OFR-09: the page stops asking for the loan once it is there", async ({ pag
   await page.waitForTimeout(5_000); // more than two of the old two-second rounds
   expect(api.sent("GET /me/offer")).toHaveLength(asked);
 });
+
+test("UX-01: on a wide screen every step fills one rectangle, and the journey says where you are", async ({ page, api }) => {
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  for (const [step, state, path, stage] of [
+    ["CONSENT", "CREATED", "consent", "consent"],
+    ["INTERVIEW", "CONSENTED", "interview", "interview"],
+    ["CONFIRM", "CONFIRMING", "confirm", "confirm"],
+    ["DOCUMENTS", "DOCUMENTS", "documents", "documents"],
+    ["WAIT_CHECKS", "CHECKING", "status", "checks"],
+    ["KYC", "KYC_QUEUED", "kyc", "kyc"],
+    ["OFFER", "OFFERED", "offer", "offer"],
+  ] as const) {
+    api.answered().at(step, state);
+    await page.goto(`/apply/${path}`);
+    await expect(page.locator("main section").first()).toBeVisible();
+    await expect(page.locator("[aria-current=step]")).toContainText(t.stage[stage]);
+    const gaps = await page.evaluate(() => {
+      const box = (el: Element) => el.getBoundingClientRect();
+      const [header, main] = [document.querySelector("header")!, document.querySelector("main")!].map(box);
+      const rail = box(document.querySelector("[aria-current=step]")!.closest("section")!.parentElement!);
+      const inner = parseFloat(getComputedStyle(document.querySelector("main")!).paddingRight);
+      const cards = [...document.querySelectorAll("main section")].map((el) => box(el).right);
+      return {
+        left: header!.left - rail.left,
+        right: header!.right - main!.right,
+        between: main!.left - rail.right,
+        // The rightmost card ends where the padding starts (a scrollbar may take some of it).
+        empty: main!.right - inner - Math.max(...cards),
+      };
+    });
+    expect({ ...gaps, empty: gaps.empty <= 20 }, path).toEqual({ left: 0, right: 0, between: 8, empty: true });
+    expect(await page.locator("header").evaluate((el) => el.getBoundingClientRect().left), "side space").toBe(8);
+    await check(page, `60-wide-${path}`);
+  }
+});

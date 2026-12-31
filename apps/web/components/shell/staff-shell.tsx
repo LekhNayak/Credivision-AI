@@ -25,7 +25,7 @@ export function StaffShell({
 }) {
   const path = usePathname();
   return (
-    <div className="flex h-dvh flex-col bg-bg">
+    <div className="mx-auto flex h-dvh max-w-page flex-col bg-bg">
       <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
         <aside className="shrink-0 p-2 lg:w-sidebar lg:border-r">
           <div className="flex h-full flex-wrap items-center gap-x-6 gap-y-2 rounded-lg border border-border bg-surface px-4 py-3 lg:flex-col lg:items-stretch">
@@ -39,7 +39,7 @@ export function StaffShell({
                   href={href}
                   aria-current={path.startsWith(href) ? "page" : undefined}
                   className={cx(
-                    "flex items-center gap-3 rounded-md p-2 text-sm text-text-muted",
+                    "flex items-center gap-3 rounded-md p-2 text-sm text-text-muted transition-colors",
                     "hover:bg-accent hover:text-text aria-[current=page]:bg-accent aria-[current=page]:text-text",
                   )}
                 >
@@ -57,7 +57,7 @@ export function StaffShell({
                 type="button"
                 onClick={onSignOut}
                 aria-label="Sign out"
-                className="rounded-sm p-2 text-text-muted hover:bg-accent"
+                className="rounded-sm p-2 text-text-muted transition-colors hover:bg-accent"
               >
                 <LogOut aria-hidden className="size-4" />
               </button>
@@ -88,7 +88,8 @@ export function StaffShell({
               </ol>
             </nav>
           </div>
-          <main id="main" className="min-h-0 flex-1 overflow-y-auto p-3 lg:p-6">
+          {/* The same side edges as the bar above. The padding keeps focus clear of the page header. */}
+          <main id="main" className="min-h-0 flex-1 overflow-y-auto px-2 pb-4 lg:scroll-pt-20">
             {children}
           </main>
         </div>

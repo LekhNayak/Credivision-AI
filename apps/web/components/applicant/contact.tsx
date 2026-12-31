@@ -61,7 +61,7 @@ export function ContactCard({ needed }: { needed?: boolean }) {
       <CardHeader
         title={t("title")}
         aside={
-          <Badge tone={saved ? "success" : needed ? "warning" : "neutral"}>
+          <Badge key={String(!!saved)} tone={saved ? "success" : needed ? "warning" : "neutral"}>
             {t(saved ? "done" : "todo")}
           </Badge>
         }
@@ -84,18 +84,20 @@ export function ContactCard({ needed }: { needed?: boolean }) {
       ) : (
         <form onSubmit={submit} noValidate className="flex flex-col gap-4">
           <p className="text-sm text-text-muted">{t("lead")}</p>
-          {NAMES.map((name) => (
-            <TextField
-              key={name}
-              name={name}
-              {...INPUT[name]}
-              label={t(`${name}.label`)}
-              help={t(`${name}.help`)}
-              value={texts[name]}
-              onChange={(event) => setTexts({ ...texts, [name]: event.target.value })}
-              error={checked && wrong.includes(name) ? t(`${name}.error`) : undefined}
-            />
-          ))}
+          <div className="grid gap-4 md:grid-cols-3">
+            {NAMES.map((name) => (
+              <TextField
+                key={name}
+                name={name}
+                {...INPUT[name]}
+                label={t(`${name}.label`)}
+                help={t(`${name}.help`)}
+                value={texts[name]}
+                onChange={(event) => setTexts({ ...texts, [name]: event.target.value })}
+                error={checked && wrong.includes(name) ? t(`${name}.error`) : undefined}
+              />
+            ))}
+          </div>
           <ProblemAlert error={problem} />
           <div className="flex flex-wrap gap-2">
             <Button type="submit" loading={busy}>

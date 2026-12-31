@@ -1,6 +1,6 @@
 "use client";
 
-import { FileDown } from "lucide-react";
+import { ChevronDown, FileDown } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 import { useEffect } from "react";
@@ -60,8 +60,19 @@ function OfferDetails({ offer, onChange }: { offer: Offer; onChange: (offer: Off
           ))}
         </Alert>
       )}
-      <KeyFacts kfs={kfs} />
-      {!offer.accepted_at && <Decide offer={offer} onChange={onChange} />}
+      {offer.accepted_at ? (
+        <KeyFacts kfs={kfs} />
+      ) : (
+        // The decision stays beside the costs while they are read.
+        <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_--spacing(80)]">
+          <div className="flex min-w-0 flex-col gap-4">
+            <KeyFacts kfs={kfs} />
+          </div>
+          <div className="xl:sticky xl:top-0">
+            <Decide offer={offer} onChange={onChange} />
+          </div>
+        </div>
+      )}
     </Screen>
   );
 }
@@ -132,9 +143,10 @@ const plain = (paise: number) => amount.format(paise / 100);
 function Schedule({ rows }: { rows: Schemas["Instalment"][] }) {
   const t = useTranslations("offer");
   return (
-    <details className="rounded-lg border border-border bg-surface-raised">
-      <summary className="cursor-pointer rounded-lg px-4 py-3 text-sm font-semibold">
-        {t("schedule", { count: rows.length })}
+    <details className="group rounded-lg border border-border bg-surface-raised">
+      <summary className="flex cursor-pointer list-none items-center justify-between gap-2 rounded-lg px-4 py-3 text-sm font-semibold transition-colors hover:bg-surface sm:px-5">
+        <span>{t("schedule", { count: rows.length })}</span>
+        <ChevronDown aria-hidden className="size-4 text-text-subtle transition-transform group-open:rotate-180" />
       </summary>
       <table className="w-full text-right text-xs tabular-nums">
         <caption className="px-4 pb-2 text-left text-text-muted">{t("scheduleNote")}</caption>

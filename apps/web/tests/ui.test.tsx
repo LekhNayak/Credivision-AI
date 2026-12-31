@@ -3,9 +3,11 @@ import userEvent from "@testing-library/user-event";
 import { NextIntlClientProvider } from "next-intl";
 import { describe, expect, it, vi } from "vitest";
 import CrashPage from "@/app/error";
+import { Journey } from "@/components/applicant/journey";
 import { Button } from "@/components/ui/button";
 import { Checkbox, TextField } from "@/components/ui/field";
 import { Alert, Badge } from "@/components/ui/status";
+import en from "@/messages/en.json";
 import hi from "@/messages/hi.json";
 
 describe("UX-02: a crash", () => {
@@ -69,5 +71,26 @@ describe("UX-03: shared controls are accessible", () => {
     );
     expect(screen.getByText("Rejected")).toBeVisible();
     expect(screen.getByRole("alert")).toHaveTextContent("Upload failed");
+  });
+});
+
+describe("the journey beside every page", () => {
+  const show = (...done: boolean[]) =>
+    render(
+      <NextIntlClientProvider locale="en" messages={en} timeZone="Asia/Kolkata">
+        <Journey full={false} steps={done.map((d, i) => ({ label: `Step ${"ABC"[i]}`, done: d }))} />
+      </NextIntlClientProvider>,
+    );
+
+  it.each([
+    ["nothing is done", [false, false, false], 1],
+    ["a later task was done first", [true, false, true], 2],
+    ["everything is done", [true, true, true], 3],
+  ])("marks one step when %s", (_name, done, now) => {
+    show(...done);
+    const current = screen.getAllByRole("listitem").filter((li) => li.hasAttribute("aria-current"));
+    expect(current).toHaveLength(1);
+    expect(current[0]).toHaveTextContent(`Step ${"ABC"[now - 1]}Now`);
+    expect(screen.getByText(`Step ${now} of 3`)).toBeInTheDocument();
   });
 });

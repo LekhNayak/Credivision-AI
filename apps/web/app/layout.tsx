@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { NextIntlClientProvider } from "next-intl";
-import { getLocale } from "next-intl/server";
+import { getLocale, getMessages } from "next-intl/server";
 import type { ReactNode } from "react";
 import "@/styles/globals.css";
 
@@ -12,10 +12,12 @@ export const metadata: Metadata = {
 export const viewport: Viewport = { width: "device-width", initialScale: 1 };
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
+  const [locale, { common, crash }] = await Promise.all([getLocale(), getMessages()]);
   return (
-    <html lang={await getLocale()}>
+    <html lang={locale}>
       <body>
-        <NextIntlClientProvider>{children}</NextIntlClientProvider>
+        {/* All that error.tsx needs. Staff pages would otherwise carry 60 KB of unused Hindi. */}
+        <NextIntlClientProvider messages={{ common, crash }}>{children}</NextIntlClientProvider>
       </body>
     </html>
   );

@@ -1,6 +1,6 @@
 "use client";
 
-import { CircleCheck } from "lucide-react";
+import { ChevronDown, CircleCheck } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -45,9 +45,10 @@ export function CoapplicantScreen() {
   const answers = (
     <Loaded resource={consents}>
       {(list) => (
-        <details className="flex flex-col gap-3">
-          <summary className="cursor-pointer py-1 text-sm font-medium underline underline-offset-4">
-            {t("myConsents")}
+        <details className="group">
+          <summary className="inline-flex cursor-pointer list-none items-center gap-1.5 py-1 text-sm font-medium underline underline-offset-4">
+            <span>{t("myConsents")}</span>
+            <ChevronDown aria-hidden className="size-4 transition-transform group-open:rotate-180" />
           </summary>
           <div className="mt-3 flex flex-col gap-3">
             <ConsentAnswers list={list} onChange={consents.setData} />
@@ -80,21 +81,31 @@ export function CoapplicantScreen() {
 }
 
 function Tasks({ income }: { income: boolean }) {
-  const { application } = useApplication();
+  const { application, reload } = useApplication();
   const documents = useDocuments();
   const tasks = application.coapplicant_tasks;
   return (
     <>
       <ContactCard />
-      <Loaded resource={documents}>
-        {(list) => <UploadCard kind="PAN_CARD" list={list} onSent={documents.reload} />}
-      </Loaded>
-      {tasks && (
-        <IncomeLink
-          allowed={income}
-          uploaded={documents.data?.required.every((item) => item.accepted)}
-        />
-      )}
+      <div className="grid gap-4 lg:grid-cols-2">
+        <Loaded resource={documents}>
+          {(list) => (
+            <UploadCard
+              kind="PAN_CARD"
+              list={list}
+              onSent={async () => {
+                await Promise.all([documents.reload(), reload()]); // the journey shows this step too
+              }}
+            />
+          )}
+        </Loaded>
+        {tasks && (
+          <IncomeLink
+            allowed={income}
+            uploaded={documents.data?.required.every((item) => item.accepted)}
+          />
+        )}
+      </div>
     </>
   );
 }
@@ -127,11 +138,13 @@ function IncomeLink({ allowed, uploaded }: { allowed: boolean; uploaded?: boolea
   };
   return (
     <Card className="flex flex-col items-start gap-3">
-      <SimulatedBadge label={t("common.simulated")} />
-      <h2 className="text-sm font-semibold">{t("co.incomeTitle")}</h2>
+      <div className="flex w-full flex-wrap items-center justify-between gap-2">
+        <h2 className="text-sm font-semibold">{t("co.incomeTitle")}</h2>
+        <SimulatedBadge label={t("common.simulated")} />
+      </div>
       <p className="text-sm text-text-muted">{t(allowed ? "co.incomeBody" : "co.incomeRefused")}</p>
       <ProblemAlert error={fixed ? undefined : problem} />
-      <div className="flex flex-wrap gap-2">
+      <div className="mt-auto flex flex-wrap gap-2">
         {allowed && (
           <Button loading={busy && choice} disabled={busy} onClick={() => answer(true)}>
             {t("co.approve")}

@@ -23,7 +23,9 @@
   "home": {
     "title": "Apply by talking, not by filling forms",
     "body": "Open the secure link you were given to start or continue your education loan application.",
-    "staff": "Staff sign-in"
+    "staff": "Staff sign-in",
+    "exampleTitle": "What you say becomes an answer you can check",
+    "exampleNote": "Made-up examples in Hindi, Marathi and English. No answer is used until you confirm it."
   },
   "crash": {
     "title": "Something went wrong on this page",
@@ -435,6 +437,7 @@
   "status": {
     "title": "My application",
     "steps": "All steps",
+    "step": "Step {current} of {total}",
     "done": "Done",
     "now": "Now",
     "later": "Later",

@@ -5,7 +5,7 @@ import { cx } from "@/lib/cx";
 const CONTROL = cx(
   "w-full rounded-md border border-border-control bg-bg px-4 py-2.5 text-base text-text md:text-sm",
   "placeholder:text-text-subtle disabled:cursor-not-allowed disabled:opacity-50",
-  "aria-invalid:border-danger",
+  "transition-colors enabled:hover:border-text-muted aria-invalid:border-danger",
 );
 
 type Common = { label: string; help?: ReactNode; error?: string };
@@ -35,7 +35,7 @@ function FieldShell({
         </p>
       )}
       {error && (
-        <p id={`${id}-error`} role="alert" className="text-sm font-medium text-danger">
+        <p id={`${id}-error`} role="alert" className="animate-arrive text-sm font-medium text-danger">
           {error}
         </p>
       )}

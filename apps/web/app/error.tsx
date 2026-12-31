@@ -10,14 +10,16 @@ export default function CrashPage({ reset }: { reset: () => void }) {
   const t = useTranslations();
   return (
     <ApplicantShell skipLabel={t("common.skip")}>
-      <h1 className="sr-only">{t("crash.title")}</h1>
-      <Alert
-        tone="danger"
-        title={t("crash.title")}
-        action={<Button onClick={reset}>{t("common.retry")}</Button>}
-      >
-        {t("crash.body")}
-      </Alert>
+      <div className="mx-auto w-full max-w-content">
+        <h1 className="sr-only">{t("crash.title")}</h1>
+        <Alert
+          tone="danger"
+          title={t("crash.title")}
+          action={<Button onClick={reset}>{t("common.retry")}</Button>}
+        >
+          {t("crash.body")}
+        </Alert>
+      </div>
     </ApplicantShell>
   );
 }

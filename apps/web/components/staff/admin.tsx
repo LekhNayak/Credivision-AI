@@ -1,6 +1,6 @@
 "use client";
 
-import { Copy } from "lucide-react";
+import { Check, Copy } from "lucide-react";
 import { type FormEvent, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader } from "@/components/ui/card";
@@ -79,8 +79,11 @@ export function Admin() {
           <>
             <Card aria-label="New application">
               <CardHeader title="New application" />
-              <form onSubmit={create} className="flex flex-col gap-3 md:flex-row md:items-end">
-                <p className="text-sm md:pb-2">Education loan</p>
+              <form
+                onSubmit={create}
+                className="grid gap-3 md:grid-cols-[auto_minmax(0,2fr)_minmax(0,1fr)_auto] md:items-end md:gap-4"
+              >
+                <p className="text-sm md:pb-2.5">Education loan</p>
                 <SelectField label="Scenario (simulated checks)" name="scenario">
                   {scenarios.map((s) => (
                     <option key={s.id} value={s.id}>
@@ -95,7 +98,7 @@ export function Admin() {
                     </option>
                   ))}
                 </SelectField>
-                <Button type="submit" loading={busy === "create"}>
+                <Button type="submit" className="md:min-h-11" loading={busy === "create"}>
                   Create and get link
                 </Button>
               </form>
@@ -118,7 +121,7 @@ export function Admin() {
                   </thead>
                   <tbody>
                     {items.map((item) => (
-                      <tr key={item.id} className="border-t">
+                      <tr key={item.id} className="border-t transition-colors hover:bg-surface">
                         <th scope="row" className="px-2 py-2 font-medium">
                           {item.public_ref}
                         </th>
@@ -164,12 +167,14 @@ export function Admin() {
   );
 }
 
+const COPIED = "Link copied.";
+
 /** ENT-01: the link can't be shown again. */
 function LinkOnce({ title, link }: Shown) {
   const [copied, setCopied] = useState<string>();
   const copy = () =>
     navigator.clipboard.writeText(link.url).then(
-      () => setCopied("Link copied."),
+      () => setCopied(COPIED),
       () => setCopied("Copy failed. Select the link and copy it by hand."),
     );
   return (
@@ -178,7 +183,11 @@ function LinkOnce({ title, link }: Shown) {
       title={title}
       action={
         <Button variant="outline" onClick={() => void copy()}>
-          <Copy aria-hidden className="size-4" />
+          {copied === COPIED ? (
+            <Check aria-hidden className="size-4 animate-settle" />
+          ) : (
+            <Copy aria-hidden className="size-4" />
+          )}
           Copy link
         </Button>
       }

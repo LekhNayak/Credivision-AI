@@ -17,7 +17,7 @@ import { once, useApplication } from "./context";
 import { type Field, isMoney, isValid, ruleOf, toText, toValue, yearsAgo } from "./field-rules";
 import { finishedKey } from "./interview";
 import { parseRupees } from "./money";
-import { Loaded, ProblemAlert, Screen, useAction } from "./parts";
+import { Actions, Loaded, ProblemAlert, Screen, useAction } from "./parts";
 import { asApiError } from "./problems";
 
 type FieldKey = keyof (typeof messages)["fields"];
@@ -123,19 +123,21 @@ function Answers({ fields, reload }: { fields: Field[]; reload: () => Promise<vo
   const [ticked, setTicked] = useState<Record<string, number>>({});
   const [notes, setNotes] = useState<Notes>({});
 
-  const save = async (field: Field, text: string) => {
-    const value = toValue(field, text);
-    try {
-      await unwrap(
-        api.PATCH("/api/v1/me/fields/{key}", {
-          params: { path: { key: field.key } },
-          body: { value: value!, version: field.version },
-        }),
-      );
-    } finally {
-      // Also after VERSION_CONFLICT: the newer answer is the one to look at.
-      await reload();
-    }
+  const save = async (edits: [Field, string][]) => {
+    const results = await Promise.allSettled(
+      edits.map(([field, text]) =>
+        unwrap(
+          api.PATCH("/api/v1/me/fields/{key}", {
+            params: { path: { key: field.key } },
+            body: { value: toValue(field, text)!, version: field.version },
+          }),
+        ),
+      ),
+    );
+    // Also after VERSION_CONFLICT: the newer answer is the one to look at.
+    await reload();
+    const failed = results.find((result) => result.status === "rejected");
+    if (failed) throw failed.reason;
   };
 
   const empty = fields.filter((field) => field.value === null);
@@ -193,16 +195,18 @@ function Answers({ fields, reload }: { fields: Field[]; reload: () => Promise<vo
         <h2 className="text-base font-semibold">{heading}</h2>
         <p className="text-sm text-text-muted">{help}</p>
       </div>
-      {list.map((field) => (
-        <Answer
-          key={field.key}
-          field={field}
-          note={notes[field.key]}
-          ticked={isTicked(field)}
-          onTick={(on) => setTicked({ ...ticked, [field.key]: on ? field.version : -1 })}
-          onSave={(text) => save(field, text)}
-        />
-      ))}
+      <div className="grid gap-3 md:grid-cols-2">
+        {list.map((field) => (
+          <Answer
+            key={field.key}
+            field={field}
+            note={notes[field.key]}
+            ticked={isTicked(field)}
+            onTick={(on) => setTicked({ ...ticked, [field.key]: on ? field.version : -1 })}
+            onSave={(text) => save([[field, text]])}
+          />
+        ))}
+      </div>
     </section>
   );
 
@@ -222,9 +226,11 @@ function Answers({ fields, reload }: { fields: Field[]; reload: () => Promise<vo
         </p>
       )}
       <ProblemAlert error={problem} />
-      <Button size="lg" loading={busy} onClick={confirm}>
-        {t("submit")}
-      </Button>
+      <Actions>
+        <Button size="lg" loading={busy} onClick={confirm}>
+          {t("submit")}
+        </Button>
+      </Actions>
     </Screen>
   );
 }
@@ -237,7 +243,7 @@ function MissingAnswers({
 }: {
   fields: Field[];
   notes: Notes;
-  onSave: (field: Field, text: string) => Promise<void>;
+  onSave: (edits: [Field, string][]) => Promise<void>;
 }) {
   const t = useTranslations("confirm");
   const { rule } = useFieldText();
@@ -253,7 +259,7 @@ function MissingAnswers({
     const ready = fields.filter((field) => !wrong(field));
     if (first) focusField(first.key);
     void run(async () => {
-      for (const field of ready) await onSave(field, texts[field.key]!);
+      if (ready.length) await onSave(ready.map((field) => [field, texts[field.key]!]));
       if (!first && ready[0]) focusField(ready[0].key);
     });
   };
@@ -264,18 +270,25 @@ function MissingAnswers({
           <h2 className="text-base font-semibold">{t("missing")}</h2>
           <p className="text-sm text-text-muted">{t("missingHelp")}</p>
         </div>
-        {fields.map((field) => (
-          <div key={field.key} id={`field-${field.key}`} tabIndex={-1} className="rounded-md">
-            <FieldInput
-              field={field}
-              text={texts[field.key] ?? ""}
-              onText={(text) => setTexts({ ...texts, [field.key]: text })}
-              error={(checked || notes[field.key]) && wrong(field) ? rule(field) : undefined}
-            />
-          </div>
-        ))}
+        <div className="grid gap-4 md:grid-cols-2">
+          {fields.map((field) => (
+            <div
+              key={field.key}
+              id={`field-${field.key}`}
+              tabIndex={-1}
+              className="rounded-md md:last:odd:col-span-full"
+            >
+              <FieldInput
+                field={field}
+                text={texts[field.key] ?? ""}
+                onText={(text) => setTexts({ ...texts, [field.key]: text })}
+                error={(checked || notes[field.key]) && wrong(field) ? rule(field) : undefined}
+              />
+            </div>
+          ))}
+        </div>
         <ProblemAlert error={problem} />
-        <Button type="submit" variant="outline" loading={busy}>
+        <Button type="submit" variant="outline" className="sm:self-end" loading={busy}>
           {t("saveMissing")}
         </Button>
       </form>
@@ -325,13 +338,19 @@ function Answer({
     <Card
       id={`field-${field.key}`}
       tabIndex={-1}
-      className={cx("flex flex-col gap-3", field.critical && "border-text")}
+      // A dark edge means "this one still needs you", so a tick takes it away.
+      className={cx(
+        "flex flex-col gap-3 transition-colors duration-(--cv-duration-normal) md:last:odd:col-span-full",
+        field.critical && !ticked && "border-text",
+      )}
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="text-sm font-medium text-text-muted">{label(field)}</h3>
-        <Badge tone={ticked ? "success" : TONE[field.status]}>
-          {t(ticked ? "status.TICKED" : `status.${field.status}`)}
-        </Badge>
+        <span key={String(ticked)} className={cx(ticked && "animate-settle")}>
+          <Badge tone={ticked ? "success" : TONE[field.status]}>
+            {t(ticked ? "status.TICKED" : `status.${field.status}`)}
+          </Badge>
+        </span>
       </div>
       {draft === undefined ? (
         <>
@@ -346,7 +365,7 @@ function Answer({
               <span>{t(field.source === "APPLICANT_EDIT" ? "typed" : "noQuote")}</span>
             )}
           </p>
-          <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="mt-auto flex flex-wrap items-center justify-between gap-2">
             {field.critical && (
               <Checkbox
                 label={t("tick")}

@@ -11,6 +11,7 @@
   --breakpoint-xl: 80rem;
 
   --spacing: var(--cv-space);
+  --container-card: var(--cv-card-max-width);
   --container-content: var(--cv-content-max-width);
   --container-page: var(--cv-page-max-width);
   --container-sidebar: var(--cv-sidebar-width);
@@ -63,6 +64,10 @@
   --text-2xl--line-height: 1.35;
   --text-3xl: var(--cv-size-3xl);
   --text-3xl--line-height: 1.25;
+  --text-4xl: var(--cv-size-4xl);
+  --text-4xl--line-height: 1.2;
+  --text-5xl: var(--cv-size-5xl);
+  --text-5xl--line-height: 1.2;
   --font-weight-regular: var(--cv-weight-regular);
   --font-weight-medium: var(--cv-weight-medium);
   --font-weight-semibold: var(--cv-weight-semibold);
@@ -77,8 +82,17 @@
 
   --default-transition-duration: var(--cv-duration-fast);
   --default-transition-timing-function: var(--cv-easing-standard);
+  --ease-out: var(--cv-easing-out);
   --animate-spin: spin 1s linear infinite;
   --animate-pulse: pulse 2s var(--cv-easing-standard) infinite;
+  /* A new step comes from the right, the way the journey goes. */
+  --animate-step: step var(--cv-duration-medium) var(--cv-easing-out) backwards;
+  /* Something that was just added: a message, a notice. */
+  --animate-arrive: arrive var(--cv-duration-normal) var(--cv-easing-out) backwards;
+  /* A state that just changed for the better: ticked, accepted. */
+  --animate-settle: settle var(--cv-duration-normal) var(--cv-easing-out) backwards;
+  /* Waits a moment, so a fast answer never flashes a spinner. */
+  --animate-late: fade var(--cv-duration-normal) var(--cv-easing-out) var(--cv-duration-normal) backwards;
 
   @keyframes spin {
     to {
@@ -88,6 +102,28 @@
   @keyframes pulse {
     50% {
       opacity: 0.5;
+    }
+  }
+  @keyframes step {
+    from {
+      opacity: 0;
+      transform: translateX(16px);
+    }
+  }
+  @keyframes arrive {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+  }
+  @keyframes settle {
+    from {
+      transform: scale(0.9);
+    }
+  }
+  @keyframes fade {
+    from {
+      opacity: 0;
     }
   }
 }
@@ -111,13 +147,59 @@
     background: var(--cv-primary);
     color: var(--cv-on-primary);
   }
+  /* Dialogs fade and grow a little on the way in, and leave the same way. */
+  dialog,
+  dialog::backdrop {
+    opacity: 0;
+    transition:
+      opacity var(--cv-duration-normal) var(--cv-easing-standard),
+      transform var(--cv-duration-normal) var(--cv-easing-standard),
+      overlay var(--cv-duration-normal) allow-discrete,
+      display var(--cv-duration-normal) allow-discrete;
+  }
+  dialog {
+    transform: scale(0.95);
+  }
   dialog::backdrop {
     background: var(--cv-scrim);
+  }
+  dialog[open],
+  dialog[open]::backdrop {
+    opacity: 1;
+    transform: none;
+  }
+  @starting-style {
+    dialog[open],
+    dialog[open]::backdrop {
+      opacity: 0;
+    }
+    dialog[open] {
+      transform: scale(0.95);
+    }
+  }
+  /* Browsers without interpolate-size open these at once, as before. */
+  @supports (interpolate-size: allow-keywords) {
+    details {
+      interpolate-size: allow-keywords;
+    }
+    details::details-content {
+      height: 0;
+      overflow: clip;
+      transition:
+        height var(--cv-duration-normal) var(--cv-easing-standard),
+        content-visibility var(--cv-duration-normal) allow-discrete;
+    }
+    details[open]::details-content {
+      height: auto;
+    }
   }
   @media (prefers-reduced-motion: reduce) {
     *,
     ::before,
-    ::after {
+    ::after,
+    ::backdrop,
+    ::details-content {
+      animation-delay: 0s !important;
       animation-duration: 0.01ms !important;
       animation-iteration-count: 1 !important;
       transition-duration: 0.01ms !important;

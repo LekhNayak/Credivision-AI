@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardHeader } from "@/components/ui/card";
 import { Alert, Badge } from "@/components/ui/status";
 import { ApiError, type applicantApi, type Schemas, unwrap } from "@/lib/api/client";
+import { cx } from "@/lib/cx";
 import { useResource } from "@/lib/use-resource";
 import { granted, useConsents } from "./consent";
 import { ContactCard } from "./contact";
@@ -20,7 +21,7 @@ import {
   stopStream,
   toJpeg,
 } from "./media";
-import { ConfirmButton, Loaded, ProblemAlert, Screen, useAction } from "./parts";
+import { Actions, ConfirmButton, Loaded, ProblemAlert, Screen, useAction } from "./parts";
 import { Preview } from "./permissions";
 import { asApiError, oneOf, REJECT_CODES } from "./problems";
 
@@ -75,9 +76,11 @@ function DocumentCard({
         <CardHeader
           title={t(`documents.${kind}.title`)}
           aside={
-            <Badge tone={accepted ? "success" : "neutral"}>
-              {t(accepted ? "documents.accepted" : "documents.todo")}
-            </Badge>
+            <span key={String(accepted)} className={cx("block", accepted && "animate-settle")}>
+              <Badge tone={accepted ? "success" : "neutral"}>
+                {t(accepted ? "documents.accepted" : "documents.todo")}
+              </Badge>
+            </span>
           }
         />
         <p className="text-sm text-text-muted">{t(`documents.${kind}.help`)}</p>
@@ -95,7 +98,8 @@ function DocumentCard({
         )
       )}
       <ProblemAlert error={problem} />
-      {children}
+      {/* The buttons line up across cards of different length. */}
+      <div className="mt-auto flex flex-col gap-3">{children}</div>
     </Card>
   );
 }
@@ -340,14 +344,17 @@ function DocumentTasks({ list, reload }: { list: Documents; reload: () => Promis
   return (
     <>
       <ContactCard needed={code === "CONTACT_REQUIRED"} />
-      <UploadCard kind="PAN_CARD" list={list} onSent={reload} />
-      <UploadCard kind="ADMISSION_LETTER" list={list} onSent={reload} />
-      <SelfieCard list={list} onSent={reload} />
+      <div className="grid gap-4 xl:grid-cols-3">
+        <UploadCard kind="PAN_CARD" list={list} onSent={reload} />
+        <UploadCard kind="ADMISSION_LETTER" list={list} onSent={reload} />
+        <SelfieCard list={list} onSent={reload} />
+      </div>
       <ProblemAlert error={fixed ? undefined : problem} />
-      <Button size="lg" loading={busy} onClick={() => void submit()}>
-        {t("submit")}
-      </Button>
-      <p className="text-xs text-text-subtle">{t("submitHelp")}</p>
+      <Actions note={t("submitHelp")}>
+        <Button size="lg" loading={busy} onClick={() => void submit()}>
+          {t("submit")}
+        </Button>
+      </Actions>
     </>
   );
 }

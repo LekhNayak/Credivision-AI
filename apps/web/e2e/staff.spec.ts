@@ -351,3 +351,19 @@ test("a translated page neither crashes nor keeps old text", async ({ page }) =>
   await expect(page.getByText("Pending", { exact: true })).toHaveCount(0);
   expect(errors).toEqual([]);
 });
+
+test("UX-01: the content has the same side edges as the bar above it", async ({ page }) => {
+  await mockApi(page);
+  for (const width of [1280, 1920]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto(`/staff/cases/${ID}`);
+    const timeline = page.getByRole("region", { name: "Timeline" });
+    await expect(timeline).toBeVisible();
+    const [bar, card] = await Promise.all([
+      page.getByRole("navigation", { name: "Breadcrumb" }).boundingBox(),
+      timeline.boundingBox(),
+    ]);
+    expect(card!.x).toBe(bar!.x);
+    expect(bar!.x + bar!.width - card!.x - card!.width).toBeLessThanOrEqual(16); // a scrollbar
+  }
+});

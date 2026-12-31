@@ -226,7 +226,11 @@ function Live({
               ? "The applicant has joined."
               : "Waiting for the applicant to join."}
           </p>
-          {session.location && <Location check={session.location} />}
+          {session.location && (
+            <div className="mt-1 text-sm">
+              <Location check={session.location} />
+            </div>
+          )}
         </Card>
         {leading && (
           <Card aria-label="Captures">

@@ -70,15 +70,23 @@ export function LanguageChoice({ onChoose }: Props) {
   return (
     <fieldset className="flex flex-col gap-2">
       <legend className="mb-2 text-sm font-semibold">{t("consent.language")}</legend>
-      <div className="flex gap-1 rounded-md border border-border bg-surface-sunken p-1">
+      <div className="relative flex rounded-md border border-border bg-surface-sunken p-1">
+        <span
+          aria-hidden
+          style={{
+            width: `calc((100% - 8px) / ${LANGUAGES.length})`,
+            transform: `translateX(${100 * LANGUAGES.findIndex((item) => item.locale === locale)}%)`,
+          }}
+          className="absolute inset-y-1 left-1 rounded-sm bg-bg shadow-sm transition-transform duration-(--cv-duration-normal)"
+        />
         {LANGUAGES.map((item) => (
           <label
             key={item.locale}
             lang={item.locale}
             className={cx(
-              "flex min-h-9 flex-1 cursor-pointer items-center justify-center rounded-sm px-2 text-sm font-medium",
+              "relative flex min-h-9 flex-1 cursor-pointer items-center justify-center rounded-sm px-2 text-sm font-medium transition-colors",
               "has-focus-visible:outline-3 has-focus-visible:outline-focus",
-              item.locale === locale ? "bg-bg text-text shadow-sm" : "text-text-muted hover:text-text",
+              item.locale === locale ? "text-text" : "text-text-muted hover:text-text",
             )}
           >
             <input

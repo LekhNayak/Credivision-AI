@@ -45,7 +45,7 @@ export function Progress({ value }: { value: Schemas["Progress"] }) {
         className="h-2 overflow-hidden rounded-full border border-border-control bg-bg"
       >
         <div
-          className="h-full bg-primary"
+          className="h-full bg-primary transition-[width] duration-(--cv-duration-slow) ease-out"
           style={{ width: `${(100 * value.completed) / value.total}%` }}
         />
       </div>
@@ -160,13 +160,13 @@ export function Chat({
         role="log"
         aria-label={t("log")}
         tabIndex={0}
-        className="flex max-h-96 min-h-64 flex-col gap-3 overflow-y-auto rounded-lg border border-border bg-surface-sunken p-3"
+        className="flex max-h-96 min-h-64 flex-col gap-3 overflow-y-auto rounded-lg border border-border bg-surface-sunken p-3 motion-safe:scroll-smooth lg:h-[48dvh] lg:max-h-none lg:p-4"
       >
         {lines.map((line) => (
           <div
             key={line.id}
             className={cx(
-              "rounded-md p-3 text-sm shadow-sm",
+              "max-w-content animate-arrive rounded-md p-3 text-sm shadow-sm",
               line.mine ? "ml-8 self-end bg-primary text-on-primary" : "mr-8 self-start border border-border bg-bg",
             )}
           >
@@ -176,21 +176,36 @@ export function Chat({
             </p>
           </div>
         ))}
-        {busy && <p className="text-xs text-text-muted">{t("thinking")}</p>}
+        {busy && (
+          <p className="flex animate-arrive items-center gap-2 text-xs text-text-muted">
+            <span aria-hidden className="flex gap-1">
+              {[0, 200, 400].map((ms) => (
+                <span
+                  key={ms}
+                  style={{ animationDelay: `${ms}ms` }}
+                  className="size-1.5 animate-pulse rounded-full bg-text-subtle"
+                />
+              ))}
+            </span>
+            <span>{t("thinking")}</span>
+          </p>
+        )}
       </div>
       <ProblemAlert error={problem} onRetry={() => send()} />
-      <form onSubmit={send} className="flex flex-col gap-2">
-        <TextField
-          ref={input}
-          label={t("answer")}
-          value={draft.text}
-          onChange={(event) => type(event.target.value)}
-          readOnly={busy}
-          maxLength={2000}
-          autoComplete="off"
-          enterKeyHint="send"
-        />
-        <Button type="submit" loading={busy} disabled={!draft.text.trim()}>
+      <form onSubmit={send} className="flex flex-col gap-2 sm:flex-row sm:items-end">
+        <div className="flex-1">
+          <TextField
+            ref={input}
+            label={t("answer")}
+            value={draft.text}
+            onChange={(event) => type(event.target.value)}
+            readOnly={busy}
+            maxLength={2000}
+            autoComplete="off"
+            enterKeyHint="send"
+          />
+        </div>
+        <Button type="submit" className="sm:min-h-11" loading={busy} disabled={!draft.text.trim()}>
           {t("send")}
           <SendHorizontal aria-hidden className="size-4" />
         </Button>

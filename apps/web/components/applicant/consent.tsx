@@ -11,7 +11,7 @@ import { dateTime } from "@/lib/format";
 import { type Resource, useResource } from "@/lib/use-resource";
 import { once, useApplication } from "./context";
 import { LanguageChoice } from "./language";
-import { ConfirmButton, Loaded, ProblemAlert, Screen, useAction } from "./parts";
+import { Actions, ConfirmButton, Loaded, ProblemAlert, Screen, useAction } from "./parts";
 
 type Purpose = Schemas["Purpose"];
 type Consents = Schemas["ConsentList"];
@@ -68,7 +68,7 @@ function useSendConsent() {
 function PurposeText({ purpose }: { purpose: Purpose }) {
   const t = useTranslations();
   return (
-    <dl className="flex flex-col gap-2 text-sm">
+    <dl className="grid gap-x-8 gap-y-2 text-sm sm:grid-cols-2 lg:gap-y-3">
       {(["why", "data", "keep", "refuse"] as const).map((part) => (
         <div key={part}>
           <dt className="font-medium">{t(`consent.${part}`)}</dt>
@@ -129,17 +129,17 @@ export function ConsentForm({
               id={id}
               tabIndex={-1}
               aria-describedby={missing ? `${id}-error` : undefined}
-              className="flex flex-col gap-3"
+              className="grid gap-3 outline-none lg:grid-cols-[minmax(0,1fr)_--spacing(44)] lg:gap-x-8"
             >
               <legend className="mb-3">
                 <PurposeTitle purpose={purpose} />
               </legend>
               <PurposeText purpose={purpose} />
-              <div className="grid grid-cols-2 gap-2">
+              <div className="grid grid-cols-2 gap-2 self-start lg:grid-cols-1">
                 {[true, false].map((value) => (
                   <label
                     key={String(value)}
-                    className="flex min-h-11 cursor-pointer items-center gap-2 rounded-md border border-border-control px-3 py-2 text-sm font-medium has-checked:bg-accent"
+                    className="flex min-h-11 cursor-pointer items-center gap-2 rounded-md border border-border-control px-3 py-2 text-sm font-medium transition-colors hover:bg-surface has-checked:border-primary has-checked:bg-accent"
                   >
                     <input
                       type="radio"
@@ -153,24 +153,27 @@ export function ConsentForm({
                 ))}
               </div>
               {missing && (
-                <p id={`${id}-error`} role="alert" className="text-sm font-medium text-danger">
+                <p id={`${id}-error`} role="alert" className="animate-arrive text-sm font-medium text-danger lg:col-span-full">
                   {t("choose")}
                 </p>
               )}
               {blocked && (
-                <Alert tone="warning" title={t("neededTitle")}>
-                  {t("neededBody")}
-                </Alert>
+                <div className="lg:col-span-full">
+                  <Alert tone="warning" title={t("neededTitle")}>
+                    {t("neededBody")}
+                  </Alert>
+                </div>
               )}
             </fieldset>
           </Card>
         );
       })}
       <ProblemAlert error={problem} />
-      <Button type="submit" size="lg" loading={busy}>
-        {t("save")}
-      </Button>
-      <p className="text-xs text-text-subtle">{t("later")}</p>
+      <Actions note={t("later")}>
+        <Button type="submit" size="lg" loading={busy}>
+          {t("save")}
+        </Button>
+      </Actions>
     </form>
   );
 }
@@ -210,15 +213,17 @@ export function ConsentAnswers({
     const kept = all && LOAN_STATES.includes(application.state);
     return (
       <Card key={purpose} className="flex flex-col gap-3">
-        <h2>
-          <PurposeTitle purpose={purpose} />
-        </h2>
-        {answer && (
-          <p className="flex flex-wrap items-center gap-2 text-xs text-text-subtle">
-            <Badge tone={active ? "success" : "neutral"}>{t(`consent.${status}`)}</Badge>
-            <span>{dateTime(answer.withdrawn_at ?? answer.created_at, locale)}</span>
-          </p>
-        )}
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+          <h2>
+            <PurposeTitle purpose={purpose} />
+          </h2>
+          {answer && (
+            <p className="flex flex-wrap items-center gap-2 text-xs text-text-subtle">
+              <Badge tone={active ? "success" : "neutral"}>{t(`consent.${status}`)}</Badge>
+              <span>{dateTime(answer.withdrawn_at ?? answer.created_at, locale)}</span>
+            </p>
+          )}
+        </div>
         <PurposeText purpose={purpose} />
         <div>
           {active && answer ? (

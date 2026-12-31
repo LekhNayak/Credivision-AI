@@ -25,7 +25,7 @@ export function Login() {
   };
 
   return (
-    <main className="mx-auto flex max-w-content flex-col gap-4 px-4 py-12">
+    <main className="mx-auto flex min-h-dvh max-w-card flex-col justify-center gap-4 px-4 py-12">
       <Brand />
       <Card>
         <h1 className="mb-4 text-xl font-semibold">Staff sign in</h1>

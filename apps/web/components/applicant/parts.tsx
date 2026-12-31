@@ -19,7 +19,7 @@ export function FocusHeading({
 }: ComponentProps<"h2"> & { as?: "h1" | "h2" }) {
   const ref = useRef<HTMLHeadingElement>(null);
   useEffect(() => ref.current?.focus(), []);
-  return <Tag {...props} ref={ref} tabIndex={-1} className={`outline-none ${className}`} />;
+  return <Tag {...props} ref={ref} tabIndex={-1} className={`scroll-mt-8 outline-none ${className}`} />;
 }
 
 /** One screen: a heading, what it is for, and the content with even gaps. */
@@ -35,15 +35,25 @@ export function Screen({
   children?: ReactNode;
 }) {
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex animate-step flex-col gap-4 lg:gap-5">
       <div className="flex flex-col items-start gap-1.5">
         {badge}
         <FocusHeading as="h1" className="text-xl font-semibold">
           {title}
         </FocusHeading>
-        {lead && <p className="text-sm text-text-muted">{lead}</p>}
+        {lead && <p className="max-w-content text-sm text-text-muted">{lead}</p>}
       </div>
       {children}
+    </div>
+  );
+}
+
+/** The end of a screen: the main button, and beside it what happens next. */
+export function Actions({ note, children }: { note?: ReactNode; children: ReactNode }) {
+  return (
+    <div className="flex flex-col gap-3 sm:flex-row-reverse sm:items-center sm:justify-between sm:border-t sm:border-border sm:pt-4">
+      {children}
+      {note && <p className="text-xs text-text-subtle">{note}</p>}
     </div>
   );
 }
@@ -169,14 +179,14 @@ export function ConfirmButton({
   );
 }
 
-/** Label and value rows. */
+/** Label and value rows, in two columns where there is room, so a value stays near its label. */
 export function Facts({ items }: { items: [label: ReactNode, value: ReactNode][] }) {
   return (
-    <dl className="text-sm">
+    <dl className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,24rem),1fr))] gap-x-10 text-sm">
       {items.map(([label, value], index) => (
         <div
           key={index}
-          className="flex flex-wrap justify-between gap-x-4 border-b border-border py-2 last:border-b-0"
+          className="flex flex-wrap justify-between gap-x-4 border-b border-border py-2 last:border-b-0 last:odd:col-span-full"
         >
           <dt className="text-text-muted">{label}</dt>
           <dd className="ml-auto text-right font-medium break-words tabular-nums">{value}</dd>

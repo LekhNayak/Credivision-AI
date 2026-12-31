@@ -70,7 +70,7 @@ export function StaffPage({
       onSignOut={() => void signOut()}
       breadcrumb={breadcrumb}
     >
-      <div className="mx-auto flex max-w-page flex-col gap-4">{children}</div>
+      <div className="flex flex-col gap-4">{children}</div>
     </StaffShell>
   );
 }
@@ -85,7 +85,8 @@ export function PageHeader({
   actions?: ReactNode;
 }) {
   return (
-    <header className="flex flex-wrap items-start justify-between gap-3">
+    // On a wide screen it stays, so a decision can be made from anywhere on a long case.
+    <header className="z-10 -mx-2 flex flex-wrap items-center justify-between gap-3 bg-bg px-2 py-3 lg:sticky lg:top-0">
       <div>
         <h1 className="text-xl font-semibold">{title}</h1>
         {subtitle && <p className="text-sm text-text-muted">{subtitle}</p>}

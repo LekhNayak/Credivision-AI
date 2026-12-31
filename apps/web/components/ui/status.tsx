@@ -49,7 +49,7 @@ export function Alert({
   return (
     <div
       role={tone === "danger" ? "alert" : "status"}
-      className={cx("flex items-start gap-3 rounded-md border p-3 text-sm", className)}
+      className={cx("flex animate-arrive items-start gap-3 rounded-md border p-3 text-sm", className)}
     >
       <Icon aria-hidden className="mt-0.5 size-4 shrink-0" />
       <div className="flex flex-col items-start gap-1.5">

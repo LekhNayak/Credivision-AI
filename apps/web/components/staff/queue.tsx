@@ -49,7 +49,7 @@ export function OfficerQueues() {
                     sessionStorage.setItem("queue", type);
                   }}
                   className={cx(
-                    "rounded-md border px-4 py-2 text-sm font-medium",
+                    "rounded-md border px-4 py-2 text-sm font-medium transition-colors",
                     kind === type
                       ? "border-primary bg-primary text-on-primary"
                       : "border-border bg-bg hover:bg-surface",
@@ -111,7 +111,7 @@ function CaseTable({
         </thead>
         <tbody>
           {items.map((item) => (
-            <tr key={item.id} className="border-t">
+            <tr key={item.id} className="border-t transition-colors hover:bg-surface">
               <th scope="row" className="px-2 py-3 font-medium">
                 <Link href={href(item.id)} className="underline underline-offset-4">
                   {item.public_ref}
